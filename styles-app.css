@@ -151,3 +151,13 @@ details.fold[open] > summary::after { transform: rotate(-90deg); }
 .tbody b { display: block; font-size: 15px; }
 .tbody span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
 .themecard[data-id="konbini"] .tcard { border: 2px solid #111; box-shadow: 2px 2px 0 #111; }
+
+/* ---------- Feste Kopfzeile in langen Listen ---------- */
+.sheethead { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -20px 12px; padding: 8px 20px; background: var(--card); }
+#dialog-root .sheet .sheethead h1 { margin: 0; }
+.sheetclose { flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--text); font-size: 18px; }
+/* Mit fester Kopfzeile: Abstand zum oberen Rand am Blatt statt am Hintergrund, sonst scheint die Liste darüber durch.
+   Volle Höhe, damit das Blatt beim Suchen nicht springt. */
+#dialog-root .overlay:has(.sheethead) { padding-top: 0; }
+#dialog-root .sheet:has(.sheethead) { margin-top: calc(env(safe-area-inset-top) + 28px); min-height: calc(100% - env(safe-area-inset-top) - 28px); }
+.sheethead { padding-top: calc(env(safe-area-inset-top) + 8px); border-radius: 28px 28px 0 0; }

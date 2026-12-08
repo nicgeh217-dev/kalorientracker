@@ -1,4 +1,4 @@
-import { el, openSheet, closeSheet, toast, parseNum } from '../dom.js';
+import { el, openSheet, closeSheet, sheetHead, toast, parseNum } from '../dom.js';
 import { localDateKey } from '../logic.js';
 import { refreshCurrent } from '../nav.js';
 import {
@@ -199,7 +199,7 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
     query.addEventListener('input', fill);
     fill();
     openSheet(
-      el('h1', {}, 'Übung wählen'),
+      sheetHead('Übung wählen'),
       query, el('div', { style: 'height:10px' }), list,
       el('div', { class: 'actions' },
         el('button', { class: 'btn', onClick: closeSheet }, 'Abbrechen'),

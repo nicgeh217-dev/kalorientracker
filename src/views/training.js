@@ -1,4 +1,4 @@
-import { el, mount, openSheet, closeSheet, toast } from '../dom.js';
+import { el, mount, openSheet, closeSheet, sheetHead, toast } from '../dom.js';
 import { localDateKey } from '../logic.js';
 import { addDays } from '../overview.js';
 import { weekOf } from '../week.js';
@@ -179,7 +179,7 @@ function openCatalog(exercises) {
   query.addEventListener('input', fill);
   fill();
   openSheet(
-    el('h1', {}, 'Übungen aus dem Katalog'),
+    sheetHead('Übungen aus dem Katalog'),
     el('div', { class: 'muted', style: 'margin:-8px 4px 12px' }, 'Tippe auf eine Übung, um sie deiner Liste hinzuzufügen.'),
     query, list,
     el('div', { class: 'actions' }, el('button', { class: 'primary', onClick: closeSheet }, 'Fertig')));

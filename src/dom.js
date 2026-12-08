@@ -72,6 +72,13 @@ export function toast(text, actionLabel, onAction, ms = 5000) {
   setTimeout(() => node.remove(), ms);
 }
 
+// Kopfzeile für lange Listen: Titel und ✕ bleiben beim Scrollen oben stehen. Ohne sie läge der Schließen-Knopf ganz am Ende.
+export function sheetHead(title) {
+  return el('div', { class: 'sheethead' },
+    el('h1', {}, title),
+    el('button', { type: 'button', class: 'sheetclose', 'aria-label': 'Schließen', onClick: closeSheet }, '✕'));
+}
+
 export function closeSheet() {
   document.getElementById('dialog-root').replaceChildren();
   unlockPage();
