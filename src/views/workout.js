@@ -293,11 +293,14 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
   }
 
   root.append(
-    el('div', { class: 'whead' },
-      el('button', { class: 'small ghost', onClick: askCancel }, 'Abbrechen'),
-      el('div', { class: 'wtitle' }, el('b', {}, 'Einheit'), el('div', { class: 'muted' }, draft.dateKey === today ? 'Heute' : dayHeading(draft.dateKey))),
-      el('button', { class: 'small primary', onClick: finish }, 'Fertig')),
-    timerBar, body);
+    // Kopfzeile und Pausen-Timer bleiben zusammen oben, damit man die Einheit jederzeit schließen kann.
+    el('div', { class: 'wsticky' },
+      el('div', { class: 'whead' },
+        el('button', { class: 'small ghost', onClick: askCancel }, 'Abbrechen'),
+        el('div', { class: 'wtitle' }, el('b', {}, 'Einheit'), el('div', { class: 'muted' }, draft.dateKey === today ? 'Heute' : dayHeading(draft.dateKey))),
+        el('button', { class: 'small primary', onClick: finish }, 'Fertig')),
+      timerBar),
+    body);
   draw();
   drawTimer();
 }

@@ -206,7 +206,7 @@ export function openExerciseForm(e, { onSaved = null } = {}) {
     if (curve.points.length) curveBox.replaceChildren(el('div', { class: 'card' }, curveBlock(curve)));
   }).catch(() => {});
   openSheet(
-    el('h1', {}, e ? 'Übung bearbeiten' : 'Neue Übung'),
+    sheetHead(e ? 'Übung bearbeiten' : 'Neue Übung'),
     curveBox,
     el('label', {}, 'Name'), name,
     el('label', {}, 'Muskelgruppe'), muscle,
