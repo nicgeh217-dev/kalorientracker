@@ -79,6 +79,9 @@ if ('serviceWorker' in navigator && !isNativeApp) {
 
 // Start über Kurzbefehl (langes Drücken aufs Icon) oder "Teilen in die App".
 // Android-Widget: bekommt nach jeder Änderung die Tageszahl. Ein Tipp darauf öffnet hier die Kamera.
+// Kam der Start über das Übersicht-Widget, bleibt die Übersicht offen, auch wenn "Heute" als Start eingestellt ist.
+let openedFromWidget = false;
+
 function connectWidget() {
   const sync = async () => {
     const dateKey = localDateKey(new Date());
@@ -88,7 +91,7 @@ function connectWidget() {
     const action = await takeWidgetAction();
     if (action === 'camera') startScanWithPicker({ camera: true });
     else if (action === 'barcode') startScan();
-    else if (action === 'dashboard') await showView('dashboard');
+    else if (action === 'dashboard') { openedFromWidget = true; await showView('dashboard'); }
     else if (action === 'workout') { await showView('training'); openWorkout(); }
     else if (action === 'weight') {
       await showView('weight');
@@ -151,7 +154,7 @@ showView(withDashboard ? 'dashboard' : 'today');
 if (withDashboard) {
   Promise.all([getSettings(), listProducts(), listMeals(), listWeights()]).then(([settings, products, meals, weights]) => {
     const welcome = shouldShowWelcome({ products, meals, weights, settings });
-    if (startViewOf(settings, true, welcome) === 'today' && currentView() === 'dashboard') showView('today');
+    if (startViewOf(settings, true, welcome, openedFromWidget) === 'today' && currentView() === 'dashboard') showView('today');
   }, () => {});
 }
 handleLaunch();

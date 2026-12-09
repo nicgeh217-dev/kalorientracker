@@ -1,16 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Die Termine stehen in einem Bereich, der schrumpft: Fristen und Kalorien darunter bleiben immer sichtbar. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ow_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_bg" android:orientation="vertical" android:padding="16dp">
     <TextView android:id="@+id/ow_date" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_muted" android:textSize="12sp" />
-    <TextView android:id="@+id/ow_events" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:maxLines="4" android:ellipsize="end" android:textColor="@color/widget_text" android:textSize="14sp" />
+    <LinearLayout android:id="@+id/ow_events" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="4dp" android:orientation="vertical">
+        <TextView android:id="@+id/ow_ev1" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text" android:textSize="14sp" />
+        <TextView android:id="@+id/ow_ev2" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text" android:textSize="14sp" />
+        <TextView android:id="@+id/ow_ev3" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text" android:textSize="14sp" />
+        <TextView android:id="@+id/ow_more" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:textColor="@color/widget_muted" android:textSize="12sp" />
+        <TextView android:id="@+id/ow_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:text="@string/widget_overview_empty" android:textColor="@color/widget_muted" android:textSize="14sp" />
+    </LinearLayout>
     <TextView android:id="@+id/ow_deadlines" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text" android:textSize="14sp" />
-    <TextView android:id="@+id/ow_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:maxLines="1" android:text="@string/widget_overview_empty" android:textColor="@color/widget_muted" android:textSize="14sp" />
-    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text" android:textSize="14sp" />
     <TextView android:id="@+id/ow_kcal" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text" android:textSize="16sp" android:textStyle="bold" />
+        android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:textColor="@color/widget_text" android:textSize="16sp" android:textStyle="bold" />
 </LinearLayout>

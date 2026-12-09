@@ -46,18 +46,22 @@ public class OverviewWidgetProvider extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_overview);
         v.setTextViewText(R.id.ow_date, new SimpleDateFormat("EEEE, d. MMMM", Locale.GERMANY).format(new Date()));
 
+        // Jeder Titel in einer eigenen Zeile (einzeilig gekürzt), "+N weitere" in einer eigenen Zeile darunter.
         List<Event> events = todaysEvents(c);
-        if (events.isEmpty()) {
-            v.setViewVisibility(R.id.ow_events, View.GONE);
-        } else {
-            StringBuilder text = new StringBuilder();
-            for (int i = 0; i < Math.min(MAX_TITLES, events.size()); i++) {
-                if (i > 0) text.append('\n');
-                text.append(events.get(i).title);
+        int[] rows = {R.id.ow_ev1, R.id.ow_ev2, R.id.ow_ev3};
+        for (int i = 0; i < rows.length; i++) {
+            if (i < events.size()) {
+                v.setTextViewText(rows[i], events.get(i).title);
+                v.setViewVisibility(rows[i], View.VISIBLE);
+            } else {
+                v.setViewVisibility(rows[i], View.GONE);
             }
-            if (events.size() > MAX_TITLES) text.append('\n').append('+').append(events.size() - MAX_TITLES).append(" weitere");
-            v.setTextViewText(R.id.ow_events, text.toString());
-            v.setViewVisibility(R.id.ow_events, View.VISIBLE);
+        }
+        if (events.size() > MAX_TITLES) {
+            v.setTextViewText(R.id.ow_more, "+" + (events.size() - MAX_TITLES) + " weitere");
+            v.setViewVisibility(R.id.ow_more, View.VISIBLE);
+        } else {
+            v.setViewVisibility(R.id.ow_more, View.GONE);
         }
 
         WidgetData.Deadlines d = WidgetData.deadlines(c);

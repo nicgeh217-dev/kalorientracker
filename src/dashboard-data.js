@@ -16,7 +16,8 @@ export function bodySummary({ meals, goal, workouts, vitalsDay, todayKey }) {
 
 // Startbildschirm: Die Übersicht gibt es nur in der App. Im Browser startet die App immer auf "Heute",
 // ebenso, solange die Willkommenskarte (Sicherung einspielen, einrichten) gebraucht wird: Sie steht nur auf "Heute".
-export const startViewOf = (settings, native, welcome = false) => (native && !welcome && settings?.startView !== 'today' ? 'dashboard' : 'today');
+// Ein Tipp aufs Übersicht-Widget (fromWidget) öffnet immer die Übersicht.
+export const startViewOf = (settings, native, welcome = false, fromWidget = false) => (native && (fromWidget || (!welcome && settings?.startView !== 'today')) ? 'dashboard' : 'today');
 
 // Block "Morgen" erscheint abends, ab 18 Uhr Ortszeit.
 export const showTomorrow = (now) => now.getHours() >= 18;

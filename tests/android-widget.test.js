@@ -38,3 +38,12 @@ test('Übersicht-Widget: liest nur sichtbare, nicht abgesagte, nicht abgelehnte 
   assert.match(java, /SecurityException/);
   assert.match(java, /"dashboard"/);
 });
+
+test('Übersicht-Widget: Kalorienzeile bleibt sichtbar, jeder Titel einzeilig, "+N weitere" eigene Zeile', () => {
+  const layout = read('res/layout/widget_overview.xml');
+  // Termine stehen in einem Bereich, der schrumpft (0dp, Gewicht 1); Fristen und Kalorien darunter behalten ihre Höhe.
+  assert.match(layout, /android:id="@\+id\/ow_events"[^>]*android:layout_height="0dp"[^>]*android:layout_weight="1"/);
+  for (const id of ['ow_ev1', 'ow_ev2', 'ow_ev3', 'ow_more']) assert.match(layout, new RegExp(`android:id="@\\+id/${id}"[^>]*android:maxLines="1"`), id);
+  assert.ok(layout.indexOf('ow_kcal') > layout.indexOf('ow_events'));
+  assert.doesNotMatch(layout, /<View /);
+});

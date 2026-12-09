@@ -85,3 +85,9 @@ test('nextRedrawAt: nächste Grenze aus Terminende, Terminbeginn, 18 Uhr und Mit
   assert.equal(nextRedrawAt([ev(at(8, 10), at(10, 10))], at(9, 19), key), new Date(2026, 11, 10, 0, 0, 1).getTime());
   assert.equal(nextRedrawAt([{ ...ev(Date.UTC(2026, 11, 9), Date.UTC(2026, 11, 10)), allDay: true }], at(9, 19), key), new Date(2026, 11, 10, 0, 0, 1).getTime());
 });
+
+test('startViewOf: Tipp aufs Übersicht-Widget öffnet die Übersicht, auch wenn "Heute" eingestellt ist', () => {
+  assert.equal(startViewOf({ startView: 'today' }, true, false, true), 'dashboard');
+  assert.equal(startViewOf({}, true, true, true), 'dashboard');
+  assert.equal(startViewOf({ startView: 'today' }, true, false, false), 'today');
+});
