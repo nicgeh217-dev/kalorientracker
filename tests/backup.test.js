@@ -204,3 +204,10 @@ test('Aufgaben aus handbearbeiteter Sicherung: ungültiges Datum wird null, fehl
   assert.equal(r.ok, true);
   assert.deepEqual(r.data.tasks[0], { id: 1, title: 'a', done: false, due: null, createdAt: 0 });
 });
+
+test('Mail-Verbindung bleibt Gerätezustand: nicht in der Datei, beim Einspielen behalten', async () => {
+  const b = buildBackup({ ...data, settings: { ...data.settings, mail: { connected: true } } }, now);
+  assert.equal('mail' in b.settings, false);
+  const src = (await import('node:fs')).readFileSync(new URL('../src/db.js', import.meta.url), 'utf8');
+  assert.match(src, /kept\.mail/);
+});
