@@ -34,7 +34,8 @@ export function eventTime(e, todayKey) {
   if (e.allDay) return 'ganztägig';
   const startsBefore = e.begin < localMidnight(todayKey);
   const endsAfter = e.end > localMidnight(todayKey, 1);
-  if (startsBefore && endsAfter) return 'ganztägig';
+  // Deckt den ganzen Tag nach der Uhr ab (z. B. Outlook: 0:00 bis 0:00): ganztägig.
+  if (e.begin <= localMidnight(todayKey) && e.end >= localMidnight(todayKey, 1)) return 'ganztägig';
   if (startsBefore) return `bis ${hhmm(e.end)}`;
   if (endsAfter) return `ab ${hhmm(e.begin)}`;
   return `${hhmm(e.begin)}–${hhmm(e.end)}`;

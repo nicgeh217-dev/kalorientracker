@@ -95,8 +95,8 @@ public class KalenderPlugin extends Plugin {
             CalendarContract.Instances.ALL_DAY,
             CalendarContract.Instances.CALENDAR_ID,
         };
-        // Ohne abgesagte Termine und ohne solche, die ich abgelehnt habe.
-        String selection = "(" + CalendarContract.Instances.STATUS + " IS NULL OR " + CalendarContract.Instances.STATUS + " != "
+        // Nur sichtbare Kalender (wie listCalendars), ohne abgesagte Termine und ohne solche, die ich abgelehnt habe.
+        String selection = CalendarContract.Instances.VISIBLE + " = 1 AND (" + CalendarContract.Instances.STATUS + " IS NULL OR " + CalendarContract.Instances.STATUS + " != "
             + CalendarContract.Events.STATUS_CANCELED + ") AND (" + CalendarContract.Instances.SELF_ATTENDEE_STATUS + " IS NULL OR "
             + CalendarContract.Instances.SELF_ATTENDEE_STATUS + " != " + CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED + ")";
         JSArray list = new JSArray();

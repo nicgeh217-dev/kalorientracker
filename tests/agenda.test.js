@@ -35,3 +35,19 @@ test('eventTime: Uhrzeiten, bis, ab, ganztägig', () => {
   assert.equal(eventTime(ev(1, at(8, 10), at(10, 10)), todayKey), 'ganztägig');
   assert.equal(eventTime(allDay(1, 9, 10), todayKey), 'ganztägig');
 });
+
+test('eventTime: Termin über den ganzen Tag nach Uhr (0:00 bis 0:00) ist ganztägig', () => {
+  assert.equal(eventTime(ev(1, at(9, 0), at(10, 0)), todayKey), 'ganztägig');
+  assert.equal(eventTime(ev(1, at(8, 10), at(10, 0)), todayKey), 'ganztägig');
+  assert.equal(eventTime(ev(1, at(9, 0), at(11, 0)), todayKey), 'ganztägig');
+});
+
+test('Android-Plugin liest nur Termine sichtbarer Kalender (wie die Auswahlliste)', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../android/app/src/main/java/app/kalorientracker/KalenderPlugin.java', import.meta.url), 'utf8');
+  assert.match(src, /Instances\.VISIBLE \+ " = 1/);
+});
+
+test('Datenschutz: Kalenderrecht unter "Rechte ändern" erklärt', async () => {
+  const html = (await import('node:fs')).readFileSync(new URL('../privacypolicy.html', import.meta.url), 'utf8');
+  assert.match(html.split('Rechte ändern')[1] ?? '', /Kalender/);
+});
