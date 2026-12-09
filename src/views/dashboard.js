@@ -2,7 +2,7 @@ import { el, mount } from '../dom.js';
 import { localDateKey } from '../logic.js';
 import { listTasks, deleteTask, getSettings, listVitals, listMeals, listWorkouts } from '../db.js';
 import { expiredDoneIds } from '../tasks.js';
-import { bodySummary, showTomorrow, dueTomorrow, weekLook } from '../dashboard-data.js';
+import { bodySummary, showTomorrow, dueTomorrow, weekLook, nextRedrawAt } from '../dashboard-data.js';
 import { enabledMetrics } from '../health-metrics.js';
 import { longDate } from '../state.js';
 import { showView, currentView } from '../nav.js';
@@ -18,40 +18,46 @@ const num = (n) => n.toLocaleString('de-DE');
 const CALENDAR_WAIT_MS = 1500;
 const LATE_FRESH_MS = 10000;
 
-// Kalender-Rohdaten (heute und morgen). Kommt die Antwort nach der Wartezeit, wird sie hier gemerkt und
-// die Übersicht genau einmal neu gezeichnet; der nächste Aufruf nimmt den Merker statt neu zu lesen.
-let late = null;
-let midnightTimer = null;
+// Kalender-Rohdaten (heute und morgen). Pro Tag läuft höchstens eine Abfrage; jede Antwort wird 10 s gemerkt.
+// Kam sie erst nach der Wartezeit, zeichnet sie die Übersicht genau einmal nach, aus dem Merker.
+let cached = null; // { todayKey, raw, at }
+let inflight = null; // { todayKey, promise, waitedOut }
+let generation = 0; // nur die jüngste Darstellung wird angezeigt
+let redrawTimer = null;
+let tickTimer = null;
 
 function readCalendar(settings, todayKey) {
   const client = calendarClient();
-  if (!settings.calendar?.connected || !client.available()) return Promise.resolve([]);
-  if (late && late.todayKey === todayKey && Date.now() - late.at < LATE_FRESH_MS) {
-    const { raw } = late;
-    late = null;
-    return Promise.resolve(raw);
-  }
+  if (!settings.calendar?.connected || !client.available()) return null;
+  if (cached && cached.todayKey === todayKey && Date.now() - cached.at < LATE_FRESH_MS) return { promise: Promise.resolve(cached.raw) };
+  if (inflight && inflight.todayKey === todayKey) return inflight;
   const { from, to } = dayWindow(todayKey);
-  return client.events(from, to).then((raw) => raw ?? [], () => []);
-}
-
-// Wartet höchstens CALENDAR_WAIT_MS. Danach: ohne Termine weiter, spätere Antwort zeichnet einmal nach.
-function calendarWithin(promise, todayKey) {
-  let timedOut = false;
-  const timer = new Promise((resolve) => setTimeout(() => { timedOut = true; resolve(null); }, CALENDAR_WAIT_MS));
-  promise.then((raw) => {
-    if (!timedOut) return;
-    late = { todayKey, raw, at: Date.now() };
-    if (currentView() === 'dashboard') renderDashboard();
+  const query = { todayKey, waitedOut: false };
+  query.promise = client.events(from, to).then((raw) => raw ?? [], () => []).then((raw) => {
+    cached = { todayKey, raw, at: Date.now() };
+    if (inflight === query) inflight = null;
+    if (query.waitedOut && currentView() === 'dashboard') renderDashboard();
+    return raw;
   });
-  return Promise.race([promise, timer]).then((raw) => raw ?? []);
+  inflight = query;
+  return query;
 }
 
-// Kurz nach der nächsten Mitternacht neu zeichnen, wenn die Übersicht offen ist.
-function scheduleMidnight(now) {
-  clearTimeout(midnightTimer);
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
-  midnightTimer = setTimeout(() => { if (currentView() === 'dashboard') renderDashboard(); }, next - now);
+// Wartet höchstens CALENDAR_WAIT_MS. Danach geht es ohne Termine weiter; die Abfrage zeichnet später nach.
+function calendarWithin(query) {
+  if (!query) return Promise.resolve([]);
+  const timer = new Promise((resolve) => setTimeout(() => { query.waitedOut = true; resolve([]); }, CALENDAR_WAIT_MS));
+  return Promise.race([query.promise, timer]);
+}
+
+// Von selbst neu zeichnen, wenn sich "Gleich" oder "Morgen" ändert (Terminbeginn, -ende, 18 Uhr, Mitternacht).
+// Dazwischen zählt nur der Abstand in "Gleich" jede Minute weiter, ohne alles neu zu laden.
+function scheduleRedraw(events, todayKey, card) {
+  clearTimeout(redrawTimer);
+  clearInterval(tickTimer);
+  const now = Date.now();
+  redrawTimer = setTimeout(() => { if (currentView() === 'dashboard') renderDashboard(); }, nextRedrawAt(events, now, todayKey) - now + 500);
+  if (card) tickTimer = setInterval(() => { const up = nextUp(events, Date.now(), todayKey); if (up) card.replaceWith(card = nextCard(up)); }, 60000);
 }
 
 function eventsCard(events, dayKey) {
@@ -89,9 +95,9 @@ export async function renderDashboard() {
   const now = new Date();
   const todayKey = localDateKey(now);
   const tomorrowKey = addDays(todayKey, 1);
-  scheduleMidnight(now);
+  const mine = ++generation;
   const settings = await getSettings();
-  const calendar = calendarWithin(readCalendar(settings, todayKey), todayKey);
+  const calendar = calendarWithin(readCalendar(settings, todayKey));
   const [all, vitals, allMeals, workouts, raw] = await Promise.all([listTasks(), listVitals(), listMeals(), listWorkouts(), calendar]);
   // Erledigte nach 30 Tagen aufräumen.
   const expired = new Set(expiredDoneIds(all, Date.now()));
@@ -110,9 +116,12 @@ export async function renderDashboard() {
   const agenda = eventsCard(events, todayKey);
   const tomorrow = showTomorrow(now) ? tomorrowBlock(eventsForDay(raw, tomorrowKey, hidden), dueTomorrow(tasks, todayKey), tomorrowKey) : null;
 
+  if (mine !== generation) return; // eine neuere Darstellung läuft schon
+  const next = nextCard(nextUp(events, now.getTime(), todayKey));
+  scheduleRedraw(events, todayKey, next);
   mount(root,
     el('div', { class: 'dayhead' }, el('div', {}, el('div', { class: 'eyebrow' }, longDate(todayKey)), el('h1', {}, 'Übersicht'))),
-    nextCard(nextUp(events, now.getTime(), todayKey)),
+    next,
     el('h2', {}, 'Heute'),
     agenda, deadlines,
     agenda || deadlines ? null : el('div', { class: 'card muted' }, 'Heute nichts Festes.'),

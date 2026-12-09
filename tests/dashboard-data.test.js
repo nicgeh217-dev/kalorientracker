@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bodySummary, startViewOf, showTomorrow, dueTomorrow, weekLook } from '../src/dashboard-data.js';
+import { bodySummary, startViewOf, showTomorrow, dueTomorrow, weekLook, nextRedrawAt } from '../src/dashboard-data.js';
 
 const todayKey = '2026-12-09';
 
@@ -73,4 +73,15 @@ test('weekLook: Schnitt nur über Tage mit Essen, heute zählt nicht, Trainingst
 
 test('weekLook: leere Woche ergibt null', () => {
   assert.equal(weekLook({ meals: [], goal: 2000, workouts: [], vitals: [], todayKey: '2026-12-09', sleepOn: true }), null);
+});
+
+test('nextRedrawAt: nächste Grenze aus Terminende, Terminbeginn, 18 Uhr und Mitternacht', () => {
+  const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime();
+  const ev = (b, e, extra = {}) => ({ id: '1', title: 'T', begin: b, end: e, allDay: false, calendarId: '1', ...extra });
+  const key = '2026-12-09';
+  assert.equal(nextRedrawAt([ev(at(9, 13), at(9, 15)), ev(at(9, 14), at(9, 16))], at(9, 13, 20), key), at(9, 14));
+  assert.equal(nextRedrawAt([ev(at(9, 13), at(9, 15))], at(9, 14), key), at(9, 15));
+  assert.equal(nextRedrawAt([ev(at(9, 9), at(9, 10))], at(9, 16), key), at(9, 18));
+  assert.equal(nextRedrawAt([ev(at(8, 10), at(10, 10))], at(9, 19), key), new Date(2026, 11, 10, 0, 0, 1).getTime());
+  assert.equal(nextRedrawAt([{ ...ev(Date.UTC(2026, 11, 9), Date.UTC(2026, 11, 10)), allDay: true }], at(9, 19), key), new Date(2026, 11, 10, 0, 0, 1).getTime());
 });
