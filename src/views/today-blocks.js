@@ -104,9 +104,9 @@ export function bodyTiles({ day, vitals, enabled, dateKey }) {
     meanLine(id, vitals, dateKey))));
 }
 
-// "Ø 7 Tage 61 bpm": Mittel der sieben Tage vor heute. Fehlt unter drei Werten.
+// "Ø vorige 7 Tage 61 bpm": Mittel der sieben Tage vor heute (heute ist noch nicht vorbei). Fehlt unter drei Werten.
 function meanLine(id, vitals, dateKey) {
   const v = V[id];
   const avg = v ? weekMean(vitals, v.value, dateKey) : null;
-  return avg == null ? null : el('div', { class: 'bmean' }, `Ø 7 Tage ${v.show(avg)}`);
+  return avg == null ? null : el('div', { class: 'bmean' }, `Ø vorige 7 Tage ${v.show(avg)}`);
 }

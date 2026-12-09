@@ -32,11 +32,16 @@ export function rollingMean(series, window = 7, min = 3) {
 }
 
 // Runde Achsenwerte (1, 2, 5 mal Zehnerpotenz), die lo bis hi einschließen. Gleiche Werte bekommen eine kleine Spanne.
-export function axisTicks(lo, hi, count = 3) {
+// max: Obergrenze, die die Achse nie überschreitet (Sauerstoff: 100 %).
+export function axisTicks(lo, hi, count = 3, max = null) {
   if (lo === hi) {
     const pad = Math.max(Math.abs(hi) * 0.05, 1);
     lo = lo >= 0 ? Math.max(0, lo - pad) : lo - pad;
     hi += pad;
+  }
+  if (max != null && hi > max) {
+    hi = max;
+    lo = Math.min(lo, max - 1);
   }
   const raw = (hi - lo) / Math.max(1, count - 1);
   const pow = 10 ** Math.floor(Math.log10(raw));
@@ -44,7 +49,7 @@ export function axisTicks(lo, hi, count = 3) {
   const start = Math.floor(lo / step) * step;
   const out = [];
   for (let v = start; v < hi + step * 0.999; v += step) out.push(Number(v.toFixed(10)));
-  return out;
+  return max == null ? out : out.filter((v) => v <= max);
 }
 
 const PHASES = [['deep', 'sleepDeep'], ['rem', 'sleepRem'], ['light', 'sleepLight'], ['awake', 'sleepAwake']];
@@ -66,4 +71,13 @@ export function pickText(dateKey, value, format) {
 export function weekMean(vitals, value, dateKey) {
   const vals = daySeries(vitals, value, addDays(dateKey, -1), 7).map((p) => p.value).filter(has);
   return vals.length >= 3 ? vals.reduce((s, v) => s + v, 0) / vals.length : null;
+}
+
+// Zahl "Ø 7 Tage" im Detailfenster. Mit Linie (Punkte): ihr letzter Wert, damit Linie und Zahl übereinstimmen.
+// Ohne Linie: die 7 Tage vor dateKey, so benannt. null ohne genug Werte.
+export function meanStat({ mean, vitals, value, dateKey }) {
+  const last = (mean ?? []).filter(has).at(-1);
+  if (last != null) return { value: last, label: 'Ø 7 Tage' };
+  const prev = weekMean(vitals, value, dateKey);
+  return prev == null ? null : { value: prev, label: 'Ø vorige 7 Tage' };
 }

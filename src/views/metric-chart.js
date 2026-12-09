@@ -25,7 +25,7 @@ const toUnit = (kind) => (kind === 'sleep' ? (v) => v / 60 : (v) => v);
 // format(v): Text für Achse und Auswahl (in der Einheit des Werts, Schlaf in Minuten).
 // mean: 7-Tage-Mittel je Tag (nur "dots"), median: Linie für den üblichen Wert (nur "sleep"), range: graue Spanne (nur "dots").
 // onPick(index): ein Tag wurde angetippt. selected: vorgewählter Tag.
-export function metricChart({ series, kind, accent, format, unit = '', axisFormat = null, mean = null, median = null, range = null, selected = null, onPick = null, label = 'Verlauf' }) {
+export function metricChart({ series, kind, accent, format, unit = '', max = null, axisFormat = null, mean = null, median = null, range = null, selected = null, onPick = null, label = 'Verlauf' }) {
   const W = 340;
   const H = 172;
   const pad = { l: 40, r: 6, t: 20, b: 22 };
@@ -45,7 +45,7 @@ export function metricChart({ series, kind, accent, format, unit = '', axisForma
     lo = Math.max(0, lo - grow);
     hi += grow;
   }
-  const ticks = axisTicks(lo, hi);
+  const ticks = axisTicks(lo, hi, 3, max);
   const t0 = ticks[0];
   const t1 = ticks.at(-1);
   const slot = pw / n;

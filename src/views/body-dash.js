@@ -1,7 +1,7 @@
 import { el, openSheet, closeSheet } from '../dom.js';
 import { formatSleep } from '../vitals.js';
 import { typicalRange, phaseBar } from '../vitals-view.js';
-import { daySeries, rollingMean, sleepStack, pickText, weekMean } from '../vitals-chart.js';
+import { daySeries, rollingMean, sleepStack, pickText, meanStat } from '../vitals-chart.js';
 import { metricChart } from './metric-chart.js';
 
 // Detailfenster der Körperwerte (Schlaf, Bewegung, Herz): Diagramm über 7, 30 oder 90 Tage, Wert beim Antippen,
@@ -24,7 +24,7 @@ export const V = {
   restingHr: { id: 'restingHr', label: 'Ruhepuls', value: (d) => d.restingHr, show: (v) => `${fmt(v)} bpm`, kind: 'dots', unit: 'bpm' },
   hr: { id: 'hr', label: 'Puls Ø', value: (d) => d.hrAvg, show: (v) => `${fmt(v)} bpm`, kind: 'dots', unit: 'bpm' },
   hrv: { id: 'hrv', label: 'HRV', value: (d) => d.hrv, show: (v) => `${fmt(v)} ms`, kind: 'dots', unit: 'ms' },
-  spo2: { id: 'spo2', label: 'Sauerstoff', value: (d) => d.spo2, show: (v) => `${fmt(v)} %`, kind: 'dots', unit: '%' },
+  spo2: { id: 'spo2', label: 'Sauerstoff', value: (d) => d.spo2, show: (v) => `${fmt(v)} %`, kind: 'dots', unit: '%', max: 100 },
   respRate: { id: 'respRate', label: 'Atmung', value: (d) => d.respRate, show: (v) => `${fmt(v, 1)} /min`, kind: 'dots', unit: '/min' },
 };
 
@@ -74,7 +74,7 @@ function openDetail(name, keys, vitals, dateKey, extra) {
     const range = typicalRange(vitals, v.value, dateKey);
     const last = series.map((p) => has(p.value)).lastIndexOf(true);
     const pick = el('div', { class: 'mpick', 'aria-live': 'polite' }, last >= 0 ? pickText(series[last].dateKey, series[last].value, v.show) : '');
-    const avg = weekMean(vitals, v.value, dateKey);
+    const avg = meanStat({ mean, vitals, value: v.value, dateKey });
     const legend = v.kind === 'dots'
       ? el('div', { class: 'mlegend', style: `--accent:${accent}` }, el('span', {}, el('i', { class: 'lmean' }), 'Ø 7 Tage'), range ? el('span', {}, el('i', { class: 'lrange' }), 'dein üblicher Bereich') : null)
       : v.stacked && range ? el('div', { class: 'mlegend' }, el('span', {}, el('i', { class: 'lmedian' }), 'dein üblicher Wert'),
@@ -90,14 +90,14 @@ function openDetail(name, keys, vitals, dateKey, extra) {
       pick,
       series.some((p) => has(p.value))
         ? metricChart({
-          series, kind: v.kind, accent, format: v.show, unit: v.unit ?? '', mean, range: v.kind === 'dots' ? range : null,
+          series, kind: v.kind, accent, format: v.show, unit: v.unit ?? '', max: v.max ?? null, mean, range: v.kind === 'dots' ? range : null,
           median: v.stacked ? range?.median : null, selected: last, label: `Verlauf ${v.label}`,
           onPick: (i) => { pick.textContent = pickText(series[i].dateKey, series[i].value, v.show); },
         })
         : el('div', { class: 'muted' }, 'In diesem Zeitraum keine Werte.'),
       legend,
       el('div', { class: 'mstats' },
-        avg != null ? el('span', {}, 'Ø 7 Tage ', el('b', {}, v.show(avg))) : null,
+        avg ? el('span', {}, `${avg.label} `, el('b', {}, v.show(avg.value))) : null,
         range ? el('span', {}, 'üblich ', el('b', {}, `${v.show(range.lo)} bis ${v.show(range.hi)}`)) : null),
       el('div', { class: 'muted', style: 'margin-top:8px' }, range ? `Üblich: mittlere Hälfte deiner Werte der letzten 30 Tage. Aus Health Connect.` : 'Dein üblicher Bereich erscheint ab 7 Tagen mit Werten. Aus Health Connect.'),
     ].filter(Boolean));

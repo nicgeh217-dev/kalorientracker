@@ -65,3 +65,19 @@ test('weekMean: Mittel der 7 Tage vor heute, null unter 3 Werten', () => {
   assert.equal(weekMean(vitals, hr, '2026-12-09'), 60);
   assert.equal(weekMean(vitals.slice(0, 3), hr, '2026-12-09'), null);
 });
+
+test('axisTicks: mit Obergrenze (Sauerstoff) nie über 100', () => {
+  for (const [lo, hi] of [[90.24, 101.76], [93, 100.5], [96, 96]]) {
+    const t = axisTicks(lo, hi, 3, 100);
+    assert.ok(t.every((v) => v <= 100), String(t));
+    assert.ok(new Set(t).size >= 2);
+  }
+});
+
+test('meanStat: Punkte nehmen den letzten Wert der Linie, sonst die 7 Tage davor, mit passendem Namen', async () => {
+  const { meanStat } = await import('../src/vitals-chart.js');
+  const vitals = [['2026-12-09', 90], ['2026-12-08', 60], ['2026-12-05', 62], ['2026-12-02', 58]].map(([dateKey, restingHr]) => ({ dateKey, restingHr }));
+  assert.deepEqual(meanStat({ mean: [null, 61, 67.5], vitals, value: hr, dateKey: '2026-12-09' }), { value: 67.5, label: 'Ø 7 Tage' });
+  assert.deepEqual(meanStat({ mean: null, vitals, value: hr, dateKey: '2026-12-09' }), { value: 60, label: 'Ø vorige 7 Tage' });
+  assert.equal(meanStat({ mean: [null, null], vitals: [], value: hr, dateKey: '2026-12-09' }), null);
+});
