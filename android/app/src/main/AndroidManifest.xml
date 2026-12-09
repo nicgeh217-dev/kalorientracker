@@ -54,6 +54,15 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_info" />
         </receiver>
 
+        <!-- Mails: Benachrichtigungszugriff für Gmail. Nur Android darf den Dienst binden; er speichert nichts. -->
+        <service android:name=".GmailListener" android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- Übersicht: Termine, Fristen und Kalorien von heute -->
         <receiver android:name=".OverviewWidgetProvider" android:exported="true">
             <intent-filter>
@@ -75,6 +84,11 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
     </application>
+
+    <!-- Mails: Gmail öffnen, wenn die Benachrichtigung schon weg ist (Paket-Sichtbarkeit ab Android 11) -->
+    <queries>
+        <package android:name="com.google.android.gm" />
+    </queries>
 
     <!-- Permissions -->
 

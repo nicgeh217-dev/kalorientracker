@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(KalorienWidgetPlugin.class);
         registerPlugin(KalenderPlugin.class);
+        registerPlugin(MailPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

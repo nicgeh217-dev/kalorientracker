@@ -1,0 +1,141 @@
+package app.kalorientracker;
+
+import android.app.ActivityOptions;
+import android.app.Notification;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.service.notification.StatusBarNotification;
+import androidx.core.app.NotificationManagerCompat;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+// Gmail-Benachrichtigungen für die Übersicht (Gegenstück: src/native-mail.js). Liest nur, was gerade auf dem Handy steht,
+// und öffnet eine Mail über ihre Benachrichtigung. Speichert nichts.
+@CapacitorPlugin(name = "Mail")
+public class MailPlugin extends Plugin {
+    private static final String GMAIL = "com.google.android.gm";
+
+    private boolean hasAccess() {
+        Context c = getContext();
+        return NotificationManagerCompat.getEnabledListenerPackages(c).contains(c.getPackageName());
+    }
+
+    private boolean hasGmail() {
+        return getContext().getPackageManager().getLaunchIntentForPackage(GMAIL) != null;
+    }
+
+    private static String text(CharSequence s) {
+        return s == null ? null : s.toString();
+    }
+
+    @PluginMethod
+    public void status(PluginCall call) {
+        JSObject out = new JSObject();
+        out.put("access", hasAccess());
+        out.put("listening", GmailListener.instance != null);
+        out.put("gmail", hasGmail());
+        call.resolve(out);
+    }
+
+    // Nur Gmail; Gruppen-Zusammenfassungen werden mitgeschickt (summary), JS lässt sie weg.
+    @PluginMethod
+    public void list(PluginCall call) {
+        GmailListener listener = GmailListener.instance;
+        if (listener == null || !hasAccess()) {
+            call.reject("not listening");
+            return;
+        }
+        try {
+            StatusBarNotification[] active = listener.getActiveNotifications();
+            JSArray items = new JSArray();
+            if (active != null) {
+                for (StatusBarNotification sbn : active) {
+                    if (!GMAIL.equals(sbn.getPackageName())) continue;
+                    Notification n = sbn.getNotification();
+                    Bundle extras = n.extras;
+                    JSObject item = new JSObject();
+                    item.put("key", sbn.getKey());
+                    item.put("title", extras == null ? null : text(extras.getCharSequence(Notification.EXTRA_TITLE)));
+                    item.put("text", extras == null ? null : text(extras.getCharSequence(Notification.EXTRA_TEXT)));
+                    item.put("bigText", extras == null ? null : text(extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
+                    item.put("when", sbn.getPostTime());
+                    item.put("summary", (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0);
+                    items.put(item);
+                }
+            }
+            JSObject out = new JSObject();
+            out.put("items", items);
+            call.resolve(out);
+        } catch (Exception e) {
+            call.reject("not listening");
+        }
+    }
+
+    // Öffnet genau diese Mail. Ist die Benachrichtigung weg oder klappt das Senden nicht, öffnet sich Gmail.
+    @PluginMethod
+    public void open(PluginCall call) {
+        String key = call.getString("key", "");
+        boolean opened = false;
+        GmailListener listener = GmailListener.instance;
+        try {
+            if (listener != null && !key.isEmpty()) {
+                StatusBarNotification[] found = listener.getActiveNotifications(new String[] { key });
+                PendingIntent pi = found != null && found.length > 0 ? found[0].getNotification().contentIntent : null;
+                if (pi != null) {
+                    Bundle options = null;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        options = ActivityOptions.makeBasic()
+                            .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                            .toBundle();
+                    }
+                    pi.send(getContext(), 0, null, null, null, null, options);
+                    opened = true;
+                }
+            }
+        } catch (PendingIntent.CanceledException e) {
+            opened = false;
+        } catch (Exception e) {
+            opened = false;
+        }
+        if (!opened) {
+            Intent gmail = getContext().getPackageManager().getLaunchIntentForPackage(GMAIL);
+            if (gmail != null) {
+                gmail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                try { getContext().startActivity(gmail); } catch (Exception ignored) { }
+            }
+        }
+        JSObject out = new JSObject();
+        out.put("opened", opened);
+        call.resolve(out);
+    }
+
+    @PluginMethod
+    public void openAccessSettings(PluginCall call) {
+        start(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), call);
+    }
+
+    // Für "Eingeschränkte Einstellungen zulassen" (App nicht aus dem Play Store).
+    @PluginMethod
+    public void openAppInfo(PluginCall call) {
+        start(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName())), call);
+    }
+
+    private void start(Intent intent, PluginCall call) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getContext().startActivity(intent);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("could not open settings");
+        }
+    }
+}
