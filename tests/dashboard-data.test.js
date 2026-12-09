@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bodySummary, startViewOf } from '../src/dashboard-data.js';
+import { bodySummary, startViewOf, showTomorrow, dueTomorrow, weekLook } from '../src/dashboard-data.js';
 
 const todayKey = '2026-12-09';
 
@@ -46,4 +46,31 @@ test('startViewOf: solange die Willkommenskarte gebraucht wird, startet die App 
 test('Leiste: versteckter Eintrag bleibt auch gegen #nav button[data-view]{display:grid} versteckt', async () => {
   const css = (await import('node:fs')).readFileSync(new URL('../styles-app.css', import.meta.url), 'utf8');
   assert.match(css, /#nav button\[data-view\]\[hidden\]\s*\{\s*display:\s*none/);
+});
+
+test('showTomorrow: ab 18 Uhr Ortszeit', () => {
+  assert.equal(showTomorrow(new Date(2026, 11, 9, 17, 59)), false);
+  assert.equal(showTomorrow(new Date(2026, 11, 9, 18, 0)), true);
+});
+
+test('dueTomorrow: nur offene mit Datum morgen', () => {
+  const t = [{ id: 1, title: 'a', due: '2026-12-10', done: false, createdAt: 2 }, { id: 2, title: 'b', due: '2026-12-10', done: true, createdAt: 1 },
+    { id: 3, title: 'c', due: '2026-12-09', done: false, createdAt: 1 }, { id: 4, title: 'd', due: '2026-12-10', done: false, createdAt: 1 }];
+  assert.deepEqual(dueTomorrow(t, '2026-12-09').map((x) => x.id), [4, 1]);
+});
+
+test('weekLook: Schnitt nur über Tage mit Essen, heute zählt nicht, Trainingstage ohne Doppelte, Schlaf nur wenn an', () => {
+  const meals = [{ dateKey: '2026-12-08', kcal: 2000 }, { dateKey: '2026-12-06', kcal: 1800 }, { dateKey: '2026-12-09', kcal: 9999 }];
+  const workouts = [{ dateKey: '2026-12-08', title: 'Push', sets: [{}], startedAt: new Date(2026, 11, 8, 18).getTime(), durationMin: 60 }];
+  const vitals = [
+    { dateKey: '2026-12-08', sleepMin: 420, workouts: [{ title: 'Krafttraining', start: new Date(2026, 11, 8, 18, 5).toISOString(), end: new Date(2026, 11, 8, 18, 55).toISOString() }] },
+    { dateKey: '2026-12-07', sleepMin: 440, workouts: [{ title: 'Laufen', start: new Date(2026, 11, 7, 7).toISOString(), end: new Date(2026, 11, 7, 8).toISOString() }] },
+  ];
+  assert.deepEqual(weekLook({ meals, goal: 2000, workouts, vitals, todayKey: '2026-12-09', sleepOn: true }), { avgKcal: 1900, goal: 2000, trainDays: 2, avgSleepMin: 430 });
+  assert.equal(weekLook({ meals, goal: 0, workouts, vitals, todayKey: '2026-12-09', sleepOn: false }).avgSleepMin, null);
+  assert.equal(weekLook({ meals, goal: 0, workouts, vitals, todayKey: '2026-12-09', sleepOn: false }).goal, null);
+});
+
+test('weekLook: leere Woche ergibt null', () => {
+  assert.equal(weekLook({ meals: [], goal: 2000, workouts: [], vitals: [], todayKey: '2026-12-09', sleepOn: true }), null);
 });
