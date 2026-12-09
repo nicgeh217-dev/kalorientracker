@@ -11,7 +11,9 @@ import { typicalRange } from '../vitals-view.js';
 import { enabledMetrics } from '../health-metrics.js';
 import { insightsCard } from './insights-card.js';
 import { MUSCLES, personalRecords, muscleDistribution, weeklySetSeries, progressCurve, daysSinceMuscle } from '../training.js';
-import { curveBlock, curveChart, miniLine } from './curve-chart.js';
+import { curveBlock, miniLine } from './curve-chart.js';
+import { metricChart } from './metric-chart.js';
+import { daySeries, rollingMean, CHART_KIND } from '../vitals-chart.js';
 import { openWorkout } from './workout.js';
 import { showView } from '../nav.js';
 import { setViewedDateKey, dayLabel, dayHeading } from '../state.js';
@@ -169,6 +171,16 @@ function reviewCard(r, day, vitals = []) {
     steps != null ? el('div', {}, `Ø ${steps.toLocaleString('de-DE')} Schritte am Tag`) : null);
 }
 
+// Diagramm der letzten 8 Wochen: Mengen und Schlaf (hier schon in Stunden) als Säulen, Herzwerte als Punkte mit 7-Tage-Mittel.
+function bodyHistoryChart(vitals, todayKey, metric) {
+  const base = metric.id.split(':')[0];
+  const kind = base === 'sleep' ? 'bars' : CHART_KIND[base] ?? 'dots';
+  const series = daySeries(vitals, metric.value, todayKey, 56);
+  const range = kind === 'dots' ? typicalRange(vitals, metric.value, todayKey) : null;
+  const num = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
+  return metricChart({ series, kind, accent: accentFor(metric.id), format: num, unit: base === 'sleep' ? 'Stunden' : '', mean: kind === 'dots' ? rollingMean(series) : null, range, label: `Verlauf ${metric.label}` });
+}
+
 // Werte aus Health Connect über die letzten 8 Wochen. Nur der Verlauf, keine Bewertung. Ohne Werte keine Karte.
 function bodyChartCard(vitals, todayKey, enabled) {
   const from = addDays(todayKey, -55);
@@ -176,7 +188,6 @@ function bodyChartCard(vitals, todayKey, enabled) {
   const available = bodyCharts(enabled).filter((m) => recent.some((v) => Number.isFinite(m.value(v))));
   if (!available.length) return null;
   const metric = available.find((m) => m.id === bodyMetric) ?? available[0];
-  const points = recent.filter((v) => Number.isFinite(metric.value(v))).map((v) => ({ dateKey: v.dateKey, value: metric.value(v) }));
   return el('div', { class: 'card' },
     el('b', {}, 'Körper'),
     el('div', { class: 'chips', style: 'margin:8px -16px 8px' }, ...available.map((m) => el('button', {
@@ -184,8 +195,8 @@ function bodyChartCard(vitals, todayKey, enabled) {
       ...(m.id === metric.id ? { style: `border-color:${accentFor(m.id)};box-shadow:inset 0 0 0 1px ${accentFor(m.id)}` } : {}),
       onClick: () => { bodyMetric = m.id; renderHistory(); },
     }, el('b', {}, m.label)))),
-    curveChart(points, { accent: accentFor(metric.id), range: typicalRange(vitals, metric.value, todayKey), label: `Verlauf ${metric.label}` }),
-    el('div', { class: 'muted' }, `${metric.caption} Aus Health Connect. Graue Spanne: dein üblicher Bereich der letzten 30 Tage.`));
+    bodyHistoryChart(vitals, todayKey, metric),
+    el('div', { class: 'muted' }, `${metric.caption} Aus Health Connect. Linie: Ø 7 Tage. Graue Spanne: dein üblicher Bereich der letzten 30 Tage.`));
 }
 
 function progressCards({ workouts, exercises, weights, todayKey }) {

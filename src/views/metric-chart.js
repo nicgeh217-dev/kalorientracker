@@ -37,8 +37,14 @@ export function metricChart({ series, kind, accent, format, unit = '', axisForma
   const present = values.filter(has);
   const extra = [...(mean ?? []).filter(has).map(u), ...(range ? [u(range.lo), u(range.hi)] : []), ...(has(median) ? [u(median)] : [])];
   const all = [...present, ...extra];
-  const lo = kind === 'dots' && all.length ? Math.min(...all) : 0;
-  const hi = all.length ? Math.max(...all) : 1;
+  let lo = kind === 'dots' && all.length ? Math.min(...all) : 0;
+  let hi = all.length ? Math.max(...all) : 1;
+  // Punkte: mindestens 12 % des Werts als Spanne und etwas Rand, damit kleine Schwankungen nicht wie Sprünge wirken.
+  if (kind === 'dots' && all.length) {
+    const grow = Math.max(0, Math.abs((lo + hi) / 2) * 0.12 - (hi - lo)) / 2 + (hi - lo) * 0.08;
+    lo = Math.max(0, lo - grow);
+    hi += grow;
+  }
   const ticks = axisTicks(lo, hi);
   const t0 = ticks[0];
   const t1 = ticks.at(-1);
@@ -107,7 +113,9 @@ export function metricChart({ series, kind, accent, format, unit = '', axisForma
   const every = short ? 1 : Math.ceil(n / 5);
   series.forEach((p, i) => {
     if ((n - 1 - i) % every) return;
-    svg.append(sv('text', { class: 'mtick', x: cx(i), y: H - 6, 'text-anchor': 'middle' }, dayLabel(p.dateKey, short)));
+    // Das letzte Datum endet bündig rechts, damit es nicht abgeschnitten wird.
+    const end = !short && i === n - 1;
+    svg.append(sv('text', { class: 'mtick', x: end ? W - pad.r : cx(i), y: H - 6, 'text-anchor': end ? 'end' : 'middle' }, dayLabel(p.dateKey, short)));
   });
 
   // Unsichtbare Trefferflächen je Tag.
