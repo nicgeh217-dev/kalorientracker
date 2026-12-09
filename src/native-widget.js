@@ -68,3 +68,8 @@ export async function takeWidgetAction({ cap = globalThis.Capacitor } = {}) {
     return null;
   }
 }
+
+// Bittet die App, das Widget neu zu befüllen (z. B. nach einer Änderung an der Kalenderauswahl).
+export function requestWidgetSync() {
+  globalThis.window?.dispatchEvent?.(new Event('widgetsync'));
+}

@@ -95,3 +95,12 @@ test('widgetPayload: Fristen heute und morgen, Kalender-Einstellung', async () =
   assert.equal(p.dueTomorrowCount, 2); assert.equal(p.dueTomorrowFirst, 'Abgabe');
   assert.equal(p.calendarOn, 1); assert.equal(p.calendarHidden, '3,7');
 });
+
+test('requestWidgetSync: löst das Ereignis widgetsync aus, ohne window tut es nichts', async () => {
+  const { requestWidgetSync } = await import('../src/native-widget.js');
+  assert.doesNotThrow(() => requestWidgetSync());
+  const seen = [];
+  globalThis.window = { dispatchEvent: (e) => seen.push(e.type) };
+  try { requestWidgetSync(); } finally { delete globalThis.window; }
+  assert.deepEqual(seen, ['widgetsync']);
+});

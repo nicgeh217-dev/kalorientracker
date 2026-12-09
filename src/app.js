@@ -16,7 +16,7 @@ import { renderMore } from './views/more.js';
 import { renderTraining } from './views/training.js';
 import { renderDashboard } from './views/dashboard.js';
 import { startViewOf } from './dashboard-data.js';
-import { listQueued, mealsForDate, onMealsChanged, getSettings, listVitals, listProducts, listMeals, listWeights } from './db.js';
+import { listQueued, mealsForDate, onMealsChanged, getSettings, listVitals, listProducts, listMeals, listWeights, listTasks, onTasksChanged } from './db.js';
 import { shouldShowWelcome } from './welcome.js';
 import { openWorkout } from './views/workout.js';
 import { toast, el } from './dom.js';
@@ -82,12 +82,13 @@ if ('serviceWorker' in navigator && !isNativeApp) {
 function connectWidget() {
   const sync = async () => {
     const dateKey = localDateKey(new Date());
-    await pushToWidget(widgetPayload({ dateKey, meals: await mealsForDate(dateKey), settings: await getSettings(), vitals: await listVitals() }));
+    await pushToWidget(widgetPayload({ dateKey, meals: await mealsForDate(dateKey), settings: await getSettings(), vitals: await listVitals(), tasks: await listTasks() }));
   };
   const openAction = async () => {
     const action = await takeWidgetAction();
     if (action === 'camera') startScanWithPicker({ camera: true });
     else if (action === 'barcode') startScan();
+    else if (action === 'dashboard') await showView('dashboard');
     else if (action === 'workout') { await showView('training'); openWorkout(); }
     else if (action === 'weight') {
       await showView('weight');
@@ -95,6 +96,8 @@ function connectWidget() {
     }
   };
   onMealsChanged(sync);
+  onTasksChanged(sync);
+  window.addEventListener('widgetsync', sync);
   window.addEventListener('widgetaction', openAction);
   document.addEventListener('visibilitychange', () => {
     sync(); // auch beim Verlassen der App: das Widget zeigt dann den letzten Stand

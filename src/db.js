@@ -211,17 +211,26 @@ export async function clearTrainingDraft() {
 }
 
 // ---------- Aufgaben (Übersicht) ----------
+// Meldet jede Änderung an den Aufgaben (für das Übersicht-Widget der Android-App).
+let tasksListener = null;
+export const onTasksChanged = (fn) => { tasksListener = fn; };
+const tasksChanged = () => { try { tasksListener?.(); } catch { /* Widget zeigt dann den letzten Stand */ } };
+
 export async function addTask(t) {
   const { id, ...rest } = t;
-  return wrap((await store('tasks', 'readwrite')).add(rest));
+  const newId = await wrap((await store('tasks', 'readwrite')).add(rest));
+  tasksChanged();
+  return newId;
 }
 export const listTasks = () => getAll('tasks');
 // put: ändert und stellt mit derselben ID wieder her ("Rückgängig").
 export async function updateTask(t) {
   await wrap((await store('tasks', 'readwrite')).put(t));
+  tasksChanged();
 }
 export async function deleteTask(id) {
   await wrap((await store('tasks', 'readwrite')).delete(id));
+  tasksChanged();
 }
 
 // Ersetzt alles in einer Transaktion; bei Fehler wird nichts verändert.

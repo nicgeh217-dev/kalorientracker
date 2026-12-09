@@ -1,6 +1,7 @@
 import { el } from '../dom.js';
 import { getSettings, saveSettings } from '../db.js';
 import { calendarClient } from '../native-calendar.js';
+import { requestWidgetSync } from '../native-widget.js';
 
 // Einstellungen: Kalender verbinden und Kalender für die Übersicht auswählen (nur Android-App).
 // Gespeichert wird nur settings.calendar = { connected, hidden }; Termine selbst nie.
@@ -10,6 +11,7 @@ const NO_RIGHT = 'Ohne Kalenderrecht zeigt die Übersicht nur deine Fristen. Du 
 async function saveCalendar(patch) {
   const s = await getSettings();
   await saveSettings({ ...s, calendar: { connected: false, hidden: [], ...(s.calendar ?? {}), ...patch } });
+  requestWidgetSync();
 }
 
 // Wie healthCard: gibt sofort einen Platzhalter zurück und füllt ihn, sobald klar ist, was geht.
