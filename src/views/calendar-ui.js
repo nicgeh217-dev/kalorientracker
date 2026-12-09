@@ -17,19 +17,22 @@ export function calendarCard(s, rerender) {
   const box = el('div');
   const client = calendarClient();
   if (!client.available()) return box;
-  fill(box, s, client, rerender);
+  fill(box, s, client, rerender).catch(() => box.replaceChildren(el('h2', {}, 'Kalender'),
+    el('div', { class: 'card muted' }, 'Kalender-Einstellungen konnten nicht geladen werden.')));
   return box;
 }
 
 async function fill(box, s, client, rerender) {
   const msg = el('div');
+  // Steht der Hinweis schon da (kein Recht), fragt Android meist nicht mehr: dann nur ein kurzer Satz statt dem Hinweis noch einmal.
+  let deniedNote = () => el('div', { class: 'note bad' }, NO_RIGHT);
   const connect = async () => {
     const state = await client.requestPermission();
     if (state === 'granted') {
       await saveCalendar({ connected: true });
       rerender();
     } else {
-      msg.replaceChildren(el('div', { class: 'note bad' }, NO_RIGHT));
+      msg.replaceChildren(deniedNote());
     }
   };
   const head = el('h2', {}, 'Kalender');
@@ -44,6 +47,7 @@ async function fill(box, s, client, rerender) {
 
   const disconnect = el('button', { class: 'btn', style: 'width:100%;margin-top:12px', onClick: async () => { await saveCalendar({ connected: false }); rerender(); } }, 'Trennen');
   if (await client.permission() !== 'granted') {
+    deniedNote = () => el('div', { class: 'muted', style: 'margin-top:8px' }, 'Android fragt nicht mehr nach. Erlaube den Kalender in den App-Einstellungen von Android.');
     box.replaceChildren(head, el('div', { class: 'card' },
       el('div', { class: 'note bad' }, NO_RIGHT), msg,
       el('button', { class: 'primary', style: 'width:100%;margin-top:12px', onClick: connect }, 'Erneut erlauben'),
