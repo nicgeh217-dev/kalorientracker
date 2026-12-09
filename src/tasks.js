@@ -52,3 +52,9 @@ export const doneRecent = (tasks) => tasks.filter((t) => t.done).sort((a, b) => 
 export function expiredDoneIds(tasks, now, days = 30) {
   return tasks.filter((t) => t.done && Number.isFinite(t.doneAt) && t.doneAt < now - days * DAY_MS).map((t) => t.id);
 }
+
+// Für das Widget: offene Aufgaben mit Datum bis einschließlich dayKey (Überfälliges zählt mit) und der erste Titel.
+export function deadlineSummary(tasks, dayKey) {
+  const due = sortOpen(tasks, dayKey).filter((t) => t.due && t.due <= dayKey);
+  return { count: due.length, first: due[0]?.title ?? '' };
+}

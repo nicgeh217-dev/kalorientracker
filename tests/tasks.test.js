@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeTask, sortOpen, deadlinesSoon, visibleOpen, dueLabel, doneRecent, expiredDoneIds, NOTE_MAX } from '../src/tasks.js';
+import { makeTask, sortOpen, deadlinesSoon, visibleOpen, dueLabel, doneRecent, expiredDoneIds, NOTE_MAX, deadlineSummary } from '../src/tasks.js';
 
 const TODAY = '2026-12-09'; // Mittwoch
 const T = (id, due, extra = {}) => ({ id, title: `t${id}`, due, done: false, createdAt: id, ...extra });
@@ -63,4 +63,17 @@ test('expiredDoneIds: nur erledigte mit doneAt älter als 30 Tage', () => {
 test('makeTask: Notiz auf 2000 Zeichen gekürzt', () => {
   assert.equal(NOTE_MAX, 2000);
   assert.equal(makeTask({ title: 'a', note: 'x'.repeat(2500) }, 1).note.length, NOTE_MAX);
+});
+
+test('deadlineSummary: offen, bis einschließlich Tag, Überfälliges zählt, erster nach sortOpen', () => {
+  const t = [
+    { id: 1, title: 'später', due: '2026-12-12', done: false, createdAt: 1 },
+    { id: 2, title: 'heute', due: '2026-12-09', done: false, createdAt: 2 },
+    { id: 3, title: 'alt', due: '2026-12-01', done: false, createdAt: 3 },
+    { id: 4, title: 'erledigt', due: '2026-12-09', done: true, createdAt: 4 },
+    { id: 5, title: 'ohne', due: null, done: false, createdAt: 5 },
+  ];
+  assert.deepEqual(deadlineSummary(t, '2026-12-09'), { count: 2, first: 'alt' });
+  assert.deepEqual(deadlineSummary(t, '2026-12-12'), { count: 3, first: 'alt' });
+  assert.deepEqual(deadlineSummary([], '2026-12-09'), { count: 0, first: '' });
 });

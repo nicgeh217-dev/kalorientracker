@@ -56,7 +56,9 @@ test('widgetPayload: Tageswerte, Ziele und Körperwerte für die Widgets', async
 test('widgetPayload: ohne Ziel und ohne Körperwerte sind die Felder 0, nie NaN', async () => {
   const { widgetPayload } = await import('../src/native-widget.js');
   const p = widgetPayload({ dateKey: 'd', meals: [], settings: {}, vitals: [] });
-  for (const v of Object.values({ ...p, dateKey: 0 })) assert.equal(v, 0);
+  const texts = ['dateKey', 'tomorrowKey', 'dueTodayFirst', 'dueTomorrowFirst', 'calendarHidden'];
+  for (const [k, v] of Object.entries(p)) if (!texts.includes(k)) assert.equal(v, 0, k);
+  for (const k of texts.slice(1)) assert.equal(p[k], '', k);
 });
 
 test('takeWidgetAction: liefert die Aktion genau einmal, im Browser und bei Fehlern null', async () => {
@@ -64,6 +66,7 @@ test('takeWidgetAction: liefert die Aktion genau einmal, im Browser und bei Fehl
   const f = fakeCap({ action: 'barcode' });
   assert.equal(await takeWidgetAction({ cap: f.cap }), 'barcode');
   assert.deepEqual(f.calls[0].slice(0, 2), ['KalorienWidget', 'takeAction']);
+  assert.equal(await takeWidgetAction({ cap: fakeCap({ action: 'dashboard' }).cap }), 'dashboard');
   assert.equal(await takeWidgetAction({ cap: fakeCap({ action: '' }).cap }), null);
   assert.equal(await takeWidgetAction({ cap: fakeCap({ action: 'hacken' }).cap }), null);
   assert.equal(await takeWidgetAction({ cap: { isNativePlatform: () => false } }), null);
@@ -81,4 +84,14 @@ test('pushToWidget: reicht alle Widget-Werte weiter, nicht nur kcal und Datum', 
   const payload = { dateKey: '2026-11-24', kcal: 1112, goal: 2200, protein: 50, carbs: 156, fat: 29, proteinGoal: 110, carbsGoal: 275, fatGoal: 73, steps: 5500, sleepMin: 372, restingHr: 54 };
   await pushToWidget(payload, { cap: f.cap });
   assert.deepEqual(f.calls[0][2], payload);
+});
+
+test('widgetPayload: Fristen heute und morgen, Kalender-Einstellung', async () => {
+  const { widgetPayload } = await import('../src/native-widget.js');
+  const tasks = [{ id: 1, title: 'Abgabe', due: '2026-12-09', done: false, createdAt: 1 }, { id: 2, title: 'Arzt', due: '2026-12-10', done: false, createdAt: 2 }];
+  const p = widgetPayload({ dateKey: '2026-12-09', meals: [], vitals: [], settings: { calendar: { connected: true, hidden: ['3', '7'] } }, tasks });
+  assert.equal(p.tomorrowKey, '2026-12-10');
+  assert.equal(p.dueTodayCount, 1); assert.equal(p.dueTodayFirst, 'Abgabe');
+  assert.equal(p.dueTomorrowCount, 2); assert.equal(p.dueTomorrowFirst, 'Abgabe');
+  assert.equal(p.calendarOn, 1); assert.equal(p.calendarHidden, '3,7');
 });
