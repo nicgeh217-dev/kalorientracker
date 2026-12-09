@@ -16,7 +16,8 @@ import { renderMore } from './views/more.js';
 import { renderTraining } from './views/training.js';
 import { renderDashboard } from './views/dashboard.js';
 import { startViewOf } from './dashboard-data.js';
-import { listQueued, mealsForDate, onMealsChanged, getSettings, listVitals } from './db.js';
+import { listQueued, mealsForDate, onMealsChanged, getSettings, listVitals, listProducts, listMeals, listWeights } from './db.js';
+import { shouldShowWelcome } from './welcome.js';
 import { openWorkout } from './views/workout.js';
 import { toast, el } from './dom.js';
 import { requestPersistence } from './storage-persist.js';
@@ -144,7 +145,12 @@ if (isNativeApp) getSettings().then((s) => applyTheme(s.theme)).catch(() => {});
 const withDashboard = isNativeApp || location.hostname === 'localhost';
 if (withDashboard) document.querySelector('#nav button[data-view="dashboard"]').hidden = false;
 showView(withDashboard ? 'dashboard' : 'today');
-if (withDashboard) getSettings().then((s) => { if (startViewOf(s, true) === 'today' && currentView() === 'dashboard') showView('today'); }, () => {});
+if (withDashboard) {
+  Promise.all([getSettings(), listProducts(), listMeals(), listWeights()]).then(([settings, products, meals, weights]) => {
+    const welcome = shouldShowWelcome({ products, meals, weights, settings });
+    if (startViewOf(settings, true, welcome) === 'today' && currentView() === 'dashboard') showView('today');
+  }, () => {});
+}
 handleLaunch();
 if (isNativeApp) {
   const syncWidget = connectWidget();

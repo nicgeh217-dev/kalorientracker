@@ -37,3 +37,13 @@ test('startViewOf: im Browser immer Heute', () => {
   assert.equal(startViewOf({ startView: 'dashboard' }, false), 'today');
   assert.equal(startViewOf(undefined, false), 'today');
 });
+
+test('startViewOf: solange die Willkommenskarte gebraucht wird, startet die App auf Heute', () => {
+  assert.equal(startViewOf({}, true, true), 'today');
+  assert.equal(startViewOf({}, true, false), 'dashboard');
+});
+
+test('Leiste: versteckter Eintrag bleibt auch gegen #nav button[data-view]{display:grid} versteckt', async () => {
+  const css = (await import('node:fs')).readFileSync(new URL('../styles-app.css', import.meta.url), 'utf8');
+  assert.match(css, /#nav button\[data-view\]\[hidden\]\s*\{\s*display:\s*none/);
+});

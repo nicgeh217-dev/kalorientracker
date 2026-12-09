@@ -9,11 +9,14 @@ import { addDays } from '../overview.js';
 
 const today = () => localDateKey(new Date());
 
+// Dashboard neu zeichnen. Rückgängig ruft nur das, nie die Gesamtliste: Die soll nicht über einem anderen Blatt wieder aufgehen.
+let redrawDashboard = () => {};
+
 async function complete(task, row, onChange) {
   row.classList.add('done');
   await updateTask({ ...task, done: true, doneAt: Date.now() });
   await onChange();
-  toast('Aufgabe erledigt', 'Rückgängig', async () => { await updateTask(task); onChange(); });
+  toast('Aufgabe erledigt', 'Rückgängig', async () => { await updateTask(task); redrawDashboard(); });
 }
 
 async function reopen(task, onChange) {
@@ -45,6 +48,7 @@ export function deadlineRows({ tasks, todayKey, onChange }) {
 }
 
 export function tasksBlock({ tasks, todayKey, onChange }) {
+  redrawDashboard = onChange;
   const { shown, more } = visibleOpen(tasks, todayKey);
   return el('div', {},
     el('h2', {}, 'Aufgaben'),
@@ -107,7 +111,7 @@ export function openTaskForm(task, onChange) {
           await deleteTask(task.id);
           closeSheet();
           await onChange();
-          toast('Aufgabe gelöscht', 'Rückgängig', async () => { await updateTask(task); onChange(); });
+          toast('Aufgabe gelöscht', 'Rückgängig', async () => { await updateTask(task); redrawDashboard(); });
         },
       }, 'Löschen') : null));
   if (!task) title.focus();

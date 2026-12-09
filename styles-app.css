@@ -40,7 +40,7 @@ input, select, textarea { border-radius: 16px; }
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; gap: 2px; padding: 6px;
   border-radius: 32px; background: var(--card); box-shadow: 0 6px 24px rgba(20, 21, 40, .14); border: 1px solid var(--line);
 }
-.navpill button[data-view][hidden] { display: none; }
+#nav button[data-view][hidden] { display: none; } /* schlägt #nav button[data-view] { display: grid } aus styles.css */
 .navpill button[data-view] { min-width: 0; white-space: nowrap; min-height: 52px; height: 52px; padding: 0; border-radius: 26px; gap: 2px; font-size: 10px; font-weight: 500; color: var(--muted); background: transparent; }
 .navpill button[data-view].active { background: var(--fill); color: var(--text); }
 .navpill svg { width: 22px; height: 22px; }
