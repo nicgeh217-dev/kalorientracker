@@ -179,3 +179,8 @@ details.fold[open] > summary::after { transform: rotate(-90deg); }
 .devent { display: flex; align-items: baseline; gap: 12px; min-height: 28px; }
 .devent .etime { flex: none; width: 92px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .devent .etitle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- Übersicht: Gleich und Wochenblick ---------- */
+.dnext { color: var(--muted); overflow-wrap: anywhere; }
+.dnext b { color: var(--text); }
+.dweek { display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
