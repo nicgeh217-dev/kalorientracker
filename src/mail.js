@@ -1,5 +1,6 @@
 // Zeilen für den Block "Mails" aus den Gmail-Benachrichtigungen, die gerade auf dem Handy stehen.
-// Rohe Einträge kommen vom Plugin (GmailListener): {key, title, text, bigText, when, summary}.
+// Rohe Einträge kommen vom Plugin (GmailListener): {key, title, text, bigText, when, summary, ongoing, category}.
+// Gmail-Systemmeldungen ("Wird gesendet", Fehler) sind laufend oder keine E-Mail-Kategorie und fallen weg.
 
 const MAX_ROWS = 5;
 const p2 = (n) => String(n).padStart(2, '0');
@@ -21,7 +22,7 @@ export function mailTime(when, now) {
 export function mailRows(raw, now) {
   const seen = new Set();
   const list = (Array.isArray(raw) ? raw : [])
-    .filter((m) => m && !m.summary && m.key != null && !seen.has(m.key) && seen.add(m.key))
+    .filter((m) => m && !m.summary && !m.ongoing && (m.category == null || m.category === 'email') && m.key != null && !seen.has(m.key) && seen.add(m.key))
     .sort((a, b) => (b.when ?? 0) - (a.when ?? 0))
     .map((m) => ({
       key: String(m.key),

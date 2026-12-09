@@ -33,3 +33,21 @@ test('Mail: Dienst merkt sich nur sich selbst und speichert nichts', () => {
   assert.match(l, /onListenerDisconnected/);
   assert.doesNotMatch(l, /SharedPreferences|FileOutputStream|SQLite/);
 });
+
+test('Mail: Zeit der Mail statt Zeit des letzten Einstellens, Kategorie und laufend mitgeschickt', () => {
+  const p = read('java/app/kalorientracker/MailPlugin.java');
+  assert.match(p, /n\.when > 0 \? n\.when : sbn\.getPostTime\(\)/);
+  assert.match(p, /item\.put\("category", n\.category\)/);
+  assert.match(p, /FLAG_ONGOING_EVENT/);
+});
+
+test('Mail: vom Mailtext geht nur die erste Zeile an die App', () => {
+  const p = read('java/app/kalorientracker/MailPlugin.java');
+  assert.match(p, /item\.put\("bigText",[^;]*firstLine\(/);
+  assert.doesNotMatch(p, /item\.put\("bigText",[^;]*text\(extras/);
+});
+
+test('Mail: Zugriff da, Dienst nicht gebunden -> Android um neues Binden bitten', () => {
+  const p = read('java/app/kalorientracker/MailPlugin.java');
+  assert.match(p, /requestRebind\(new ComponentName\(/);
+});

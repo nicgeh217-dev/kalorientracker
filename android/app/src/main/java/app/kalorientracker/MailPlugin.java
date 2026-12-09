@@ -3,6 +3,7 @@ package app.kalorientracker;
 import android.app.ActivityOptions;
 import android.app.Notification;
 import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -37,16 +38,35 @@ public class MailPlugin extends Plugin {
         return s == null ? null : s.toString();
     }
 
+    // Vom ausgeklappten Text (Betreff und Anfang der Mail) nur die erste nicht leere Zeile: mehr braucht die Übersicht nicht.
+    private static String firstLine(CharSequence s) {
+        if (s == null) return null;
+        for (String line : s.toString().split("
+")) {
+            String t = line.trim();
+            if (!t.isEmpty()) return t;
+        }
+        return null;
+    }
+
     @PluginMethod
     public void status(PluginCall call) {
         JSObject out = new JSObject();
-        out.put("access", hasAccess());
-        out.put("listening", GmailListener.instance != null);
+        boolean access = hasAccess();
+        boolean listening = GmailListener.instance != null;
+        // Nach einem App-Update bindet Android den Dienst manchmal nicht neu: dann darum bitten.
+        if (access && !listening) {
+            try {
+                android.service.notification.NotificationListenerService.requestRebind(new ComponentName(getContext(), GmailListener.class));
+            } catch (Exception ignored) { }
+        }
+        out.put("access", access);
+        out.put("listening", listening);
         out.put("gmail", hasGmail());
         call.resolve(out);
     }
 
-    // Nur Gmail; Gruppen-Zusammenfassungen werden mitgeschickt (summary), JS lässt sie weg.
+    // Nur Gmail; Gruppen-Zusammenfassungen (summary), laufende Meldungen (ongoing) und Kategorie werden mitgeschickt, JS filtert.
     @PluginMethod
     public void list(PluginCall call) {
         GmailListener listener = GmailListener.instance;
@@ -66,8 +86,11 @@ public class MailPlugin extends Plugin {
                     item.put("key", sbn.getKey());
                     item.put("title", extras == null ? null : text(extras.getCharSequence(Notification.EXTRA_TITLE)));
                     item.put("text", extras == null ? null : text(extras.getCharSequence(Notification.EXTRA_TEXT)));
-                    item.put("bigText", extras == null ? null : text(extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
-                    item.put("when", sbn.getPostTime());
+                    item.put("bigText", extras == null ? null : firstLine(extras.getCharSequence(Notification.EXTRA_BIG_TEXT)));
+                    // Zeit der Mail; getPostTime ändert sich, wenn Gmail die Benachrichtigung neu einstellt.
+                    item.put("when", n.when > 0 ? n.when : sbn.getPostTime());
+                    item.put("category", n.category);
+                    item.put("ongoing", (n.flags & (Notification.FLAG_ONGOING_EVENT | Notification.FLAG_FOREGROUND_SERVICE)) != 0);
                     item.put("summary", (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0);
                     items.put(item);
                 }

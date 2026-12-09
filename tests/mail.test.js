@@ -53,3 +53,13 @@ test('mailView: was Einstellungen und Übersicht aus Zustand und Verbindung mach
   assert.equal(mailView('nogmail', true), 'nogmail');
   assert.equal(mailView('ready', true), 'connected');
 });
+
+test('mailRows: laufende Gmail-Meldungen und andere Kategorien als E-Mail fallen weg', () => {
+  const r = mailRows([
+    n('a', at(9, 8, 0), { category: 'email' }),
+    n('b', at(9, 8, 5)),
+    n('send', at(9, 9, 0), { ongoing: true, title: 'Gmail', text: 'Nachricht wird gesendet' }),
+    n('err', at(9, 9, 5), { category: 'err', title: 'Gmail', text: 'Senden fehlgeschlagen' }),
+  ], NOW);
+  assert.deepEqual(r.rows.map((x) => x.key), ['b', 'a']);
+});
