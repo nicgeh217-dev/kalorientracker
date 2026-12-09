@@ -1,11 +1,11 @@
 const DB_NAME = 'kalorientracker';
-const STORES = ['products', 'meals', 'weights', 'settings', 'days', 'exercises', 'workouts', 'vitals'];
+const STORES = ['products', 'meals', 'weights', 'settings', 'days', 'exercises', 'workouts', 'vitals', 'tasks'];
 let dbPromise = null;
 
 function open() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 4);
+    const req = indexedDB.open(DB_NAME, 5);
     req.onupgradeneeded = (e) => {
       const db = req.result;
       if (e.oldVersion < 1) {
@@ -28,6 +28,10 @@ function open() {
       if (e.oldVersion < 4) {
         // Tageszusammenfassungen aus Health Connect (Schritte, Kalorien, Ruhepuls, Schlaf, Fitbit-Trainings).
         db.createObjectStore('vitals', { keyPath: 'dateKey' });
+      }
+      if (e.oldVersion < 5) {
+        // Aufgaben und Fristen der Übersicht.
+        db.createObjectStore('tasks', { keyPath: 'id', autoIncrement: true });
       }
     };
     req.onsuccess = () => {
@@ -136,10 +140,10 @@ export async function saveSettings(s) {
 }
 
 export async function exportAll() {
-  const [products, meals, weights, settings, days, exercises, workouts, vitals] = await Promise.all([
-    getAll('products'), getAll('meals'), getAll('weights'), getSettings(), getAll('days'), getAll('exercises'), getAll('workouts'), getAll('vitals'),
+  const [products, meals, weights, settings, days, exercises, workouts, vitals, tasks] = await Promise.all([
+    getAll('products'), getAll('meals'), getAll('weights'), getSettings(), getAll('days'), getAll('exercises'), getAll('workouts'), getAll('vitals'), getAll('tasks'),
   ]);
-  return { products, meals, weights, settings, days, exercises, workouts, vitals };
+  return { products, meals, weights, settings, days, exercises, workouts, vitals, tasks };
 }
 
 // ---------- Vitaldaten (Health Connect) ----------
@@ -206,6 +210,20 @@ export async function clearTrainingDraft() {
   await saveSettings(rest);
 }
 
+// ---------- Aufgaben (Übersicht) ----------
+export async function addTask(t) {
+  const { id, ...rest } = t;
+  return wrap((await store('tasks', 'readwrite')).add(rest));
+}
+export const listTasks = () => getAll('tasks');
+// put: ändert und stellt mit derselben ID wieder her ("Rückgängig").
+export async function updateTask(t) {
+  await wrap((await store('tasks', 'readwrite')).put(t));
+}
+export async function deleteTask(id) {
+  await wrap((await store('tasks', 'readwrite')).delete(id));
+}
+
 // Ersetzt alles in einer Transaktion; bei Fehler wird nichts verändert.
 export async function replaceAll(data) {
   const db = await open();
@@ -224,6 +242,7 @@ export async function replaceAll(data) {
       for (const x of data.exercises ?? []) tx.objectStore('exercises').put(x);
       for (const w of data.workouts ?? []) tx.objectStore('workouts').put(w);
       for (const v of data.vitals ?? []) tx.objectStore('vitals').put(v);
+      for (const t of data.tasks ?? []) tx.objectStore('tasks').put(t);
       tx.objectStore('settings').put({ calorieGoal: null, ...data.settings, geminiKey: kept.geminiKey, ...(kept.onlineBackup ? { onlineBackup: kept.onlineBackup } : {}), ...(kept.health ? { health: kept.health } : {}) }, 'main');
     } catch (e) {
       tx.abort();

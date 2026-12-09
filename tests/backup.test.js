@@ -164,3 +164,30 @@ test('replaceAll behält Health Connect (Gerätezustand) – im Code: kept.healt
   const src = (await import('node:fs')).readFileSync(new URL('../src/db.js', import.meta.url), 'utf8');
   assert.match(src, /kept\.health/);
 });
+
+// ---------- Aufgaben der Übersicht ----------
+const task = { id: 1, title: 'Steuer', due: '2026-12-15', done: false, createdAt: 1 };
+
+test('buildBackup nimmt tasks mit, ohne tasks sind es keine', () => {
+  assert.equal(buildBackup({ ...data, tasks: [task] }, now).tasks.length, 1);
+  assert.deepEqual(buildBackup(data, now).tasks, []);
+});
+
+test('parseBackup: alte Datei ohne tasks ergibt [], Roundtrip mit Aufgabe', () => {
+  const { tasks, ...old } = buildBackup(data, now);
+  assert.deepEqual(parseBackup(JSON.stringify(old)).data.tasks, []);
+  assert.deepEqual(parseBackup(JSON.stringify(buildBackup({ ...data, tasks: [task] }, now))).data.tasks, [task]);
+});
+
+test('parseBackup: kaputte tasks werden mit Meldung abgelehnt', () => {
+  for (const tasks of [{}, [{ done: false }], [{ title: 'a', done: 'ja' }], [{ title: 'a', done: false, due: 5 }], [null]]) {
+    const r = parseBackup(JSON.stringify({ ...buildBackup(data, now), tasks }));
+    assert.equal(r.ok, false);
+    assert.ok(r.error.length > 0);
+  }
+});
+
+test('dataFingerprint ändert sich mit einer Aufgabe', async () => {
+  const { dataFingerprint } = await import('../src/online-backup.js');
+  assert.notEqual(dataFingerprint(data), dataFingerprint({ ...data, tasks: [task] }));
+});

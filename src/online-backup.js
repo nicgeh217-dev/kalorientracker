@@ -17,7 +17,7 @@ export function dataFingerprint(data) {
   return `${text.length}-${h.toString(16)}`;
 }
 
-const hasAnyData = (d) => Boolean(d.meals.length || d.products.length || d.weights.length || d.workouts?.length || d.days?.length);
+const hasAnyData = (d) => Boolean(d.meals.length || d.products.length || d.weights.length || d.workouts?.length || d.days?.length || d.tasks?.length);
 
 // Fällig: eingerichtet, Daten vorhanden, seit der letzten Sicherung etwas geändert und mindestens 24 Stunden her.
 export function isBackupDue({ config, fingerprint, hasData, now }) {

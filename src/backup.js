@@ -14,6 +14,7 @@ export function buildBackup(data, now) {
     workouts: data.workouts ?? [],
     // Vitaldaten aus Health Connect: Werte älter als 30 Tage ließen sich sonst nicht wiederherstellen. Ohne Abgleichzeit, damit nicht jeder Abgleich eine neue Sicherung auslöst.
     vitals: (data.vitals ?? []).map(({ syncedAt, ...d }) => d),
+    tasks: data.tasks ?? [],
     settings,
   };
 }
@@ -47,7 +48,8 @@ export function parseBackup(text) {
   const exercises = b.exercises ?? [];
   const workouts = b.workouts ?? [];
   const vitals = b.vitals ?? [];
-  for (const [k, v] of [['days', days], ['exercises', exercises], ['workouts', workouts], ['vitals', vitals]]) {
+  const tasks = b.tasks ?? [];
+  for (const [k, v] of [['days', days], ['exercises', exercises], ['workouts', workouts], ['vitals', vitals], ['tasks', tasks]]) {
     if (!Array.isArray(v)) return { ok: false, error: `Feld "${k}" fehlt oder ist ungültig.` };
   }
   if (!days.every((d) => isObj(d) && typeof d.dateKey === 'string' && (d.status === 'rest' || d.status === 'sick'))) {
@@ -58,7 +60,10 @@ export function parseBackup(text) {
     return { ok: false, error: 'Eine Trainingseinheit in der Datei ist ungültig.' };
   }
   if (!vitals.every((d) => isObj(d) && typeof d.dateKey === 'string')) return { ok: false, error: 'Ein Tag mit Vitaldaten in der Datei ist ungültig.' };
-  return { ok: true, data: { products: b.products, meals: b.meals, weights: b.weights, days, exercises, workouts, vitals, settings: b.settings } };
+  if (!tasks.every((t) => isObj(t) && typeof t.title === 'string' && typeof t.done === 'boolean' && (t.due == null || typeof t.due === 'string'))) {
+    return { ok: false, error: 'Eine Aufgabe in der Datei ist ungültig.' };
+  }
+  return { ok: true, data: { products: b.products, meals: b.meals, weights: b.weights, days, exercises, workouts, vitals, tasks, settings: b.settings } };
 }
 
 const dayNumber = (key) => {
