@@ -509,8 +509,8 @@ input.unsure { background: var(--warn-bg); border-color: var(--orange); }
 .mchart .mtick { font-size: 10.5px; fill: var(--muted); font-family: var(--font); font-variant-numeric: tabular-nums; }
 .mchart .mgrid { stroke: var(--line, rgba(127,127,127,.18)); stroke-width: 1; }
 .mchart .mgap { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .35; }
-.mchart .mbar { fill: var(--accent); }
-.mchart .mbar.today { opacity: .55; }
+.mchart .mcol { fill: var(--accent); }
+.mchart .mcol.today { opacity: .55; }
 .mchart .mdot { fill: var(--accent); }
 .mchart .mdot.soft { opacity: .45; }
 .mchart .mmean { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -529,7 +529,7 @@ input.unsure { background: var(--warn-bg); border-color: var(--orange); }
 .mlegend .lrange { background: color-mix(in srgb, var(--text) 14%, transparent); }
 .mlegend .lmedian { width: 14px; height: 0; border-top: 2px dashed var(--muted); border-radius: 0; vertical-align: 3px; }
 .mmini { display: block; width: 100%; height: 34px; margin-top: 10px; }
-.mmini .mbar { fill: var(--accent); opacity: .5; } .mmini .mbar.last { opacity: 1; }
+.mmini .mcol { fill: var(--accent); opacity: .5; } .mmini .mcol.last { opacity: 1; }
 .mmini .mdot { fill: var(--accent); }
 .mmini .mgapmini { fill: var(--track); }
 .bmean { font-size: 12px; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }

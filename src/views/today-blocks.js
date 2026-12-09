@@ -2,7 +2,9 @@ import { el, openSheet, closeSheet } from '../dom.js';
 import { NUTRIENTS, ringProgress } from '../nutrients.js';
 import { METRICS } from '../health-metrics.js';
 import { nutrientTile } from './nutrient-rings.js';
-import { openMetricDetail } from './body-dash.js';
+import { openMetricDetail, V } from './body-dash.js';
+import { miniChart } from './metric-chart.js';
+import { daySeries, weekMean, CHART_KIND } from '../vitals-chart.js';
 import { phaseBar } from '../vitals-view.js';
 import { lastDays, nightSeries } from '../week-kcal.js';
 
@@ -98,5 +100,13 @@ export function bodyTiles({ day, vitals, enabled, dateKey }) {
   },
     el('div', { class: 'btop' }, el('span', { class: 'bicon' }, icon(id)), el('span', { class: 'blabel' }, t.label), el('span', { class: 'bchev', 'aria-hidden': 'true' }, '›')),
     el('div', { class: 'bvalue' }, t.value, t.unit ? el('small', {}, t.unit) : null),
-    id === 'sleep' ? sleepExtra(day, vitals, dateKey) : null)));
+    id === 'sleep' ? sleepExtra(day, vitals, dateKey) : miniChart({ series: daySeries(vitals, V[id].value, dateKey, 7), kind: CHART_KIND[id], accent: GROUP_COLOR[id] }),
+    meanLine(id, vitals, dateKey))));
+}
+
+// "Ø 7 Tage 61 bpm": Mittel der sieben Tage vor heute. Fehlt unter drei Werten.
+function meanLine(id, vitals, dateKey) {
+  const v = V[id];
+  const avg = v ? weekMean(vitals, v.value, dateKey) : null;
+  return avg == null ? null : el('div', { class: 'bmean' }, `Ø 7 Tage ${v.show(avg)}`);
 }

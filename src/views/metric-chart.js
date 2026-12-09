@@ -93,7 +93,7 @@ export function metricChart({ series, kind, accent, format, unit = '', axisForma
         base += p.min;
       }
     } else {
-      svg.append(sv('rect', { class: `mbar${today}`, x: cx(i) - bw / 2, width: bw, y: y(v), height: Math.max(2, y(t0) - y(v)), rx: Math.min(4, bw / 3) }));
+      svg.append(sv('rect', { class: `mcol${today}`, x: cx(i) - bw / 2, width: bw, y: y(v), height: Math.max(2, y(t0) - y(v)), rx: Math.min(4, bw / 3) }));
     }
   });
 
@@ -153,7 +153,7 @@ export function miniChart({ series, kind, accent }) {
       return;
     }
     if (kind === 'dots') svg.append(sv('circle', { class: 'mdot', cx: cx(i), cy: y(v), r: 2.6 }));
-    else svg.append(sv('rect', { class: `mbar${i === n - 1 ? ' last' : ''}`, x: cx(i) - slot * 0.3, width: slot * 0.6, y: y(v), height: Math.max(2, H - 2 - y(v)), rx: 2 }));
+    else svg.append(sv('rect', { class: `mcol${i === n - 1 ? ' last' : ''}`, x: cx(i) - slot * 0.3, width: slot * 0.6, y: y(v), height: Math.max(2, H - 2 - y(v)), rx: 2 }));
   });
   return svg;
 }

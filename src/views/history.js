@@ -196,7 +196,7 @@ function bodyChartCard(vitals, todayKey, enabled) {
       onClick: () => { bodyMetric = m.id; renderHistory(); },
     }, el('b', {}, m.label)))),
     bodyHistoryChart(vitals, todayKey, metric),
-    el('div', { class: 'muted' }, `${metric.caption} Aus Health Connect. Linie: Ø 7 Tage. Graue Spanne: dein üblicher Bereich der letzten 30 Tage.`));
+    el('div', { class: 'muted' }, `${metric.caption} Aus Health Connect.${CHART_KIND[metric.id.split(':')[0]] === 'dots' ? ' Linie: Ø 7 Tage. Graue Spanne: dein üblicher Bereich der letzten 30 Tage.' : ''}`));
 }
 
 function progressCards({ workouts, exercises, weights, todayKey }) {

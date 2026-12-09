@@ -79,7 +79,8 @@ function openDetail(name, keys, vitals, dateKey, extra) {
       ? el('div', { class: 'mlegend', style: `--accent:${accent}` }, el('span', {}, el('i', { class: 'lmean' }), 'Ø 7 Tage'), range ? el('span', {}, el('i', { class: 'lrange' }), 'dein üblicher Bereich') : null)
       : v.stacked && range ? el('div', { class: 'mlegend' }, el('span', {}, el('i', { class: 'lmedian' }), 'dein üblicher Wert'),
         ...[['deep', 'Tief'], ['rem', 'REM'], ['light', 'Leicht'], ['awake', 'Wach']].map(([k, t]) => el('span', {}, el('i', { class: `ph-${k}` }), t))) : null;
-    body.replaceChildren(
+    // replaceChildren schreibt null als Text "null": leere Teile vorher weglassen.
+    body.replaceChildren(...[
       keys.length > 1 ? el('div', { class: 'chips', style: 'margin:8px -16px 8px' }, ...keys.map((k) => el('button', {
         class: k === current ? 'on' : '', 'aria-pressed': k === current ? 'true' : 'false', onClick: () => { current = k; draw(); },
       }, el('b', {}, V[k].label)))) : null,
@@ -98,7 +99,8 @@ function openDetail(name, keys, vitals, dateKey, extra) {
       el('div', { class: 'mstats' },
         avg != null ? el('span', {}, 'Ø 7 Tage ', el('b', {}, v.show(avg))) : null,
         range ? el('span', {}, 'üblich ', el('b', {}, `${v.show(range.lo)} bis ${v.show(range.hi)}`)) : null),
-      el('div', { class: 'muted', style: 'margin-top:8px' }, range ? `Üblich: mittlere Hälfte deiner Werte der letzten 30 Tage. Aus Health Connect.` : 'Dein üblicher Bereich erscheint ab 7 Tagen mit Werten. Aus Health Connect.'));
+      el('div', { class: 'muted', style: 'margin-top:8px' }, range ? `Üblich: mittlere Hälfte deiner Werte der letzten 30 Tage. Aus Health Connect.` : 'Dein üblicher Bereich erscheint ab 7 Tagen mit Werten. Aus Health Connect.'),
+    ].filter(Boolean));
   };
   draw();
   openSheet(el('h1', { style: `border-left:4px solid ${accent};padding-left:12px` }, TITLE[name]), extra, body,
