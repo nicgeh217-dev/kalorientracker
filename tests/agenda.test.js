@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dayWindow, eventsForDay, eventTime } from '../src/agenda.js';
+import { dayWindow, eventsForDay, eventTime, nextUp, untilText } from '../src/agenda.js';
 
 const todayKey = '2026-12-09';
 const at = (d, h, m = 0) => new Date(2026, 11, d, h, m).getTime(); // Ortszeit
@@ -50,4 +50,37 @@ test('Android-Plugin liest nur Termine sichtbarer Kalender (wie die Auswahlliste
 test('Datenschutz: Kalenderrecht unter "Rechte ändern" erklärt', async () => {
   const html = (await import('node:fs')).readFileSync(new URL('../privacypolicy.html', import.meta.url), 'utf8');
   assert.match(html.split('Rechte ändern')[1] ?? '', /Kalender/);
+});
+
+test('untilText: Minuten, Stunden, gleich', () => {
+  assert.equal(untilText(30 * 1000), 'gleich');
+  assert.equal(untilText(40 * 60000), 'in 40 min');
+  assert.equal(untilText(130 * 60000), 'in 2 Std. 10 min');
+  assert.equal(untilText(120 * 60000), 'in 2 Std.');
+});
+
+test('nextUp: laufender Termin vor dem nächsten, der früher endende gewinnt', () => {
+  const list = [ev(1, at(9, 13), at(9, 15)), ev(2, at(9, 12), at(9, 14)), ev(3, at(9, 16), at(9, 17))];
+  assert.deepEqual(nextUp(list, at(9, 13, 20), todayKey), { kind: 'now', event: list[1], text: 'Jetzt: T2 · bis 14:00' });
+});
+
+test('nextUp: nächster Termin mit Abstand', () => {
+  const list = [ev(1, at(9, 9), at(9, 10)), ev(3, at(9, 14), at(9, 15))];
+  assert.deepEqual(nextUp(list, at(9, 13, 20), todayKey), { kind: 'next', event: list[1], text: '14:00 T3 · in 40 min' });
+});
+
+test('nextUp: ganztägige und den ganzen Tag überdeckende zählen nicht, alles vorbei: null', () => {
+  assert.equal(nextUp([allDay(1, 9, 10), ev(2, at(8, 10), at(10, 10)), ev(3, at(9, 8), at(9, 9))], at(9, 13), todayKey), null);
+});
+
+test('nextUp: läuft über Mitternacht hinaus: ohne Endzeit', () => {
+  const e = ev(1, at(9, 22), at(10, 1));
+  assert.equal(nextUp([e], at(9, 23), todayKey).text, 'Jetzt: T1');
+});
+
+test('Termin ohne Dauer: gehört zum Tag seines Beginns, zeigt nur die Uhrzeit', () => {
+  const zero = ev(1, at(9, 0), at(9, 0));
+  assert.deepEqual(eventsForDay([zero], todayKey).map((e) => e.id), ['1']);
+  assert.deepEqual(eventsForDay([ev(2, at(10, 0), at(10, 0))], todayKey), []);
+  assert.equal(eventTime(ev(3, at(9, 14), at(9, 14)), todayKey), '14:00');
 });

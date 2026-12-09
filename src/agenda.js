@@ -19,6 +19,8 @@ function isOnDay(e, todayKey) {
     const start = utcKey(e.begin);
     return e.end > e.begin ? start <= todayKey && todayKey < utcKey(e.end) : start === todayKey;
   }
+  // Ohne Dauer (Erinnerung, Frist als Termin): gehört zu dem Tag, an dem er beginnt.
+  if (e.end === e.begin) return e.begin >= localMidnight(todayKey) && e.begin < localMidnight(todayKey, 1);
   return e.begin < localMidnight(todayKey, 1) && e.end > localMidnight(todayKey);
 }
 
@@ -32,6 +34,7 @@ export function eventsForDay(events, todayKey, hidden = []) {
 
 export function eventTime(e, todayKey) {
   if (e.allDay) return 'ganztägig';
+  if (e.end === e.begin) return hhmm(e.begin);
   const startsBefore = e.begin < localMidnight(todayKey);
   const endsAfter = e.end > localMidnight(todayKey, 1);
   // Deckt den ganzen Tag nach der Uhr ab (z. B. Outlook: 0:00 bis 0:00): ganztägig.
@@ -39,4 +42,26 @@ export function eventTime(e, todayKey) {
   if (startsBefore) return `bis ${hhmm(e.end)}`;
   if (endsAfter) return `ab ${hhmm(e.begin)}`;
   return `${hhmm(e.begin)}–${hhmm(e.end)}`;
+}
+
+// Abstand bis zum Beginn: "gleich", "in 40 min", "in 2 Std. 10 min".
+export function untilText(ms) {
+  if (ms < 60000) return 'gleich';
+  const min = Math.ceil(ms / 60000);
+  if (min < 60) return `in ${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `in ${h} Std.${m ? ` ${m} min` : ''}`;
+}
+
+// "Gleich": laufender Termin (der zuerst endende) vor dem nächsten. Ganztägige zählen nicht. null, wenn nichts mehr kommt.
+export function nextUp(events, now, todayKey) {
+  const timed = events.filter((e) => eventTime(e, todayKey) !== 'ganztägig');
+  const running = timed.filter((e) => e.begin <= now && now < e.end).sort((a, b) => a.end - b.end)[0];
+  if (running) {
+    const until = running.end > localMidnight(todayKey, 1) ? '' : ` · bis ${hhmm(running.end)}`;
+    return { kind: 'now', event: running, text: `Jetzt: ${running.title}${until}` };
+  }
+  const next = timed.filter((e) => e.begin > now).sort((a, b) => a.begin - b.begin)[0];
+  return next ? { kind: 'next', event: next, text: `${hhmm(next.begin)} ${next.title} · ${untilText(next.begin - now)}` } : null;
 }
