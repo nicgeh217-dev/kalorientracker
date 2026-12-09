@@ -191,3 +191,10 @@ test('dataFingerprint ändert sich mit einer Aufgabe', async () => {
   const { dataFingerprint } = await import('../src/online-backup.js');
   assert.notEqual(dataFingerprint(data), dataFingerprint({ ...data, tasks: [task] }));
 });
+
+test('Kalender-Auswahl bleibt Gerätezustand: nicht in der Datei, beim Einspielen behalten', async () => {
+  const b = buildBackup({ ...data, settings: { ...data.settings, calendar: { connected: true, hidden: ['3'] } } }, now);
+  assert.equal('calendar' in b.settings, false);
+  const src = (await import('node:fs')).readFileSync(new URL('../src/db.js', import.meta.url), 'utf8');
+  assert.match(src, /kept\.calendar/);
+});

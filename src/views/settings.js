@@ -13,6 +13,7 @@ import { minHealthyWeight } from '../calorie.js';
 import { openCalculator } from './calculator.js';
 import { onlineBackupCard } from './online-backup-ui.js';
 import { healthCard } from './health-ui.js';
+import { calendarCard } from './calendar-ui.js';
 import { updateCard } from './update-ui.js';
 import { isNativeApp } from '../native-camera.js';
 import { THEMES, themeId, applyTheme } from '../theme.js';
@@ -173,6 +174,7 @@ export async function renderSettings() {
         importInput)),
     onlineBackupCard(s, renderSettings),
     healthCard(s, renderSettings),
+    calendarCard(s, renderSettings),
     isNativeApp() ? updateCard() : null);
 }
 

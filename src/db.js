@@ -227,7 +227,7 @@ export async function deleteTask(id) {
 // Ersetzt alles in einer Transaktion; bei Fehler wird nichts verändert.
 export async function replaceAll(data) {
   const db = await open();
-  const kept = await getSettings(); // Gerätezustand (Key, Online-Sicherung, Health Connect) überlebt das Einspielen einer Sicherung
+  const kept = await getSettings(); // Gerätezustand (Key, Online-Sicherung, Health Connect, Kalender) überlebt das Einspielen einer Sicherung
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORES, 'readwrite');
     tx.oncomplete = () => { mealsListener?.(); resolve(); };
@@ -243,7 +243,7 @@ export async function replaceAll(data) {
       for (const w of data.workouts ?? []) tx.objectStore('workouts').put(w);
       for (const v of data.vitals ?? []) tx.objectStore('vitals').put(v);
       for (const t of data.tasks ?? []) tx.objectStore('tasks').put(t);
-      tx.objectStore('settings').put({ calorieGoal: null, ...data.settings, geminiKey: kept.geminiKey, ...(kept.onlineBackup ? { onlineBackup: kept.onlineBackup } : {}), ...(kept.health ? { health: kept.health } : {}) }, 'main');
+      tx.objectStore('settings').put({ calorieGoal: null, ...data.settings, geminiKey: kept.geminiKey, ...(kept.onlineBackup ? { onlineBackup: kept.onlineBackup } : {}), ...(kept.health ? { health: kept.health } : {}), ...(kept.calendar ? { calendar: kept.calendar } : {}) }, 'main');
     } catch (e) {
       tx.abort();
       reject(e);
