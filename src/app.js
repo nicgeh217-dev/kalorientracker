@@ -1,4 +1,4 @@
-import { registerRenderer, showView, refreshCurrent } from './nav.js';
+import { registerRenderer, showView, refreshCurrent, currentView } from './nav.js';
 import { renderToday } from './views/today.js';
 import { startScan, startScanWithFiles, startScanWithPicker } from './views/scan.js';
 import { pushToWidget, takeWidgetAction, widgetPayload } from './native-widget.js';
@@ -14,6 +14,8 @@ import { renderWeight } from './views/weight.js';
 import { renderSettings } from './views/settings.js';
 import { renderMore } from './views/more.js';
 import { renderTraining } from './views/training.js';
+import { renderDashboard } from './views/dashboard.js';
+import { startViewOf } from './dashboard-data.js';
 import { listQueued, mealsForDate, onMealsChanged, getSettings, listVitals } from './db.js';
 import { openWorkout } from './views/workout.js';
 import { toast, el } from './dom.js';
@@ -24,6 +26,7 @@ import { liveDeps } from './views/online-backup-ui.js';
 import { applyTheme } from './theme.js';
 
 registerRenderer('today', renderToday);
+registerRenderer('dashboard', renderDashboard);
 registerRenderer('products', renderProducts);
 registerRenderer('history', renderHistory);
 registerRenderer('weight', renderWeight);
@@ -136,7 +139,12 @@ if (splash) {
 // Design aus den Einstellungen (index.html hat es aus dem Zwischenspeicher schon vorab gesetzt).
 if (isNativeApp) getSettings().then((s) => applyTheme(s.theme)).catch(() => {});
 
-showView('today');
+// Übersicht nur in der Android-App (lokal zum Testen auch im Browser). Startet dort, außer in den Einstellungen ist "Heute" gewählt.
+// Hat der Start schon eine andere Ansicht geöffnet (z. B. Widget-Aktion), bleibt sie.
+const withDashboard = isNativeApp || location.hostname === 'localhost';
+if (withDashboard) document.querySelector('#nav button[data-view="dashboard"]').hidden = false;
+showView(withDashboard ? 'dashboard' : 'today');
+if (withDashboard) getSettings().then((s) => { if (startViewOf(s, true) === 'today' && currentView() === 'dashboard') showView('today'); }, () => {});
 handleLaunch();
 if (isNativeApp) {
   const syncWidget = connectWidget();

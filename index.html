@@ -31,6 +31,7 @@
     })();
   </script>
   <main>
+    <section id="view-dashboard" hidden></section>
     <section id="view-today"></section>
     <section id="view-training" hidden></section>
     <section id="view-history" hidden></section>
@@ -42,6 +43,9 @@
   <div id="dialog-root"></div>
   <nav id="nav">
    <div class="navpill">
+    <button data-view="dashboard" aria-label="Übersicht" hidden> <!-- nur App: src/app.js blendet ihn ein -->
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Start
+    </button>
     <button data-view="today">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg>Heute
     </button>

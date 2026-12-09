@@ -1,4 +1,4 @@
-const VIEWS = ['today', 'training', 'history', 'products', 'weight', 'more', 'settings'];
+const VIEWS = ['dashboard', 'today', 'training', 'history', 'products', 'weight', 'more', 'settings'];
 // Unterseiten leuchten in der Leiste unter ihrem Eintrag.
 const NAV_ENTRY = { products: 'more', settings: 'more', weight: 'more' };
 const renderers = {};
@@ -16,6 +16,8 @@ export function showView(name) {
   }
   return renderers[name]?.();
 }
+
+export const currentView = () => current;
 
 export function refreshCurrent() {
   return renderers[current]?.();

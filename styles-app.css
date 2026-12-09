@@ -37,10 +37,11 @@ input, select, textarea { border-radius: 16px; }
 #nav > * { pointer-events: auto; }
 .navpill {
   position: fixed; left: 16px; right: 88px; bottom: calc(env(safe-area-inset-bottom) + 12px); height: 64px;
-  display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; gap: 4px; padding: 6px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: center; gap: 2px; padding: 6px;
   border-radius: 32px; background: var(--card); box-shadow: 0 6px 24px rgba(20, 21, 40, .14); border: 1px solid var(--line);
 }
-.navpill button[data-view] { min-height: 52px; height: 52px; padding: 0; border-radius: 26px; gap: 2px; font-size: 11px; font-weight: 500; color: var(--muted); background: transparent; }
+.navpill button[data-view][hidden] { display: none; }
+.navpill button[data-view] { min-width: 0; white-space: nowrap; min-height: 52px; height: 52px; padding: 0; border-radius: 26px; gap: 2px; font-size: 10px; font-weight: 500; color: var(--muted); background: transparent; }
 .navpill button[data-view].active { background: var(--fill); color: var(--text); }
 .navpill svg { width: 22px; height: 22px; }
 #fab { position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 12px); width: 64px; height: 64px; margin: 0; border: 0; border-radius: 50%; background: var(--orange); box-shadow: 0 6px 24px rgba(20, 21, 40, .18); }
@@ -171,3 +172,4 @@ details.fold[open] > summary::after { transform: rotate(-90deg); }
 .ttext .tt { overflow-wrap: anywhere; transition: opacity .3s; }
 .dtask.done .tt { text-decoration: line-through; opacity: .5; }
 .tdue { flex: none; font-size: 12px; color: var(--muted); }
+.dashbody { display: grid; gap: 4px; width: 100%; text-align: left; font: inherit; color: var(--text); }

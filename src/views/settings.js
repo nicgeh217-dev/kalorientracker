@@ -1,4 +1,4 @@
-import { el, mount } from '../dom.js';
+import { el, mount, segmented } from '../dom.js';
 import { showView } from '../nav.js';
 import { persistenceStatus } from '../storage-persist.js';
 import { MODELS, DEFAULT_MODEL } from '../gemini.js';
@@ -34,6 +34,15 @@ function themePicker(current) {
     el('div', { class: 'tbody' }, el('b', {}, t.label), el('span', {}, t.note)))));
   draw(themeId(current));
   return wrap;
+}
+
+// Startbildschirm (nur App): wirkt beim nächsten Öffnen und wird gleich gespeichert.
+function startPicker(current) {
+  const select = el('select', { 'aria-label': 'Startbildschirm' },
+    el('option', { value: 'dashboard', selected: current !== 'today' }, 'Übersicht'),
+    el('option', { value: 'today', selected: current === 'today' }, 'Heute'));
+  select.addEventListener('input', async () => saveSettings({ ...(await getSettings()), startView: select.value }));
+  return el('div', { class: 'card' }, el('div', { class: 'muted', style: 'margin-bottom:8px' }, 'Womit die App beim Öffnen startet.'), segmented(select));
 }
 
 export async function renderSettings() {
@@ -125,7 +134,7 @@ export async function renderSettings() {
   mount(root,
     el('div', { class: 'eyebrow' }, 'Persönlich'),
     el('h1', {}, 'Einstellungen'),
-    isNativeApp() || location.hostname === 'localhost' ? [el('h2', { style: 'margin-top:8px' }, 'Design'), themePicker(s.theme)] : null,
+    isNativeApp() || location.hostname === 'localhost' ? [el('h2', { style: 'margin-top:8px' }, 'Design'), themePicker(s.theme), el('h2', {}, 'Start'), startPicker(s.startView)] : null,
     el('h2', {}, 'Ziele'),
     el('div', { class: 'card' },
       el('label', {}, 'Tägliches Kalorienziel (kcal)'), goal,
