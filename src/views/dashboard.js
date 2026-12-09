@@ -11,6 +11,7 @@ import { formatSleep } from '../vitals.js';
 import { bodyTiles } from './today-blocks.js';
 import { deadlineRows, tasksBlock } from './tasks-ui.js';
 import { calendarClient } from '../native-calendar.js';
+import { loadMail, mailBlock } from './mail-ui.js';
 import { dayWindow, eventsForDay, eventTime, nextUp } from '../agenda.js';
 
 // Übersicht (nur Android-App): ein Blick am Tag auf Termine, Fristen, Aufgaben und Körper.
@@ -98,7 +99,9 @@ export async function renderDashboard() {
   const mine = ++generation;
   const settings = await getSettings();
   const calendar = calendarWithin(readCalendar(settings, todayKey));
-  const [all, vitals, allMeals, workouts, raw] = await Promise.all([listTasks(), listVitals(), listMeals(), listWorkouts(), calendar]);
+  // Mails: höchstens so lange warten wie auf den Kalender, sonst erscheint der Block beim nächsten Zeichnen.
+  const mailWait = Promise.race([loadMail(settings, now.getTime()).catch(() => null), new Promise((resolve) => setTimeout(() => resolve(null), CALENDAR_WAIT_MS))]);
+  const [all, vitals, allMeals, workouts, raw, mail] = await Promise.all([listTasks(), listVitals(), listMeals(), listWorkouts(), calendar, mailWait]);
   // Erledigte nach 30 Tagen aufräumen.
   const expired = new Set(expiredDoneIds(all, Date.now()));
   await Promise.all([...expired].map((id) => deleteTask(id)));
@@ -126,6 +129,7 @@ export async function renderDashboard() {
     agenda, deadlines,
     agenda || deadlines ? null : el('div', { class: 'card muted' }, 'Heute nichts Festes.'),
     tasksBlock({ tasks, todayKey, onChange }),
+    mailBlock(mail),
     tomorrow,
     el('h2', {}, 'Körper'),
     bodyTiles({ day, vitals, enabled, dateKey: todayKey }),

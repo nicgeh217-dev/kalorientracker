@@ -42,3 +42,14 @@ test('mailTime: heute Uhrzeit, gestern, sonst Datum', () => {
 test('mailRows: Zeit steht an der Zeile', () => {
   assert.equal(mailRows([n('a', at(9, 8, 14))], NOW).rows[0].time, '08:14');
 });
+
+test('mailView: was Einstellungen und Übersicht aus Zustand und Verbindung machen', async () => {
+  const { mailView } = await import('../src/mail.js');
+  assert.equal(mailView('off', true), 'hidden');
+  assert.equal(mailView('noaccess', false), 'connect');
+  assert.equal(mailView('ready', false), 'connect');
+  assert.equal(mailView('noaccess', true), 'noaccess');
+  assert.equal(mailView('waiting', true), 'waiting');
+  assert.equal(mailView('nogmail', true), 'nogmail');
+  assert.equal(mailView('ready', true), 'connected');
+});

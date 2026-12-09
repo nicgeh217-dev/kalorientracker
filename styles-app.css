@@ -184,3 +184,11 @@ details.fold[open] > summary::after { transform: rotate(-90deg); }
 .dnext { color: var(--muted); overflow-wrap: anywhere; }
 .dnext b { color: var(--text); }
 .dweek { display: grid; gap: 6px; font-variant-numeric: tabular-nums; }
+/* Übersicht: Mails (Absender fett, Betreff darunter, Zeit rechts) */
+.dmails { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.dmail { display: flex; align-items: flex-start; gap: 12px; width: 100%; margin: 0; padding: 8px 0; border: 0; background: none; color: var(--text); text-align: left; font-weight: 400; }
+.dmail + .dmail { border-top: 1px solid var(--line); }
+.dmail .mtext { flex: 1; min-width: 0; }
+.dmail .mtext b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmail .msubject { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmail .mtime { flex: none; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }

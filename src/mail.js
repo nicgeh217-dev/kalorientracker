@@ -31,3 +31,12 @@ export function mailRows(raw, now) {
     }));
   return { rows: list.slice(0, MAX_ROWS), more: Math.max(0, list.length - MAX_ROWS) };
 }
+
+// Was Einstellungen zeigen: 'hidden' (Browser, Fehler), 'connect' (noch nicht eingeschaltet), 'noaccess' (eingeschaltet,
+// aber Android-Zugriff fehlt), 'waiting' (Android bindet gerade), 'nogmail', 'connected'. Der Block erscheint nur bei 'connected'.
+export function mailView(status, connected) {
+  if (status === 'off') return 'hidden';
+  if (!connected) return 'connect';
+  if (status === 'ready') return 'connected';
+  return status;
+}
