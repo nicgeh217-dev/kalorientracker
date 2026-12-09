@@ -12,5 +12,7 @@
     <string name="widget_add">Mahlzeit fotografieren</string>
     <string name="widget_nutrition_description">Kalorien übrig und Eiweiß, Kohlenhydrate, Fett von heute</string>
     <string name="widget_body_description">Schlaf, Schritte und Ruhepuls von heute</string>
+    <string name="widget_overview_description">Termine, Fristen und Kalorien von heute</string>
+    <string name="widget_overview_empty">Heute nichts Festes.</string>
     <string name="widget_quick_description">Vier Knöpfe: Foto, Scan, Training, Gewicht</string>
 </resources>

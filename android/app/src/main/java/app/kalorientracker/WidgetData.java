@@ -15,7 +15,10 @@ import java.util.Locale;
 // Gemeinsame Daten der Widgets. Android kann die App-Datenbank nicht lesen, darum schickt die Web-App die Tageswerte hierher.
 final class WidgetData {
     private static final String PREFS = "kalorien_widget";
-    private static final String[] KEYS = {"kcal", "goal", "protein", "carbs", "fat", "proteinGoal", "carbsGoal", "fatGoal", "steps", "sleepMin", "restingHr"};
+    private static final String[] KEYS = {"kcal", "goal", "protein", "carbs", "fat", "proteinGoal", "carbsGoal", "fatGoal", "steps", "sleepMin", "restingHr",
+        "dueTodayCount", "dueTomorrowCount", "calendarOn"};
+    // Texte für das Übersicht-Widget: Fristen von heute und morgen (für den Wechsel um Mitternacht), ausgeblendete Kalender.
+    private static final String[] TEXT_KEYS = {"tomorrowKey", "dueTodayFirst", "dueTomorrowFirst", "calendarHidden"};
 
     private WidgetData() {}
 
@@ -27,13 +30,34 @@ final class WidgetData {
         SharedPreferences.Editor e = prefs(context).edit();
         e.putString("dateKey", call.getString("dateKey", ""));
         for (String k : KEYS) e.putInt(k, call.getInt(k, 0));
+        for (String k : TEXT_KEYS) e.putString(k, call.getString(k, ""));
         e.apply();
+    }
+
+    static String todayKey() {
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    }
+
+    // Fristen für heute: die von heute, wenn die App heute zuletzt geschickt hat; die von "morgen", wenn das gestern war.
+    // Sonst sind die Daten zu alt, dann keine Fristen.
+    static final class Deadlines {
+        final int count;
+        final String first;
+        Deadlines(int count, String first) { this.count = count; this.first = first; }
+    }
+
+    static Deadlines deadlines(Context context) {
+        SharedPreferences p = prefs(context);
+        String today = todayKey();
+        if (today.equals(p.getString("dateKey", ""))) return new Deadlines(p.getInt("dueTodayCount", 0), p.getString("dueTodayFirst", ""));
+        if (today.equals(p.getString("tomorrowKey", ""))) return new Deadlines(p.getInt("dueTomorrowCount", 0), p.getString("dueTomorrowFirst", ""));
+        return new Deadlines(0, "");
     }
 
     // Stammen die Werte von gestern, gilt für heute 0.
     static int today(Context context, String key) {
         SharedPreferences p = prefs(context);
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+        String today = todayKey();
         return today.equals(p.getString("dateKey", "")) ? p.getInt(key, 0) : 0;
     }
 
@@ -52,7 +76,7 @@ final class WidgetData {
 
     static void refreshAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        for (Class<? extends AppWidgetProvider> cls : new Class[] {KalorienWidgetProvider.class, NutritionWidgetProvider.class, BodyWidgetProvider.class}) {
+        for (Class<? extends AppWidgetProvider> cls : new Class[] {KalorienWidgetProvider.class, NutritionWidgetProvider.class, BodyWidgetProvider.class, OverviewWidgetProvider.class}) {
             int[] ids = manager.getAppWidgetIds(new ComponentName(context, cls));
             if (ids.length == 0) continue;
             try {
