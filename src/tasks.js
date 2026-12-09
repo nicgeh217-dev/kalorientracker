@@ -4,6 +4,7 @@ import { addDays } from './overview.js';
 // Reine Logik: Tage kommen als 'YYYY-MM-DD' (Ortszeit) herein, nichts liest die Uhr.
 
 export const TITLE_MAX = 200;
+export const NOTE_MAX = 2000;
 const DAY_MS = 86400000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -11,7 +12,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export function makeTask({ title, due = null, note = '' }, now) {
   const t = String(title ?? '').trim().slice(0, TITLE_MAX);
   if (!t) return null;
-  const n = String(note ?? '').trim();
+  const n = String(note ?? '').trim().slice(0, NOTE_MAX);
   return { title: t, due: typeof due === 'string' && DATE_RE.test(due) ? due : null, done: false, createdAt: now, ...(n ? { note: n } : {}) };
 }
 

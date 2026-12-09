@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeTask, sortOpen, deadlinesSoon, visibleOpen, dueLabel, doneRecent, expiredDoneIds } from '../src/tasks.js';
+import { makeTask, sortOpen, deadlinesSoon, visibleOpen, dueLabel, doneRecent, expiredDoneIds, NOTE_MAX } from '../src/tasks.js';
 
 const TODAY = '2026-12-09'; // Mittwoch
 const T = (id, due, extra = {}) => ({ id, title: `t${id}`, due, done: false, createdAt: id, ...extra });
@@ -58,4 +58,9 @@ test('expiredDoneIds: nur erledigte mit doneAt älter als 30 Tage', () => {
     T(4, null, { createdAt: 0 }),
   ];
   assert.deepEqual(expiredDoneIds(list, now), [1]);
+});
+
+test('makeTask: Notiz auf 2000 Zeichen gekürzt', () => {
+  assert.equal(NOTE_MAX, 2000);
+  assert.equal(makeTask({ title: 'a', note: 'x'.repeat(2500) }, 1).note.length, NOTE_MAX);
 });

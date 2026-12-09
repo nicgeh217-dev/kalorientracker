@@ -1,5 +1,5 @@
 import { el, openSheet, closeSheet, sheetHead, toast } from '../dom.js';
-import { makeTask, visibleOpen, sortOpen, deadlinesSoon, dueLabel, doneRecent, TITLE_MAX } from '../tasks.js';
+import { makeTask, visibleOpen, sortOpen, deadlinesSoon, dueLabel, doneRecent, TITLE_MAX, NOTE_MAX } from '../tasks.js';
 import { listTasks, addTask, updateTask, deleteTask } from '../db.js';
 import { localDateKey } from '../logic.js';
 import { addDays } from '../overview.js';
@@ -12,9 +12,25 @@ const today = () => localDateKey(new Date());
 // Dashboard neu zeichnen. Rückgängig ruft nur das, nie die Gesamtliste: Die soll nicht über einem anderen Blatt wieder aufgehen.
 let redrawDashboard = () => {};
 
-async function complete(task, row, onChange) {
+// Aufgaben, die gerade abgehakt werden: Steht dieselbe Aufgabe in zwei Zeilen, zählt nur der erste Tipp.
+const completing = new Set();
+const STRIKE_MS = 400; // so lange bleibt die durchgestrichene Zeile sichtbar
+
+async function complete(task, row, button, onChange) {
+  if (completing.has(task.id)) return;
+  completing.add(task.id);
   row.classList.add('done');
-  await updateTask({ ...task, done: true, doneAt: Date.now() });
+  try {
+    await updateTask({ ...task, done: true, doneAt: Date.now() });
+  } catch {
+    completing.delete(task.id);
+    row.classList.remove('done');
+    button.disabled = false;
+    toast('Konnte nicht gespeichert werden.');
+    return;
+  }
+  await new Promise((resolve) => setTimeout(resolve, STRIKE_MS));
+  completing.delete(task.id);
   await onChange();
   toast('Aufgabe erledigt', 'Rückgängig', async () => { await updateTask(task); redrawDashboard(); });
 }
@@ -32,7 +48,7 @@ function taskRow(task, todayKey, onChange) {
       type: 'button', class: 'tcheck', 'aria-label': task.done ? `${task.title} wieder öffnen` : `${task.title} erledigt`,
       onClick: (ev) => {
         ev.currentTarget.disabled = true; // Doppeltipp: nur einmal
-        if (task.done) reopen(task, onChange); else complete(task, row, onChange);
+        if (task.done) reopen(task, onChange); else complete(task, row, ev.currentTarget, onChange);
       },
     }),
     el('button', { type: 'button', class: 'ttext', onClick: () => openTaskForm(task, onChange) },
@@ -63,7 +79,7 @@ export function tasksBlock({ tasks, todayKey, onChange }) {
 export function openTaskForm(task, onChange) {
   const todayKey = today();
   const title = el('input', { value: task?.title ?? '', maxLength: TITLE_MAX, placeholder: 'z. B. Steuererklärung abgeben', 'aria-label': 'Titel der Aufgabe' });
-  const note = el('input', { value: task?.note ?? '', placeholder: 'Notiz (optional)', 'aria-label': 'Notiz zur Aufgabe' });
+  const note = el('input', { value: task?.note ?? '', maxLength: NOTE_MAX, placeholder: 'Notiz (optional)', 'aria-label': 'Notiz zur Aufgabe' });
   const date = el('input', { type: 'date', 'aria-label': 'Datum', value: task?.due ?? '', hidden: true });
   const msg = el('div');
   const tomorrow = addDays(todayKey, 1);
@@ -82,6 +98,7 @@ export function openTaskForm(task, onChange) {
   const dueValue = () => ({ today: todayKey, tomorrow, pick: date.value || null, none: null })[choice];
 
   async function save() {
+    if (choice === 'pick' && !date.value) return msg.replaceChildren(el('div', { class: 'note bad' }, 'Bitte ein Datum wählen oder "Kein Datum".'));
     const made = makeTask({ title: title.value, due: dueValue(), note: note.value }, Date.now());
     if (!made) return msg.replaceChildren(el('div', { class: 'note bad' }, 'Bitte einen Titel eingeben.'));
     if (task) {

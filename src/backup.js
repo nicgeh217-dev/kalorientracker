@@ -63,7 +63,9 @@ export function parseBackup(text) {
   if (!tasks.every((t) => isObj(t) && typeof t.title === 'string' && typeof t.done === 'boolean' && (t.due == null || typeof t.due === 'string'))) {
     return { ok: false, error: 'Eine Aufgabe in der Datei ist ungültig.' };
   }
-  return { ok: true, data: { products: b.products, meals: b.meals, weights: b.weights, days, exercises, workouts, vitals, tasks, settings: b.settings } };
+  // Handbearbeitete Dateien: ungültiges Datum wird "ohne Datum", fehlende Anlagezeit 0 (stabile Reihenfolge).
+  const cleanTasks = tasks.map((t) => ({ ...t, due: typeof t.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.due) ? t.due : null, createdAt: Number.isFinite(t.createdAt) ? t.createdAt : 0 }));
+  return { ok: true, data: { products: b.products, meals: b.meals, weights: b.weights, days, exercises, workouts, vitals, tasks: cleanTasks, settings: b.settings } };
 }
 
 const dayNumber = (key) => {

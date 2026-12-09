@@ -198,3 +198,9 @@ test('Kalender-Auswahl bleibt Gerätezustand: nicht in der Datei, beim Einspiele
   const src = (await import('node:fs')).readFileSync(new URL('../src/db.js', import.meta.url), 'utf8');
   assert.match(src, /kept\.calendar/);
 });
+
+test('Aufgaben aus handbearbeiteter Sicherung: ungültiges Datum wird null, fehlendes createdAt wird 0', () => {
+  const r = parseBackup(JSON.stringify(buildBackup({ ...data, tasks: [{ id: 1, title: 'a', done: false, due: 'morgen' }] }, now)));
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.data.tasks[0], { id: 1, title: 'a', done: false, due: null, createdAt: 0 });
+});
