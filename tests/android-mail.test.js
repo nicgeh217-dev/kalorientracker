@@ -51,3 +51,12 @@ test('Mail: Zugriff da, Dienst nicht gebunden -> Android um neues Binden bitten'
   const p = read('java/app/kalorientracker/MailPlugin.java');
   assert.match(p, /requestRebind\(new ComponentName\(/);
 });
+
+test('Mail: Java-Zeichenketten enthalten keinen echten Zeilenumbruch (bricht das Übersetzen)', () => {
+  const p = read('java/app/kalorientracker/MailPlugin.java');
+  assert.ok(p.includes('split("\\n")'), 'erwartet split("\n") als Escape');
+  for (const line of p.split('\n')) {
+    const quotes = (line.replace(/\\"/g, '').replace(/'[^']*'/g, '').match(/"/g) ?? []).length;
+    assert.equal(quotes % 2, 0, `offene Zeichenkette: ${line.trim()}`);
+  }
+});

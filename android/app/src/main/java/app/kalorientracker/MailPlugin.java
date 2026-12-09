@@ -41,8 +41,7 @@ public class MailPlugin extends Plugin {
     // Vom ausgeklappten Text (Betreff und Anfang der Mail) nur die erste nicht leere Zeile: mehr braucht die Übersicht nicht.
     private static String firstLine(CharSequence s) {
         if (s == null) return null;
-        for (String line : s.toString().split("
-")) {
+        for (String line : s.toString().split("\n")) {
             String t = line.trim();
             if (!t.isEmpty()) return t;
         }
