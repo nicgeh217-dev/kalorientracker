@@ -77,5 +77,7 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Health Connect: Werte älter als 30 Tage lesen (die übrigen Rechte bringt das Plugin mit) -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <!-- Übersicht: Termine von heute aus dem Kalender lesen (nur lesen) -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(KalorienWidgetPlugin.class);
+        registerPlugin(KalenderPlugin.class);
         super.onCreate(savedInstanceState);
     }
 
