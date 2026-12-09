@@ -1,4 +1,4 @@
-const CACHE = 'kalorientracker-v50';
+const CACHE = 'kalorientracker-v51';
 const SHARE_CACHE = 'shared-v1'; // Fotos, die per "Teilen" in die App kamen (werden von der App abgeholt und gelöscht)
 const ASSETS = [
   './', './index.html', './styles.css', './styles-app.css', './themes.css', './manifest.webmanifest',

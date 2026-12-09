@@ -173,3 +173,9 @@ details.fold[open] > summary::after { transform: rotate(-90deg); }
 .dtask.done .tt { text-decoration: line-through; opacity: .5; }
 .tdue { flex: none; font-size: 12px; color: var(--muted); }
 .dashbody { display: grid; gap: 4px; width: 100%; text-align: left; font: inherit; color: var(--text); }
+
+/* ---------- Übersicht: Termine von heute ---------- */
+.devents { display: grid; gap: 10px; }
+.devent { display: flex; align-items: baseline; gap: 12px; min-height: 28px; }
+.devent .etime { flex: none; width: 92px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.devent .etitle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
