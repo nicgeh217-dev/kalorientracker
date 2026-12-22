@@ -31,6 +31,14 @@ export function scaleNutrition(product, amount) {
   };
 }
 
+// Gramm für die Anzeige: Komma statt Punkt, "–" für unbekannt.
+export const gramText = (n) => (n == null ? '–' : String(n).replace('.', ','));
+
+// Nährwertzeilen. Ballaststoffe und Zucker stehen nur da, wenn sie bekannt sind (ältere Einträge haben sie nicht).
+const line = (n, parts) => parts.filter(([k, , , always]) => always || n[k] != null).map(([k, name, unit]) => `${name} ${gramText(n[k])}${unit}`).join(' · ');
+export const nutrientsShort = (n) => line(n, [['protein', 'P', '', true], ['carbs', 'KH', '', true], ['fat', 'F', '', true], ['fiber', 'Ballast.', ''], ['sugar', 'Zucker', '']]);
+export const nutrientsLong = (n) => line(n, [['protein', 'Protein', ' g', true], ['carbs', 'Kohlenhydrate', ' g', true], ['fat', 'Fett', ' g', true], ['fiber', 'Ballaststoffe', ' g'], ['sugar', 'Zucker', ' g']]);
+
 export function dayTotals(meals) {
   const t = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 };
   for (const m of meals) {

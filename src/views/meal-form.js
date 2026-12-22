@@ -1,5 +1,5 @@
 import { el, openSheet, closeSheet, parseNum, segmented, toast } from '../dom.js';
-import { scaleNutrition, checkPlausibility, localDateKey } from '../logic.js';
+import { scaleNutrition, checkPlausibility, localDateKey, nutrientsShort, nutrientsLong } from '../logic.js';
 import { addProduct, updateProduct, addMeal, updateMeal, deleteMeal, restoreMeal } from '../db.js';
 import { viewedDateKey, dayLabel, longDate, timestampFor } from '../state.js';
 import { showView, refreshCurrent } from '../nav.js';
@@ -139,14 +139,14 @@ export function openMealForm(prefill, opts = {}) {
 
     const pr = v.product;
     const basisText = pr.basis === 'per100g' ? 'pro 100 g' : 'pro Portion';
-    summary.textContent = pr.kcal == null ? '' : `Nährwerte ${basisText}: ${pr.kcal} kcal · P ${pr.protein ?? '–'} · KH ${pr.carbs ?? '–'} · F ${pr.fat ?? '–'}${pr.fiber != null ? ` · Ballast. ${pr.fiber}` : ''}${pr.sugar != null ? ` · Zucker ${pr.sugar}` : ''}`;
+    summary.textContent = pr.kcal == null ? '' : `Nährwerte ${basisText}: ${pr.kcal} kcal · ${nutrientsShort(pr)}`;
     summary.hidden = !compact;
 
     if (v.scaled) {
       const s = v.scaled;
       preview.replaceChildren(
         el('div', { class: 'num kcalbig' }, `${isEstimate ? '~' : ''}${s.kcal}`, el('small', {}, ' kcal')),
-        el('div', { class: 'muted' }, `Protein ${s.protein ?? '–'} g · Kohlenhydrate ${s.carbs ?? '–'} g · Fett ${s.fat ?? '–'} g${s.fiber != null ? ` · Ballaststoffe ${s.fiber} g` : ''}${s.sugar != null ? ` · Zucker ${s.sugar} g` : ''}`));
+        el('div', { class: 'muted' }, nutrientsLong(s)));
     } else {
       preview.replaceChildren(el('div', { class: 'muted' }, 'Hier erscheint, was gespeichert wird.'));
     }

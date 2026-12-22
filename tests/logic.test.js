@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scaleNutrition, dayTotals, checkPlausibility, localDateKey } from '../src/logic.js';
+import { scaleNutrition, dayTotals, checkPlausibility, localDateKey, gramText, nutrientsShort, nutrientsLong } from '../src/logic.js';
 
 const per100 = { basis: 'per100g', servingGrams: null, kcal: 250, protein: 10, carbs: 30, fat: 8 };
 const perServ = { basis: 'perServing', servingGrams: 50, kcal: 300, protein: 12, carbs: 40, fat: null };
@@ -80,4 +80,20 @@ test('checkPlausibility: fehlende Makros -> keine Makro-Warnung', () => {
 test('localDateKey nutzt Ortszeit (Mitternacht)', () => {
   assert.equal(localDateKey(new Date(2026, 9, 6, 23, 50)), '2026-10-06');
   assert.equal(localDateKey(new Date(2026, 9, 7, 0, 10)), '2026-10-07');
+});
+
+test('gramText: Komma statt Punkt, "–" für unbekannt', () => {
+  assert.equal(gramText(5.5), '5,5');
+  assert.equal(gramText(34), '34');
+  assert.equal(gramText(0), '0');
+  assert.equal(gramText(null), '–');
+  assert.equal(gramText(undefined), '–');
+});
+
+test('nutrientsShort und nutrientsLong: Ballaststoffe und Zucker nur, wenn bekannt', () => {
+  const full = { protein: 5, carbs: 34, fat: 5.5, fiber: 1.2, sugar: 2 };
+  assert.equal(nutrientsShort(full), 'P 5 · KH 34 · F 5,5 · Ballast. 1,2 · Zucker 2');
+  assert.equal(nutrientsShort({ protein: null, carbs: 34, fat: 5.5 }), 'P – · KH 34 · F 5,5');
+  assert.equal(nutrientsLong(full), 'Protein 5 g · Kohlenhydrate 34 g · Fett 5,5 g · Ballaststoffe 1,2 g · Zucker 2 g');
+  assert.equal(nutrientsLong({ protein: 5, carbs: 34, fat: 5.5, fiber: null, sugar: null }), 'Protein 5 g · Kohlenhydrate 34 g · Fett 5,5 g');
 });
