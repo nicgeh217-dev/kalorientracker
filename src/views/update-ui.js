@@ -1,6 +1,6 @@
 import { el } from '../dom.js';
 import { getSettings, saveSettings } from '../db.js';
-import { BUILD } from '../build-info.js';
+import { BUILD, VERSION } from '../build-info.js';
 import { checkForUpdate, shouldCheck, shouldShow } from '../update-check.js';
 
 // Update-Hinweis der Android-App (siehe update-check.js). Prüft beim Start und bei der Rückkehr, höchstens alle 12 Stunden.
@@ -51,6 +51,6 @@ export function updateCard() {
   });
   return el('div', { class: 'card' },
     el('h2', { style: 'margin:0 0 6px' }, 'App-Version'),
-    el('div', {}, BUILD > 0 ? `Version ${BUILD}` : 'Entwicklungsstand'),
+    el('div', {}, BUILD > 0 ? `Version ${VERSION} (${BUILD})` : 'Entwicklungsstand'),
     button, msg);
 }

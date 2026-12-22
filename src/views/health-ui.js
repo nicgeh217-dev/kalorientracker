@@ -154,7 +154,7 @@ function card(s, client, rerender) {
   if (!h.connected) {
     return el('div', { class: 'card' },
       el('h2', { style: 'margin:0 0 6px' }, 'Health Connect'),
-      el('div', {}, 'Zeigt Schritte, verbrannte Kalorien, Ruhepuls, Schlaf, Gewicht und Fitbit-Trainings in der App. Alles bleibt auf dem Handy.'),
+      el('div', {}, 'Zeigt Schritte, verbrannte Kalorien, Ruhepuls, Schlaf, Gewicht und Fitbit-Trainings in der App. Die Werte bleiben auf dem Handy, außer du sicherst sie oder lässt „Zusammenhänge“ suchen.'),
       hint,
       msg,
       el('button', { class: 'primary', style: 'width:100%', onClick: connect }, 'Verbinden'));

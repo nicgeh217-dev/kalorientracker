@@ -17,6 +17,7 @@ import { calendarCard } from './calendar-ui.js';
 import { mailCard } from './mail-ui.js';
 import { updateCard } from './update-ui.js';
 import { isNativeApp } from '../native-camera.js';
+import { aboutCard } from './about-ui.js';
 import { THEMES, themeId, applyTheme } from '../theme.js';
 
 // Design-Auswahl: wirkt sofort und wird gleich gespeichert (ohne "Speichern").
@@ -177,7 +178,8 @@ export async function renderSettings() {
     healthCard(s, renderSettings),
     calendarCard(s, renderSettings),
     mailCard(s, renderSettings),
-    isNativeApp() ? updateCard() : null);
+    isNativeApp() ? updateCard() : null,
+    aboutCard());
 }
 
 function calcInfo(s) {

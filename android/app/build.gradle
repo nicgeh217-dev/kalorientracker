@@ -1,5 +1,9 @@
 apply plugin: 'com.android.application'
 
+// Version: eine Quelle für Web-App und Android-App. Die Nummer steigt mit jedem Lauf auf GitHub, lokal ist sie 1.
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def buildNumber = (System.getenv('BUILD_NUMBER') ?: '1').toInteger()
+
 android {
     namespace = "app.kalorientracker"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +11,8 @@ android {
         applicationId "app.kalorientracker"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode = buildNumber
+        versionName = appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // Nur ARM-Prozessoren (alle üblichen Handys). Spart die Intel-Bibliotheken des Strichcode-Scanners, der APK passt so unter 30 MB.
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
@@ -18,7 +22,7 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    // Fester Debug-Schlüssel aus der Umgebung (GitHub-Secret, nicht im Repo): gleiche Signatur bei jedem Build, Updates lassen sich über die alte App installieren.
+    // Fester Schlüssel aus der Umgebung (GitHub-Secret, nicht im Repo): gleiche Signatur bei jedem Build, Updates lassen sich über die alte App installieren.
     // Ohne diese Variablen (lokaler Build) gilt der übliche Debug-Schlüssel.
     if (System.getenv('DEBUG_KEYSTORE_FILE')) {
         signingConfigs {
@@ -31,8 +35,15 @@ android {
             }
         }
     }
+    // Die Lint-Prüfung lief auch bisher nicht mit (Debug-Bau). Sie soll den Bau nicht anhalten.
+    lint {
+        checkReleaseBuilds = false
+    }
     buildTypes {
         release {
+            // Derselbe feste Schlüssel wie bei allen bisherigen Versionen. Mit einem anderen ließe sich die App nicht mehr
+            // aktualisieren, und beim Neuinstallieren gingen die Daten auf dem Handy verloren.
+            signingConfig = signingConfigs.debug
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

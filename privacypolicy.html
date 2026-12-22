@@ -3,35 +3,65 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Datenschutz</title>
+    <title>Datenschutz · Kalorientracker</title>
     <style>
-      body { margin: 0; padding: 24px 16px 40px; font: 16px/1.5 -apple-system, 'Segoe UI', Roboto, sans-serif; color: #f5f5f7; background: #0e0e10; }
+      body { margin: 0 auto; max-width: 720px; padding: 24px 16px 40px; font: 16px/1.5 -apple-system, 'Segoe UI', Roboto, sans-serif; color: #f5f5f7; background: #0e0e10; }
       h1 { font-size: 24px; margin: 0 0 16px; }
       h2 { font-size: 16px; margin: 24px 0 8px; }
       p, li { color: #c7c7cc; }
+      li { margin-bottom: 8px; }
+      a { color: #ff9a4d; }
+      #back { display: inline-block; padding: 8px 0 16px; }
+      #back[hidden] { display: none; }
     </style>
   </head>
   <body>
+    <a id="back" href="./" hidden>‹ Zurück zur App</a>
     <h1>Datenschutz</h1>
-    <p>Kalorientracker ist eine private App. Es gibt kein Konto und keinen Server der App.</p>
+    <p>Kalorientracker ist ein privates Projekt. Es gibt kein Konto, keine Werbung, keine Auswertung deines Verhaltens und keinen Server der App. Deine Einträge werden auf deinem Gerät gespeichert. Einige Funktionen schicken Daten an andere Dienste. Welche das sind, steht hier.</p>
 
-    <h2>Gesundheitsdaten aus Health Connect</h2>
-    <p>Wenn du Health Connect verbindest, liest die App diese Werte: Schritte, verbrannte Kalorien, Ruhepuls, Schlaf, Gewicht und Trainings. Sie zeigt sie dir in der App an. Die App schreibt nur die Kalorien und das Protein abgeschlossener Tage zurück nach Health Connect, wenn du das in den Einstellungen nicht abschaltest.</p>
+    <h2>Was dein Gerät verlässt</h2>
+    <ul>
+      <li><b>Google Gemini, wenn du scannst, beschreibst oder im Netz nachschlägst:</b> Die Fotos, deine Beschreibung und ein Strichcode, nach dem du suchst, gehen an Google. Dafür nutzt du deinen eigenen Gemini-Schlüssel.</li>
+      <li><b>Google Gemini, wenn du auf „Zusammenhänge finden“ tippst:</b> Google bekommt Durchschnittswerte aus deinen letzten 8 Wochen, zum Beispiel zu Essen, Training, Schlaf und Puls. Einzelne Tage, Mahlzeiten und dein Gewicht sind nicht dabei. Beim ersten Mal zeigt dir die App, was verschickt wird, und fragt nach.</li>
+      <li><b>Open Food Facts, wenn du einen unbekannten Strichcode scannst (nur Android-App):</b> Die Nummer des Strichcodes geht an diese freie Lebensmittel-Datenbank.</li>
+      <li><b>GitHub:</b> Die Web-App wird von GitHub ausgeliefert, und die Android-App fragt dort nach neuen Versionen. Wenn du die Online-Sicherung einrichtest, liegt sie verschlüsselt in deinem eigenen privaten GitHub-Gist.</li>
+      <li><b>Google ML Kit (nur Android-App):</b> Der Strichcode-Scanner erkennt Codes auf dem Handy. Die Bilder werden nicht verschickt. Google bekommt aber technische Angaben, zum Beispiel Gerätemodell, App-Version und Fehlercodes.</li>
+    </ul>
+    <p>Bei jeder dieser Verbindungen sieht der Dienst auch deine IP-Adresse. Es gelten die Datenschutzregeln des jeweiligen Dienstes.</p>
 
-    <h2>Kalender</h2>
-    <p>Wenn du den Kalender verbindest, liest die App die Termine rund um den heutigen Tag aus dem Kalender deines Handys und zeigt sie in der Übersicht an. Angezeigt werden nur die von heute. Sie ändert keine Termine, speichert sie nicht und schickt sie nirgendwohin. Gespeichert wird nur, welche Kalender du ausgeblendet hast.</p>
+    <h2>Hinweis zum kostenlosen Gemini-Schlüssel</h2>
+    <p>Google kann Inhalte, die über einen kostenlosen Schlüssel kommen, zur Verbesserung seiner Produkte nutzen, und Menschen können sie lesen. Für den Europäischen Wirtschaftsraum, die Schweiz und Großbritannien nennt Google strengere Regeln. Google bittet außerdem darum, darüber keine sensiblen oder persönlichen Angaben zu schicken, und erlaubt die Nutzung erst ab 18 Jahren. Alles Genaue steht in den <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Bedingungen der Gemini API</a>. Ohne Schlüssel funktioniert die App auch, dann trägst du die Werte selbst ein.</p>
 
-    <h2>Mails</h2>
+    <h2>Gesundheitsdaten aus Health Connect (nur Android-App)</h2>
+    <p>Wenn du Health Connect verbindest, liest die App die Werte, die du erlaubst und in den Einstellungen einschaltest: Schritte, Strecke, Stockwerke, verbrannte Kalorien, Ruhepuls, Puls, HRV (Herzfrequenzvariabilität), Sauerstoff, Atemfrequenz, VO2max, Schlaf, Körperfett, Gewicht und Trainings. Sie zeigt sie dir in der App an. Zurück nach Health Connect schreibt sie nur die Kalorien und das Protein deiner Mahlzeiten, und auch das kannst du in den Einstellungen abschalten.</p>
+
+    <h2>Kalender (nur Android-App)</h2>
+    <p>Wenn du den Kalender verbindest, liest die App die Termine rund um den heutigen Tag aus dem Kalender deines Handys und zeigt sie in der Übersicht und im Widget an. Sie ändert keine Termine, speichert sie nicht und schickt sie nirgendwohin. Gespeichert wird nur, welche Kalender du ausgeblendet hast.</p>
+
+    <h2>Mails (nur Android-App)</h2>
     <p>Wenn du unter Einstellungen → Mails die Gmail-Benachrichtigungen einschaltest und Android den Zugriff auf Benachrichtigungen erlaubst, liest die App die Gmail-Benachrichtigungen, die gerade auf deinem Handy stehen: Absender, Betreff und Zeit. Vom ausgeklappten Text nimmt sie nur die erste Zeile, um den Betreff zu finden, wenn er sonst fehlt. Sie zeigt sie nur in der Übersicht an. Andere Benachrichtigungen beachtet sie nicht. Sie speichert die Mails nicht, schickt sie nirgendwohin und nimmt sie nicht in die Sicherung auf. Gespeichert wird nur, ob die Anzeige eingeschaltet ist. Den Zugriff nimmst du in den Android-Einstellungen unter „Zugriff auf Benachrichtigungen“ zurück.</p>
 
-    <h2>Wo die Daten bleiben</h2>
+    <h2>Sicherungen</h2>
     <ul>
-      <li>Alle Daten bleiben auf deinem Handy.</li>
-      <li>Ausnahme: deine eigene Sicherung. Die Sicherungsdatei und die Online-Sicherung enthalten auch diese Werte. Die Online-Sicherung ist mit deinem Passwort verschlüsselt und liegt in deinem eigenen privaten GitHub-Gist.</li>
-      <li>Nichts geht an Dritte, nichts wird zu Werbung oder Auswertung verwendet.</li>
+      <li><b>Sicherungsdatei:</b> Sie enthält deine Einträge, auch die Werte aus Health Connect, aber nicht deinen Gemini-Schlüssel. Sie ist nicht verschlüsselt. Du entscheidest, wohin du sie schickst.</li>
+      <li><b>Online-Sicherung:</b> Sie enthält dasselbe und wird vor dem Hochladen auf deinem Gerät mit deinem Passwort verschlüsselt.</li>
+      <li><b>Android-Sicherung:</b> Ist die Sicherung in den Android-Einstellungen eingeschaltet, kann Android die Daten der App in deinem Google-Konto sichern. Das steuerst du in den Einstellungen deines Handys.</li>
     </ul>
 
-    <h2>Rechte ändern</h2>
-    <p>Du kannst die Rechte jederzeit in Health Connect ändern oder in der App unter Einstellungen „Trennen“ wählen. Das Kalenderrecht nimmst du in den Android-Einstellungen der App zurück, oder du wählst unter Einstellungen → Kalender „Trennen“.</p>
+    <h2>Rechte ändern und Daten löschen</h2>
+    <p>Du kannst die Rechte jederzeit in Health Connect ändern oder in der App unter Einstellungen „Trennen“ wählen. Das Kalenderrecht nimmst du in den Android-Einstellungen der App zurück, oder du wählst unter Einstellungen → Kalender „Trennen“. Alle Daten auf dem Gerät löschst du, indem du die App deinstallierst oder im Browser die Websitedaten löschst. Eine Online-Sicherung löschst du selbst bei GitHub.</p>
+
+    <h2>Kontakt</h2>
+    <p>Fragen kannst du öffentlich im <a href="https://github.com/nicgeh217-dev/kalorientracker/issues" target="_blank" rel="noopener">GitHub-Projekt</a> stellen. Schreib dort keine Gesundheitsdaten hinein.</p>
+
+    <script>
+      // Health Connect zeigt diese Seite ohne die App. Den Link gibt es nur, wenn man aus der App kommt.
+      if (document.referrer) {
+        var back = document.getElementById('back');
+        back.hidden = false;
+        back.addEventListener('click', function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } });
+      }
+    </script>
   </body>
 </html>

@@ -48,28 +48,48 @@ jobs:
             echo "::error::Das Secret DEBUG_KEYSTORE_B64 fehlt. Es wird nichts veröffentlicht."
             exit 1
           fi
-      - name: Debug-APK bauen
+      - name: APK bauen (Release)
         working-directory: android
         env:
+          BUILD_NUMBER: ${{ github.run_number }}
           DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease --no-daemon
+      - name: Signatur mit der letzten Version vergleichen
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Android nimmt ein Update nur mit derselben Signatur an. Sonst müsste man die App löschen und verlöre die Daten.
+          APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          cert() { "$APKSIGNER" verify --print-certs "$1" | grep -i "certificate SHA-256" | head -1 | awk '{print $NF}'; }
+          NEW="$(cert android/app/build/outputs/apk/release/app-release.apk)"
+          if [ -z "$NEW" ]; then echo "::error::Die neue APK ist nicht signiert."; exit 1; fi
+          if gh release download --pattern '*.apk' --output "$RUNNER_TEMP/alt.apk"; then
+            OLD="$(cert "$RUNNER_TEMP/alt.apk")"
+            if [ "$NEW" != "$OLD" ]; then echo "::error::Andere Signatur als bei der letzten Version. Es wird nichts veröffentlicht."; exit 1; fi
+            echo "Signatur stimmt mit der letzten Version überein."
+          else
+            echo "Keine frühere Version gefunden, kein Vergleich."
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: kalorientracker-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: kalorientracker-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Als Release veröffentlichen (für den Update-Hinweis in der App)
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Kalorientracker.apk
+          cp android/app/build/outputs/apk/release/app-release.apk Kalorientracker.apk
+          VERSION="$(node -p "require('./package.json').version")"
+          # Der Tag muss app-<Nummer> heißen: Die installierte App sucht danach (src/update-check.js).
           TAG="app-${{ github.run_number }}"
           # Ein erneuter Lauf derselben Nummer (Re-run) darf nicht scheitern, weil das Release schon da ist.
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "Release $TAG gibt es schon, nichts zu tun."
           else
-            gh release create "$TAG" Kalorientracker.apk --target "$GITHUB_SHA" --title "Version ${{ github.run_number }}" --notes "$(git log -1 --pretty=%s)" --latest
+            gh release create "$TAG" Kalorientracker.apk --target "$GITHUB_SHA" --title "Version $VERSION (${{ github.run_number }})" --notes-file .github/release-notes.md --latest
           fi

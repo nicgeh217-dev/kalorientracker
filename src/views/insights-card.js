@@ -22,6 +22,7 @@ function confirmSend(findings) {
       el('h1', {}, 'Was an Gemini geht'),
       el('div', {}, 'Die App hat diese Vergleiche aus deinen letzten 8 Wochen berechnet. Gemini bekommt nur diese Zahlen, keine einzelnen Tage, keine Mahlzeiten und kein Gewicht.'),
       el('ul', { class: 'muted' }, ...findings.map((f) => el('li', {}, `${f.text}: ${f.a.label} und ${f.b.label}`))),
+      el('div', { class: 'muted', style: 'margin-top:8px' }, 'Google bittet darum, über einen kostenlosen Gemini-Schlüssel keine sensiblen oder persönlichen Angaben zu schicken. Wenn du das nicht möchtest, brich hier ab.'),
       el('div', { class: 'actions' },
         el('button', { class: 'btn', onClick: () => { closeSheet(); resolve(false); } }, 'Abbrechen'),
         el('button', { class: 'primary', onClick: () => { closeSheet(); resolve(true); } }, 'Verstanden, finden')));
