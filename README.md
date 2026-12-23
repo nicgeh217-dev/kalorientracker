@@ -17,6 +17,7 @@ Alle Bilder zeigen erfundene Daten.
 ## Was die App kann
 
 - **Etikett oder Essen fotografieren:** Ist eine Nährwerttabelle zu sehen, werden die Werte abgelesen. Ohne Tabelle schätzt die KI, und der Eintrag wird als Schätzung markiert. Vor dem Speichern prüfst du alles selbst.
+- **Deutsche Produktdatenbank:** 20.000 der in Deutschland meistgescannten Produkte sind eingebaut. Du findest sie nach Namen oder Marke, auch offline. Die Android-App erkennt sie außerdem am Strichcode.
 - **Tag im Blick:** Kalorien, Eiweiß, Kohlenhydrate, Fett, Ballaststoffe und Zucker, sortiert nach Mahlzeiten.
 - **Training:** Einheiten mit Sätzen, Gewichten, Pausen-Timer, Rekorden und Verlauf je Übung.
 - **Gewicht und Ziele:** Verlauf, grobe Prognose und ein Kalorienrechner mit Schutzgrenzen.
@@ -38,6 +39,7 @@ Beide haben denselben Kern: Essen, Training, Gewicht, Verlauf und Sicherung. Der
 | Updates | kommen von selbst | Hinweis in der App, dann neue APK installieren |
 | Foto-Scan, Training, Gewicht, Verlauf, Sicherung | ✓ | ✓ |
 | Offline nutzbar | ✓ | ✓ |
+| Produktdatenbank mit Namenssuche | ✓ (lädt bei der ersten Suche) | ✓ (von Anfang an dabei) |
 | Fotos aus der Galerie in die App teilen, Kurzbefehle auf dem Icon | ✓ (nur Android) | – |
 | Tagesübersicht mit Aufgaben, Kalender und Gmail-Betreffzeilen | – | ✓ |
 | Schlaf, Schritte, Puls und mehr aus Health Connect | – | ✓ |
@@ -80,7 +82,7 @@ Einträge bleiben auf deinem Gerät. Diese Funktionen schicken etwas an andere D
 
 - **Foto-Scan und Nachschlagen:** Fotos, Beschreibung oder Strichcode gehen mit deinem Schlüssel an Google Gemini.
 - **Zusammenhänge:** Durchschnittswerte, zum Beispiel zu Essen, Schlaf und Puls, gehen an Google Gemini. Beim ersten Mal zeigt dir die App vorher, welche.
-- **Unbekannter Strichcode:** Die Nummer geht an Open Food Facts.
+- **Unbekannter Strichcode:** Steht er nicht in der eingebauten Datenbank, geht die Nummer an Open Food Facts.
 - **Online-Sicherung:** liegt verschlüsselt in deinem GitHub-Konto.
 
 Termine und Mails werden nur angezeigt, nicht gespeichert und nicht verschickt. Alles Weitere steht auf der [Datenschutzseite](https://nicgeh217-dev.github.io/kalorientracker/privacypolicy.html).
@@ -100,10 +102,11 @@ python -m http.server 8080   # lokal öffnen: http://localhost:8080
 - `main` ist die veröffentlichte Web-App, aus `native` wird die Android-App gebaut.
 - Bei jeder Änderung an der Web-App die Zahl in `CACHE` in `sw.js` erhöhen und neue Dateien in `ASSETS` eintragen. Sonst bemerkt die App das Update nicht.
 - Die Version steht in `package.json` und in `src/build-info.js`.
+- Produktdatenbank erneuern: `scripts/products-fetch.py`, dann `scripts/build-products.mjs`. Beide erklären ihren Aufruf am Anfang der Datei.
 - Entwürfe und Pläne liegen in `docs/superpowers/`.
 
 ## Hinweise und Lizenz
 
-Die App ist ein privates Projekt und kein Medizinprodukt. Geschätzte Nährwerte können 20 bis 40 % danebenliegen. Bei Erkrankungen, in der Schwangerschaft oder bei einer Essstörung ersetzt sie keine ärztliche Beratung.
+Die App ist ein privates Projekt und kein Medizinprodukt. Geschätzte Nährwerte können 20 bis 40 % danebenliegen. Die Produktdatenbank pflegen Freiwillige, vergleiche die Werte mit der Packung. Bei Erkrankungen, in der Schwangerschaft oder bei einer Essstörung ersetzt sie keine ärztliche Beratung.
 
-Der Code steht unter der [MIT-Lizenz](LICENSE). Schriften, Produktdaten und Pakete anderer haben [eigene Lizenzen](THIRD-PARTY.md). Fehler und Ideen gern als [Issue](https://github.com/nicgeh217-dev/kalorientracker/issues), bitte ohne persönliche Gesundheitsdaten.
+Der Code steht unter der [MIT-Lizenz](LICENSE). Die Produktdatenbank in `data/` ist ein Auszug aus [Open Food Facts](https://openfoodfacts.org) und steht unter der [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Schriften und Pakete anderer haben [eigene Lizenzen](THIRD-PARTY.md). Fehler und Ideen gern als [Issue](https://github.com/nicgeh217-dev/kalorientracker/issues), bitte ohne persönliche Gesundheitsdaten.

@@ -44,5 +44,5 @@ test('Manifest: Teilen-Ziel nimmt Bilder per POST (multipart) an und der Service
 
 test('Service Worker: geteilte Fotos im eigenen Cache liegen lassen, nicht beim Aufräumen löschen', () => {
   assert.match(sw, /shared-v1/);
-  assert.match(sw, /k !== SHARE_CACHE/);
+  assert.match(sw, /!\[CACHE, SHARE_CACHE, PRODUCT_CACHE\]\.includes\(k\)/);
 });

@@ -17,6 +17,7 @@ const KNOWN_HOSTS = {
   'aistudio.google.com': 'Gemini',
   'world.openfoodfacts.org': 'Open Food Facts',
   'openfoodfacts.org': 'Open Food Facts',
+  'opendatacommons.org': 'Open Food Facts', // nur ein Link zur Lizenz der Produktdaten
   'api.github.com': 'GitHub',
   'github.com': 'GitHub',
 };

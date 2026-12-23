@@ -1,5 +1,5 @@
 import { el, openSheet, closeSheet, parseNum, segmented, toast } from '../dom.js';
-import { scaleNutrition, checkPlausibility, localDateKey, nutrientsShort, nutrientsLong } from '../logic.js';
+import { gramText, scaleNutrition, checkPlausibility, localDateKey, nutrientsShort, nutrientsLong } from '../logic.js';
 import { addProduct, updateProduct, addMeal, updateMeal, deleteMeal, restoreMeal } from '../db.js';
 import { viewedDateKey, dayLabel, longDate, timestampFor } from '../state.js';
 import { showView, refreshCurrent } from '../nav.js';
@@ -58,6 +58,7 @@ export function openMealForm(prefill, opts = {}) {
 
   const unsureNote = el('div', { class: 'note warn' });
   const amountHint = el('div', { class: 'note warn', style: 'margin:8px 0 0' });
+  const portionHint = el('div', { class: 'muted', style: 'margin:8px 4px 0' });
   const notes = el('div');
   const summary = el('div', { class: 'fsum' });
   const preview = el('div', { class: 'fpreview' });
@@ -153,6 +154,8 @@ export function openMealForm(prefill, opts = {}) {
     // Werte pro 100 g und die Menge noch auf der Voreinstellung: Erinnerung, damit nicht versehentlich 100 g statt der echten Menge eingetragen werden.
     const showHint = pr.basis === 'per100g' && amountUnit.value === 'g' && !amountTouched;
     amountHint.hidden = !showHint;
+    portionHint.hidden = !(pr.basis === 'per100g' && amountUnit.value === 'servings' && pr.servingGrams > 0);
+    portionHint.textContent = portionHint.hidden ? '' : `1 Portion = ${gramText(pr.servingGrams)} g`;
     if (showHint) amountHint.textContent = `Die Nährwerte gelten pro 100 g. Eingetragen sind ${amountValue.value} g. Passe die Menge an, wenn du weniger oder mehr gegessen hast (z. B. 40 g für einen Riegel).`;
     drawQuick();
   }
@@ -254,7 +257,7 @@ export function openMealForm(prefill, opts = {}) {
     el('label', {}, 'Gegessene Menge'),
     quick,
     amountValue, el('div', { style: 'height:8px' }), segmented(amountUnit),
-    amountHint,
+    amountHint, portionHint,
     preview, notes,
     el('div', { class: 'actions' },
       el('button', { class: 'btn', onClick: () => { onCancel?.(); closeSheet(); } }, 'Abbrechen'), saveBtn,

@@ -19,6 +19,7 @@ All pictures show made-up data.
 ## What it does
 
 - **Photograph a label or a meal:** If there is a nutrition label, the values are read from it. Without one, the AI estimates, and the entry is marked as an estimate. You check everything before saving.
+- **German product database:** 20,000 of the products scanned most often in Germany are built in. You can find them by name or brand, even offline. The Android app also recognises them by barcode.
 - **Your day at a glance:** calories, protein, carbs, fat, fibre and sugar, grouped by meal.
 - **Training:** sessions with sets, weights, a rest timer, records and progress per exercise.
 - **Weight and goals:** history, a rough forecast and a calorie calculator with safety limits.
@@ -40,6 +41,7 @@ Both share the same core: food, training, weight, history and backup. What diffe
 | Updates | automatic | notice in the app, then install the new APK |
 | Photo scan, training, weight, history, backup | ✓ | ✓ |
 | Works offline | ✓ | ✓ |
+| Product database with name search | ✓ (loads on your first search) | ✓ (included from the start) |
 | Share photos from the gallery into the app, icon shortcuts | ✓ (Android only) | – |
 | Daily overview with tasks, calendar and Gmail subject lines | – | ✓ |
 | Sleep, steps, heart rate and more from Health Connect | – | ✓ |
@@ -82,7 +84,7 @@ Entries stay on your device. These features send something to other services:
 
 - **Photo scan and lookup:** photos, description or barcode go to Google Gemini, using your key.
 - **Patterns:** averages, for example about food, sleep and heart rate, go to Google Gemini. The first time, the app shows you which ones before sending.
-- **Unknown barcode:** the number goes to Open Food Facts.
+- **Unknown barcode:** if it is not in the built-in database, the number goes to Open Food Facts.
 - **Online backup:** stored encrypted in your own GitHub account.
 
 Appointments and mail are only displayed. They are not stored or sent anywhere. The full details are on the [privacy page (German)](https://nicgeh217-dev.github.io/kalorientracker/privacypolicy.html).
@@ -102,10 +104,11 @@ python -m http.server 8080   # open locally: http://localhost:8080
 - `main` is the published web app, the Android app is built from `native`.
 - For every change to the web app, raise the number in `CACHE` in `sw.js` and add new files to `ASSETS`. Otherwise the app will not notice the update.
 - The version is set in `package.json` and `src/build-info.js`.
+- To refresh the product database, run `scripts/products-fetch.py`, then `scripts/build-products.mjs`. Both explain their usage at the top of the file (German).
 - Design notes and plans (German) are in `docs/superpowers/`.
 
 ## Notes and license
 
-This is a personal project and not a medical device. Estimated nutrition values can be off by 20 to 40%. It does not replace medical advice, especially if you have a health condition, are pregnant or have an eating disorder.
+This is a personal project and not a medical device. Estimated nutrition values can be off by 20 to 40%. The product database is maintained by volunteers, so compare its values with the package. It does not replace medical advice, especially if you have a health condition, are pregnant or have an eating disorder.
 
-The code is under the [MIT License](LICENSE). Fonts, product data and third-party packages have [their own licenses](THIRD-PARTY.md). Bugs and ideas are welcome as an [issue](https://github.com/nicgeh217-dev/kalorientracker/issues). Please leave out personal health data.
+The code is under the [MIT License](LICENSE). The product database in `data/` is an extract from [Open Food Facts](https://openfoodfacts.org) and is available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Fonts and third-party packages have [their own licenses](THIRD-PARTY.md). Bugs and ideas are welcome as an [issue](https://github.com/nicgeh217-dev/kalorientracker/issues). Please leave out personal health data.

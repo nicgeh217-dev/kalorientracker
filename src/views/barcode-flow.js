@@ -1,11 +1,12 @@
 import { el, openSheet, closeSheet, toast } from '../dom.js';
 import { listProducts } from '../db.js';
-import { normalizeBarcode, findProductByBarcode, lookupOpenFoodFacts } from '../barcode.js';
+import { normalizeBarcode } from '../barcode.js';
+import { resolveBarcode } from '../product-db.js';
 import { scanBarcode } from '../native-scanner.js';
 import { openMealForm } from './meal-form.js';
 import { startScanWithPicker, startDescribe, startLookup } from './scan.js';
 
-// Strichcode scannen und das Produkt eintragen. Reihenfolge: 1. eigene Produkte, 2. Open Food Facts, 3. Foto der Tabelle (der Code wird dann gemerkt).
+// Strichcode scannen und das Produkt eintragen. Reihenfolge: 1. eigene Produkte, 2. eingebaute Datenbank, 3. Open Food Facts, 4. Foto der Tabelle (der Code wird dann gemerkt).
 export async function startBarcodeScan() {
   let raw;
   try {
@@ -18,17 +19,24 @@ export async function startBarcodeScan() {
   const code = normalizeBarcode(raw);
   if (!code) { toast('Dieser Strichcode wurde nicht sicher erkannt. Versuche es noch einmal.'); return undefined; }
 
-  const own = findProductByBarcode(await listProducts(), code);
-  if (own) return openMealForm({ ...own, productId: own.id }, { info: `Gefunden: ${own.name} (aus deinen Produkten)` });
-
-  const found = await lookupOpenFoodFacts(code);
-  if (found.ok) {
+  const found = await resolveBarcode(code, { products: await listProducts() });
+  if (found.source === 'own') return openMealForm({ ...found.product, productId: found.product.id }, { info: `Gefunden: ${found.product.name} (aus deinen Produkten)` });
+  if (found.source === 'db') return openDbProduct(found.label);
+  if (found.source === 'online') {
     return openMealForm({ ...found.label, barcode: code }, {
       barcode: code,
       info: `Aus Open Food Facts, Strichcode ${code}. Prüfe die Werte mit der Packung.`,
     });
   }
   return showUnknown(code, found);
+}
+
+// Produkt aus der eingebauten Datenbank eintragen (Scan und Namenssuche). Beim Speichern landet es bei den eigenen Produkten.
+export function openDbProduct({ code, ...label }) {
+  return openMealForm({ ...label, barcode: code }, {
+    barcode: code,
+    info: 'Aus der Produktdatenbank (Open Food Facts). Prüfe die Werte mit der Packung.',
+  });
 }
 
 function showUnknown(code, found) {

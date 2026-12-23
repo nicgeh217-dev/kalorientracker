@@ -12,5 +12,5 @@ export function aboutCard() {
     // Gleiches Fenster: In der Android-App könnte der Systembrowser die Seite aus dem App-Paket nicht öffnen.
     el('div', { style: 'margin-top:10px' }, el('a', { href: 'privacypolicy.html' }, 'Datenschutz')),
     el('div', { style: 'margin-top:10px' }, out(REPO_URL, 'Quelltext und Lizenz auf GitHub')),
-    el('div', { class: 'muted', style: 'margin-top:10px' }, 'Produktdaten zu Strichcodes: ', out('https://openfoodfacts.org', 'Open Food Facts'), ' (Lizenz ODbL).'));
+    el('div', { class: 'muted', style: 'margin-top:10px' }, 'Produktdatenbank: enthält Daten von ', out('https://openfoodfacts.org', 'Open Food Facts'), ', verfügbar unter der ', out('https://opendatacommons.org/licenses/odbl/1-0/', 'Open Database License (ODbL)'), '.'));
 }

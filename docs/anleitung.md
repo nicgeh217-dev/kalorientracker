@@ -20,6 +20,7 @@ Alle Funktionen im Einzelnen. Kurzfassung, Installation und der Vergleich zwisch
 - **Hinweis:** Kurzbefehle und Teilen funktionieren nur für die **installierte** App. Nach einem Update übernimmt Android die neuen Einträge meist innerhalb eines Tages. Sofort geht es, wenn du die App einmal vom Startbildschirm entfernst und neu installierst (Daten bleiben im Browser erhalten, mach vorher trotzdem eine Sicherung).
 - **Manuell:** Werte selbst eintragen, wenn das Foto nichts taugt.
 - **Produkte:** erreichst du über den Kamera-Button („Aus Produkten“) oder unter Mehr („Gespeicherte Produkte“). Antippen trägt eine Mahlzeit ein, ✎ benennt um, korrigiert Werte oder löscht (mit „Rückgängig“, alte Mahlzeiten bleiben).
+  - **Produktdatenbank:** Tippe oben ins Suchfeld mindestens 3 Zeichen, zum Beispiel „Haribo Gold“. Unter deinen eigenen Produkten erscheinen dann Treffer aus 20.000 der in Deutschland meistgescannten Produkte. Antippen trägt sie ein, danach gehören sie zu deinen Produkten. In der Web-App lädt die Datenbank bei der ersten Suche, ab dann geht es auch offline. Die Daten stammen von Open Food Facts und werden von Freiwilligen gepflegt: Vergleiche die Werte mit der Packung.
 - **Offline:** Ohne Internet kannst du Fotos „für später speichern“. Sie erscheinen auf „Heute“ unter „Wartet auf Auswertung“ und werden online ausgewertet.
 - **Schätzung nachbessern:** Im Formular „Mit Hinweis neu schätzen“, z. B. „kleine Portion, ohne Öl“.
 - **Ziele (Einstellungen):** Kalorien, optional Protein und Zielgewicht. Beim Zielgewicht zeigt „Gewicht“ eine grobe Prognose aus den letzten 4 Wochen.
@@ -45,7 +46,7 @@ Diese Teile gibt es in der Web-App nicht. Alles ist freiwillig und lässt sich e
 - **Kalender:** Einstellungen → Kalender → verbinden. Die App liest die Kalender deines Handys nur und ändert nichts. Einzelne Kalender kannst du ausblenden.
 - **Mails:** Einstellungen → Mails. Gezeigt werden die Gmail-Benachrichtigungen, die gerade auf dem Handy stehen, mit Absender und Betreff. Das ist nicht der ganze Posteingang. Ist der Schalter in Android gesperrt: App-Info öffnen, oben rechts ⋮, „Eingeschränkte Einstellungen zulassen“.
 - **Health Connect:** Einstellungen → Health Connect. Liest zum Beispiel Schlaf, Schritte und Ruhepuls, die deine Uhr oder dein Armband dort ablegt. Ein Tipp auf eine Kachel zeigt den Verlauf über 7, 30 oder 90 Tage. Auf Wunsch schreibt die App Kalorien und Protein deiner Mahlzeiten zurück.
-- **Strichcode:** im Kamera-Menü. Bekannte Produkte findet die App sofort, unbekannte sucht sie bei Open Food Facts.
+- **Strichcode:** im Kamera-Menü. Die App sucht zuerst in deinen Produkten, dann in der eingebauten Produktdatenbank (auch offline) und zuletzt im Internet bei Open Food Facts.
 - **Widgets:** Kalorien, Ernährung, Körper, Schnellzugriff und Übersicht. Lange auf den Startbildschirm drücken → Widgets → Kalorientracker.
 - **Pausen-Timer:** meldet das Ende der Pause auch bei gesperrtem Handy.
 - **Designs:** Klar, Nacht, Konbini und Wald, in den Einstellungen.

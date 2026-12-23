@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeBarcode, sameBarcode, findProductByBarcode, parseOpenFoodFacts, lookupOpenFoodFacts } from '../src/barcode.js';
+import { normalizeBarcode, sameBarcode, findProductByBarcode, parseOpenFoodFacts, lookupOpenFoodFacts, portionGrams } from '../src/barcode.js';
 
 test('normalizeBarcode: gültige EAN-13 bleibt, Leerzeichen/Bindestriche werden entfernt', () => {
   assert.equal(normalizeBarcode('4006381333931'), '4006381333931');
@@ -113,4 +113,39 @@ test('lookupOpenFoodFacts fragt die Größenfelder mit ab', async () => {
   await lookupOpenFoodFacts('4006381333931', async (u) => { url = u; return { ok: true, status: 200, json: async () => off() }; });
   assert.match(url, /serving_quantity/);
   assert.match(url, /product_quantity/);
+});
+
+test('parseOpenFoodFacts: Die Marke steht im Namen, aber nicht doppelt', () => {
+  assert.equal(parseOpenFoodFacts(off({ product_name_de: 'Marzipan', brands: 'Ritter Sport' })).name, 'Ritter Sport Marzipan');
+  assert.equal(parseOpenFoodFacts(off({ product_name_de: 'nutella', brands: 'Ferrero, Nutella' })).name, 'nutella');
+  assert.equal(parseOpenFoodFacts(off({ product_name_de: '', product_name: '', brands: 'Ferrero' })), null);
+});
+
+test('lookupOpenFoodFacts fragt die Marke mit ab', async () => {
+  let url;
+  await lookupOpenFoodFacts('4006381333931', async (u) => { url = u; return { ok: true, status: 200, json: async () => off() }; });
+  assert.match(url, /fields=[a-z_,]*brands/);
+});
+
+test('portionGrams: Portion vom Hersteller, sonst nur kleine Packungen, die man auf einmal isst', () => {
+  assert.equal(portionGrams('16.7', '100'), 16.7);
+  assert.equal(portionGrams(null, '45'), 45);
+  assert.equal(portionGrams('', 150), 150);
+  assert.equal(portionGrams(null, '500'), null, '500 g Nudeln sind keine Portion');
+  assert.equal(portionGrams('0', null), null);
+  assert.equal(portionGrams('99999', null), null);
+  assert.equal(parseOpenFoodFacts(off({ product_quantity: '1000' })).servingGrams, null);
+});
+
+test('portionGrams: mehr als 1000 kcal sind keine Portion, sondern ein ganzes Glas', () => {
+  assert.equal(portionGrams('350', '350', 534), null);
+  assert.equal(portionGrams('350', '350', 240), 350, 'Pizza');
+  assert.equal(portionGrams('500', '500', 46), 500, 'Getränk');
+  assert.equal(parseOpenFoodFacts(off({ serving_quantity: 400 })).servingGrams, null);
+});
+
+test('portionGrams: Eine kleine Packung mit viel Energie ist keine Portion', () => {
+  assert.equal(portionGrams(null, '100', 550), null, 'Tafel Schokolade');
+  assert.equal(portionGrams(null, '45', 520), 45, 'Riegel');
+  assert.equal(portionGrams(null, '150', 100), 150, 'Joghurt');
 });

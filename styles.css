@@ -202,6 +202,7 @@ textarea:focus { border-color: var(--orange); background: var(--card); }
 
 .prow { display: flex; align-items: center; }
 .prow + .prow { border-top: 1px solid var(--line); }
+.prow .main:last-child { padding-right: 16px; }
 .prow .main { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 8px 16px 16px; border: 0; background: transparent; color: var(--text); text-align: left; border-radius: 0; }
 .prow .main:active { background: var(--fill); transform: none; }
 .prow .edit { flex: none; width: 48px; height: 48px; min-height: 0; margin-right: 8px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 16px; }

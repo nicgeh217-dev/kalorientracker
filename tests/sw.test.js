@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { productCacheName } from '../scripts/build-products.mjs';
 
 // Wächter: Jede ausgelieferte Datei muss im Service-Worker-Cache stehen, sonst fehlt sie offline.
 const sw = fs.readFileSync('sw.js', 'utf8');
@@ -18,6 +19,12 @@ test('sw.js cacht alle Dateien in src/, fonts/ und icons/', () => {
 
 test('sw.js cacht Startseite, Styles und Manifest', () => {
   for (const f of ['index.html', 'styles.css', 'manifest.webmanifest']) assert.ok(assets.has(f), f);
+});
+
+test('Die Produktdatenbank hat einen eigenen Speicher, dessen Name zum Inhalt der Datei passt', () => {
+  const name = productCacheName(fs.readFileSync('data/produkte-de.txt', 'utf8'));
+  assert.ok(sw.includes(`const PRODUCT_CACHE = '${name}'`), `sw.js: PRODUCT_CACHE auf '${name}' setzen`);
+  assert.match(sw, /\[CACHE, SHARE_CACHE, PRODUCT_CACHE\]\.includes\(k\)/);
 });
 
 test('sw.js verweist nur auf vorhandene Dateien', () => {
