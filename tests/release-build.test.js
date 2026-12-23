@@ -58,5 +58,5 @@ test('Der Update-Hinweis der installierten App erkennt die neuen Releases', () =
     assets: [{ name: 'Kalorientracker.apk', browser_download_url: 'https://github.com/x/y/releases/download/app-33/Kalorientracker.apk' }],
   });
   assert.equal(update.build, 33);
-  assert.equal(update.name, 'Version 1.0.0 (33)');
+  assert.equal(update.name, `Version ${pkg.version} (33)`);
 });
