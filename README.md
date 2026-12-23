@@ -6,6 +6,8 @@ Nährwerttabelle fotografieren, fertig. Die App liest die Werte aus, auch auf ko
 
 Es gibt kein Konto, keine Werbung und keinen Server der App. Deine Einträge liegen auf deinem Gerät.
 
+Die App spricht Deutsch und Englisch. Sie richtet sich nach der Sprache deines Handys, und du kannst sie in den Einstellungen umstellen.
+
 **[Web-App öffnen](https://nicgeh217-dev.github.io/kalorientracker/)** · **[Android-App laden (APK)](https://github.com/nicgeh217-dev/kalorientracker/releases/latest)** · [Anleitung](docs/anleitung.md)
 
 | Etikett gescannt | Heute | Training |
@@ -91,7 +93,7 @@ Termine und Mails werden nur angezeigt, nicht gespeichert und nicht verschickt. 
 
 - JavaScript ohne Framework und ohne Build-Schritt, Speicherung in IndexedDB, Service Worker für offline
 - Android-Hülle mit [Capacitor](https://capacitorjs.com), dazu eigener Java-Code für Widgets, Kalender und Gmail-Benachrichtigungen
-- Über 550 automatische Tests mit dem eingebauten Test-Werkzeug von Node.js. Bei jedem Push laufen sie auf GitHub, danach wird die APK gebaut.
+- Über 600 automatische Tests mit dem eingebauten Test-Werkzeug von Node.js. Bei jedem Push laufen sie auf GitHub, danach wird die APK gebaut.
 - Entwickelt zusammen mit [Claude Code](https://claude.com/claude-code)
 
 ```bash
@@ -102,6 +104,7 @@ python -m http.server 8080   # lokal öffnen: http://localhost:8080
 - `main` ist die veröffentlichte Web-App, aus `native` wird die Android-App gebaut.
 - Bei jeder Änderung an der Web-App die Zahl in `CACHE` in `sw.js` erhöhen und neue Dateien in `ASSETS` eintragen. Sonst bemerkt die App das Update nicht.
 - Die Version steht in `package.json` und in `src/build-info.js`.
+- Texte stehen auf Deutsch im Code und in `tr()`. Die englische Fassung steht in `src/en.js`, ein Test meldet, was fehlt.
 - Produktdatenbank erneuern: `scripts/products-fetch.py`, dann `scripts/build-products.mjs`. Beide erklären ihren Aufruf am Anfang der Datei.
 - Entwürfe und Pläne liegen in `docs/superpowers/`.
 

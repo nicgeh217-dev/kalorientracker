@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Datenschutz · Kalorientracker</title>
+    <title>Datenschutz / Privacy · Kalorientracker</title>
     <style>
       body { margin: 0 auto; max-width: 720px; padding: 24px 16px 40px; font: 16px/1.5 -apple-system, 'Segoe UI', Roboto, sans-serif; color: #f5f5f7; background: #0e0e10; }
       h1 { font-size: 24px; margin: 0 0 16px; }
@@ -12,11 +12,15 @@
       li { margin-bottom: 8px; }
       a { color: #ff9a4d; }
       #back { display: inline-block; padding: 8px 0 16px; }
-      #back[hidden] { display: none; }
+      [hidden] { display: none !important; }
+      main + main { margin-top: 48px; border-top: 1px solid #3a3a3e; padding-top: 24px; }
     </style>
   </head>
   <body>
+    <!-- Zwei Sprachen in einer Datei, weil Android genau diese Seite öffnet. Ohne JavaScript stehen beide untereinander. -->
     <a id="back" href="./" hidden>‹ Zurück zur App</a>
+    <p><a id="other" href="#en" lang="en">English version</a></p>
+    <main lang="de" id="de">
     <h1>Datenschutz</h1>
     <p>Kalorientracker ist ein privates Projekt. Es gibt kein Konto, keine Werbung, keine Auswertung deines Verhaltens und keinen Server der App. Deine Einträge werden auf deinem Gerät gespeichert. Einige Funktionen schicken Daten an andere Dienste. Welche das sind, steht hier.</p>
 
@@ -54,8 +58,65 @@
 
     <h2>Kontakt</h2>
     <p>Fragen kannst du öffentlich im <a href="https://github.com/nicgeh217-dev/kalorientracker/issues" target="_blank" rel="noopener">GitHub-Projekt</a> stellen. Schreib dort keine Gesundheitsdaten hinein.</p>
+    </main>
+
+    <main lang="en" id="en">
+    <h1>Privacy</h1>
+    <p>Kalorientracker is a private project. It has no account, no ads, no analysis of your behavior and no server of its own. Your entries are stored on your device. Some features send data to other services. This page says which ones.</p>
+
+    <h2>What leaves your device</h2>
+    <ul>
+      <li><b>Google Gemini, when you scan, describe or look something up online:</b> The photos, your description and a barcode you are looking up go to Google. You use your own Gemini key for this.</li>
+      <li><b>Google Gemini, when you tap "Find connections":</b> Google gets averages from your last 8 weeks, for example about food, training, sleep and heart rate. Individual days, meals and your weight are not included. The first time, the app shows you what will be sent and asks you.</li>
+      <li><b>Open Food Facts, when you scan an unknown barcode (Android app only):</b> The app first searches your products and the built-in product database. If the product isn't there, the number of the barcode goes to this open food database. Searching by name only runs on your device.</li>
+      <li><b>GitHub:</b> The web app is delivered by GitHub, and the Android app asks there for new versions. If you set up the online backup, it is stored encrypted in your own private GitHub gist.</li>
+      <li><b>Google ML Kit (Android app only):</b> The barcode scanner recognizes codes on the phone. The pictures are not sent anywhere. But Google does get technical details, for example device model, app version and error codes.</li>
+    </ul>
+    <p>With each of these connections the service also sees your IP address. The privacy rules of that service apply.</p>
+
+    <h2>About the free Gemini key</h2>
+    <p>Google can use content sent with a free key to improve its products, and people may read it. For the European Economic Area, Switzerland and the United Kingdom, Google states stricter rules. Google also asks you not to send sensitive or personal information this way and only allows use from the age of 18. The details are in the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">Gemini API terms</a>. The app also works without a key, then you enter the values yourself.</p>
+
+    <h2>Health data from Health Connect (Android app only)</h2>
+    <p>If you connect Health Connect, the app reads the values you allow and switch on in the settings: steps, distance, floors, calories burned, resting HR (resting heart rate), avg heart rate, HRV (heart rate variability), blood oxygen, respiratory rate, VO2max, sleep, body fat, weight and workouts. It shows them to you in the app. It only writes the calories and protein of your meals back to Health Connect, and you can switch that off in the settings too.</p>
+
+    <h2>Calendar (Android app only)</h2>
+    <p>If you connect the calendar, the app reads the events around today from the calendar on your phone and shows them in the overview and in the widget. It does not change events, does not store them and does not send them anywhere. It only stores which calendars you have hidden.</p>
+
+    <h2>Mail (Android app only)</h2>
+    <p>If you switch on the Gmail notifications under Settings → Mail and Android allows access to notifications, the app reads the Gmail notifications currently on your phone: sender, subject and time. From the expanded text it only takes the first line, to find the subject if it is missing otherwise. It only shows them in the overview. It ignores all other notifications. It does not store the mails, does not send them anywhere and does not include them in the backup. It only stores whether the display is switched on. You can take back the access in the Android settings under notification access.</p>
+
+    <h2>Backups</h2>
+    <ul>
+      <li><b>Backup file:</b> It contains your entries, including the values from Health Connect, but not your Gemini key. It is not encrypted. You decide where to send it.</li>
+      <li><b>Online backup:</b> It contains the same data and is encrypted with your password on your device before it is uploaded.</li>
+      <li><b>Android backup:</b> If backup is switched on in the Android settings, Android can back up the app's data to your Google account. You control this in the settings of your phone.</li>
+    </ul>
+
+    <h2>Changing permissions and deleting data</h2>
+    <p>You can change the permissions in Health Connect at any time or choose "Disconnect" in the app under Settings. You can take back the calendar permission in the Android settings of the app, or choose "Disconnect" under Settings → Calendar. You delete all data on the device by uninstalling the app or by clearing the site data in the browser. You delete an online backup yourself on GitHub.</p>
+
+    <h2>Contact</h2>
+    <p>You can ask questions publicly in the <a href="https://github.com/nicgeh217-dev/kalorientracker/issues" target="_blank" rel="noopener">GitHub project</a>. Please don't post any health data there.</p>
+    </main>
 
     <script>
+      // Eine Sprache zeigen: die aus der App (src/i18n.js), sonst die des Handys. Deutsch bleibt Deutsch, alle anderen bekommen Englisch.
+      var choice = null;
+      try { choice = localStorage.getItem('sprache'); } catch (e) { /* Seite ohne Speicher geöffnet */ }
+      function show(lang) {
+        document.documentElement.lang = lang;
+        document.title = lang === 'de' ? 'Datenschutz · Kalorientracker' : 'Privacy · Kalorientracker';
+        document.getElementById('de').hidden = lang !== 'de';
+        document.getElementById('en').hidden = lang === 'de';
+        document.getElementById('back').textContent = lang === 'de' ? '‹ Zurück zur App' : '‹ Back to the app';
+        var other = document.getElementById('other');
+        other.lang = lang === 'de' ? 'en' : 'de';
+        other.textContent = lang === 'de' ? 'English version' : 'Deutsche Fassung';
+        other.onclick = function (e) { e.preventDefault(); show(lang === 'de' ? 'en' : 'de'); };
+      }
+      show(choice === 'de' || choice === 'en' ? choice : /^de\b/i.test(navigator.language || 'de') ? 'de' : 'en');
+
       // Health Connect zeigt diese Seite ohne die App. Den Link gibt es nur, wenn man aus der App kommt.
       if (document.referrer) {
         var back = document.getElementById('back');

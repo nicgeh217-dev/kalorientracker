@@ -3,10 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { METRICS } from '../src/health-metrics.js';
+import { TEXTE } from '../src/en.js';
 
 // Wächter: Die Datenschutzseite muss zu dem passen, was die App wirklich tut.
 const page = fs.readFileSync('privacypolicy.html', 'utf8');
-const text = page.replace(/<style>[\s\S]*?<\/style>|<script>[\s\S]*?<\/script>|<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const part = (lang) => new RegExp(`<main lang="${lang}"[^>]*>([\\s\\S]*?)</main>`).exec(page)?.[1] ?? '';
+const plain = (html) => html.replace(/<style>[\s\S]*?<\/style>|<script>[\s\S]*?<\/script>|<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+const text = plain(part('de'));
+const english = plain(part('en'));
 
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
@@ -28,13 +32,15 @@ test('Jede Adresse im Code steht auf der Datenschutzseite', () => {
   assert.ok(hosts.size >= 4, 'Es wurden Adressen gefunden');
   for (const host of hosts) {
     assert.ok(KNOWN_HOSTS[host], `Neue Adresse ${host}: Datenschutzseite ergänzen und hier eintragen`);
-    assert.ok(text.includes(KNOWN_HOSTS[host]), `${KNOWN_HOSTS[host]} fehlt auf der Datenschutzseite`);
+    for (const t of [text, english]) assert.ok(t.includes(KNOWN_HOSTS[host]), `${KNOWN_HOSTS[host]} fehlt auf der Datenschutzseite`);
   }
 });
 
 test('Jeder Wert aus Health Connect steht auf der Datenschutzseite', () => {
   const missing = METRICS.map((m) => m.label).filter((label) => !text.toLowerCase().includes(label.toLowerCase()));
   assert.deepEqual(missing, []);
+  const missingEn = METRICS.map((m) => TEXTE[m.label] ?? m.label).filter((label) => !english.toLowerCase().includes(label.toLowerCase()));
+  assert.deepEqual(missingEn, []);
 });
 
 test('Die Seite behauptet nicht mehr, dass nichts das Handy verlässt', () => {
@@ -45,6 +51,16 @@ test('Die Seite behauptet nicht mehr, dass nichts das Handy verlässt', () => {
 test('Die Seite nennt auch den Strichcode-Scanner und die Android-Sicherung', () => {
   assert.match(text, /ML Kit/);
   assert.match(text, /Android-Sicherung/);
+});
+
+test('Deutsch und Englisch sagen dasselbe: gleich viele Abschnitte, Punkte und dieselben Links', () => {
+  const shape = (html) => ({ h2: html.split('<h2').length, p: html.split('<p').length, li: html.split('<li').length, links: [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]) });
+  assert.ok(shape(part('de')).h2 > 8);
+  assert.deepEqual(shape(part('en')), shape(part('de')));
+  assert.match(english, /ML Kit/);
+  assert.match(english, /not encrypted/);
+  assert.doesNotMatch(english.replace(/Kalorientracker/g, ''), /[äöüß„]/);
+  assert.match(page, /localStorage\.getItem\('sprache'\)/, 'folgt der Wahl in der App');
 });
 
 test('Der Zurück-Link ist versteckt, bis die Seite aus der App geöffnet wurde (Health Connect zeigt sie ohne App)', () => {

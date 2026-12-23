@@ -1,11 +1,16 @@
 # Anleitung
 
+**Deutsch** · [English](manual.md)
+
 Alle Funktionen im Einzelnen. Kurzfassung, Installation und der Vergleich zwischen Web-App und Android-App stehen im [README](../README.md).
 
 ## Erste Einrichtung
 1. Tab **Mehr** → **Einstellungen** öffnen.
 2. Dein Tageskalorienziel eintragen (berechnest du selbst).
 3. Gemini-API-Key eintragen (https://aistudio.google.com/apikey). Der Key wird nur lokal auf dem Handy gespeichert, nicht im Code und nicht im Repo.
+
+## Sprache
+Die App richtet sich nach der Sprache deines Handys: Deutsch bleibt Deutsch, alle anderen Sprachen bekommen Englisch. Unter **Einstellungen → Sprache** kannst du das ändern (Automatisch, Deutsch, English). Die App lädt dafür neu. Gespeicherte Einträge bleiben, wie sie sind, und eine Sicherung passt in beiden Sprachen. Auch die Widgets stellen sich um. Die eingebaute Produktdatenbank behält ihre deutschen Namen.
 
 ## Benutzung
 - **Navigation:** Heute, **Training**, Kamera-Button, Verlauf und **Mehr** (Gewicht, Produkte, Einstellungen, Sicherung).

@@ -6,21 +6,21 @@ Take a photo of a nutrition label and you're done. The app reads the values, inc
 
 There is no account, no advertising and no app server. Your entries stay on your device.
 
-**The app itself is in German.** "Kalorientracker" simply means calorie tracker.
+The app speaks English and German. It follows the language of your phone, and you can change it in the settings. "Kalorientracker" is German for calorie tracker.
 
-**[Open the web app](https://nicgeh217-dev.github.io/kalorientracker/)** · **[Download the Android app (APK)](https://github.com/nicgeh217-dev/kalorientracker/releases/latest)** · [Manual (German)](docs/anleitung.md)
+**[Open the web app](https://nicgeh217-dev.github.io/kalorientracker/)** · **[Download the Android app (APK)](https://github.com/nicgeh217-dev/kalorientracker/releases/latest)** · [Manual](docs/manual.md)
 
 | Scanned label | Today | Training |
 |:---:|:---:|:---:|
 | <img src="docs/bilder/web-scan.png" width="230" alt="Scan result: tuna kimbap with 205 kcal and adjustable amount"> | <img src="docs/bilder/web-heute.png" width="230" alt="Day view with remaining calories, nutrients and the week"> | <img src="docs/bilder/web-training.png" width="230" alt="Training history with records and muscle groups"> |
 
-All pictures show made-up data.
+All pictures show made-up data and the German version.
 
 ## What it does
 
 - **Photograph a label or a meal:** If there is a nutrition label, the values are read from it. Without one, the AI estimates, and the entry is marked as an estimate. You check everything before saving.
-- **German product database:** 20,000 of the products scanned most often in Germany are built in. You can find them by name or brand, even offline. The Android app also recognises them by barcode.
-- **Your day at a glance:** calories, protein, carbs, fat, fibre and sugar, grouped by meal.
+- **German product database:** 20,000 of the products scanned most often in Germany are built in. You can find them by name or brand, even offline. The Android app also recognizes them by barcode.
+- **Your day at a glance:** calories, protein, carbs, fat, fiber and sugar, grouped by meal.
 - **Training:** sessions with sets, weights, a rest timer, records and progress per exercise.
 - **Weight and goals:** history, a rough forecast and a calorie calculator with safety limits.
 - **Patterns:** the app compares your last few weeks and shows what often occurs together. Only when you ask for it.
@@ -53,7 +53,7 @@ Both share the same core: food, training, weight, history and backup. What diffe
 
 **Which one is for you?** To try it out, on an iPhone or on a computer, use the web app. If you have an Android phone and want everything in one place, use the Android app.
 
-**Important:** the two store data separately and do not sync. To move, choose "Sicherung teilen" (share backup) in one and "Sicherung importieren" (import backup) in the other. Importing replaces whatever is already there.
+**Important:** the two store data separately and do not sync. To move, choose "Share backup" in one and "Import backup" in the other. Importing replaces whatever is already there.
 
 | Overview | Today | Sleep |
 |:---:|:---:|:---:|
@@ -87,13 +87,13 @@ Entries stay on your device. These features send something to other services:
 - **Unknown barcode:** if it is not in the built-in database, the number goes to Open Food Facts.
 - **Online backup:** stored encrypted in your own GitHub account.
 
-Appointments and mail are only displayed. They are not stored or sent anywhere. The full details are on the [privacy page (German)](https://nicgeh217-dev.github.io/kalorientracker/privacypolicy.html).
+Appointments and mail are only displayed. They are not stored or sent anywhere. The full details are on the [privacy page](https://nicgeh217-dev.github.io/kalorientracker/privacypolicy.html).
 
 ## Tech
 
 - JavaScript with no framework and no build step, storage in IndexedDB, a service worker for offline use
 - Android shell built with [Capacitor](https://capacitorjs.com), plus custom Java code for widgets, calendar and Gmail notifications
-- More than 550 automated tests using the Node.js test runner. They run on GitHub on every push, and then the APK is built.
+- More than 600 automated tests using the Node.js test runner. They run on GitHub on every push, and then the APK is built.
 - Developed together with [Claude Code](https://claude.com/claude-code)
 
 ```bash
@@ -104,6 +104,7 @@ python -m http.server 8080   # open locally: http://localhost:8080
 - `main` is the published web app, the Android app is built from `native`.
 - For every change to the web app, raise the number in `CACHE` in `sw.js` and add new files to `ASSETS`. Otherwise the app will not notice the update.
 - The version is set in `package.json` and `src/build-info.js`.
+- Texts are written in German in the code and wrapped in `tr()`. The English version is in `src/en.js`, and a test reports anything that is missing.
 - To refresh the product database, run `scripts/products-fetch.py`, then `scripts/build-products.mjs`. Both explain their usage at the top of the file (German).
 - Design notes and plans (German) are in `docs/superpowers/`.
 
