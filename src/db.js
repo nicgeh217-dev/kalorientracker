@@ -1,3 +1,5 @@
+import { tr } from './i18n.js';
+
 const DB_NAME = 'kalorientracker';
 const STORES = ['products', 'meals', 'weights', 'settings', 'days', 'exercises', 'workouts', 'vitals', 'tasks'];
 let dbPromise = null;
@@ -41,7 +43,7 @@ function open() {
     };
     req.onerror = () => reject(req.error);
     req.onblocked = () => {
-      document.body?.append(Object.assign(document.createElement('div'), { id: 'db-blocked-banner', className: 'banner', role: 'status', textContent: 'Bitte schließe andere Fenster oder Tabs der App, damit das Update fertig werden kann.' }));
+      document.body?.append(Object.assign(document.createElement('div'), { id: 'db-blocked-banner', className: 'banner', role: 'status', textContent: tr('Bitte schließe andere Fenster oder Tabs der App, damit das Update fertig werden kann.') }));
     };
   });
   return dbPromise;
@@ -56,7 +58,7 @@ const wrap = (req) => new Promise((resolve, reject) => {
 const txDone = (tx) => new Promise((resolve, reject) => {
   tx.oncomplete = () => resolve();
   tx.onerror = () => reject(tx.error);
-  tx.onabort = () => reject(tx.error ?? new Error('Abgebrochen'));
+  tx.onabort = () => reject(tx.error ?? new Error(tr('Abgebrochen')));
 });
 
 async function store(name, mode = 'readonly') {
@@ -241,7 +243,7 @@ export async function replaceAll(data) {
     const tx = db.transaction(STORES, 'readwrite');
     tx.oncomplete = () => { mealsListener?.(); resolve(); };
     tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error ?? new Error('Import abgebrochen'));
+    tx.onabort = () => reject(tx.error ?? new Error(tr('Import abgebrochen')));
     try {
       for (const name of STORES) tx.objectStore(name).clear();
       for (const p of data.products) tx.objectStore('products').put(p);

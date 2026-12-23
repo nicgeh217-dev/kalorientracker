@@ -25,6 +25,7 @@ import { shouldShowSplash, splashAlreadyShown, runSplash } from './splash.js';
 import { maybeAutoBackup } from './online-backup.js';
 import { liveDeps } from './views/online-backup-ui.js';
 import { applyTheme } from './theme.js';
+import { tr } from './i18n.js';
 
 registerRenderer('today', renderToday);
 registerRenderer('dashboard', renderDashboard);
@@ -45,7 +46,7 @@ document.getElementById('nav').addEventListener('click', (e) => {
 // Wieder online: auf wartende Fotos hinweisen.
 window.addEventListener('online', async () => {
   const n = (await listQueued()).length;
-  if (n) toast(n > 1 ? `Du bist wieder online. ${n} Einträge warten auf Auswertung.` : 'Du bist wieder online. 1 Eintrag wartet auf Auswertung.', 'Ansehen', () => showView('today'));
+  if (n) toast(n > 1 ? tr`Du bist wieder online. ${n} Einträge warten auf Auswertung.` : tr('Du bist wieder online. 1 Eintrag wartet auf Auswertung.'), tr('Ansehen'), () => showView('today'));
   refreshCurrent();
 });
 window.addEventListener('offline', () => refreshCurrent());
@@ -60,8 +61,8 @@ document.addEventListener('visibilitychange', () => {
 function showUpdateBanner() {
   if (document.getElementById('update-banner')) return;
   document.body.append(el('div', { id: 'update-banner', role: 'status' },
-    el('span', {}, 'Neue Version verfügbar. Lade neu, wenn du gerade nichts bearbeitest.'),
-    el('button', { onClick: () => location.reload() }, 'Neu laden')));
+    el('span', {}, tr('Neue Version verfügbar. Lade neu, wenn du gerade nichts bearbeitest.')),
+    el('button', { onClick: () => location.reload() }, tr('Neu laden'))));
 }
 
 // In der Android-App (Capacitor) liefert die App die Dateien selbst aus, dort gibt es keinen Service Worker.
@@ -124,7 +125,7 @@ async function handleLaunch() {
   }
   const { files, text } = await takeSharedItems();
   if (files.length || text) return startScanWithFiles(files, text);
-  toast('Es sind keine Fotos angekommen.');
+  toast(tr('Es sind keine Fotos angekommen.'));
   return undefined;
 }
 

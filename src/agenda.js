@@ -1,4 +1,4 @@
-import { clock, LANG } from './i18n.js';
+import { tr, clock, LANG } from './i18n.js';
 
 // Termine von heute für die Übersicht (nur Android-App). Reine Logik, Zeiten in ms.
 // Event: { id, title, begin, end, allDay, calendarId }. Ganztägige Termine liefert Android als UTC-Mitternacht.
@@ -35,23 +35,23 @@ export function eventsForDay(events, todayKey, hidden = []) {
 export const isWholeDay = (e, todayKey) => Boolean(e.allDay) || (e.begin <= localMidnight(todayKey) && e.end >= localMidnight(todayKey, 1));
 
 export function eventTime(e, todayKey) {
-  if (isWholeDay(e, todayKey)) return 'ganztägig';
+  if (isWholeDay(e, todayKey)) return tr('ganztägig');
   if (e.end === e.begin) return hhmm(e.begin);
   const startsBefore = e.begin < localMidnight(todayKey);
   const endsAfter = e.end > localMidnight(todayKey, 1);
-  if (startsBefore) return `bis ${hhmm(e.end)}`;
-  if (endsAfter) return `ab ${hhmm(e.begin)}`;
+  if (startsBefore) return tr`bis ${hhmm(e.end)}`;
+  if (endsAfter) return tr`ab ${hhmm(e.begin)}`;
   return `${hhmm(e.begin)}–${hhmm(e.end)}`;
 }
 
 // Abstand bis zum Beginn: "gleich", "in 40 min", "in 2 Std. 10 min".
 export function untilText(ms) {
-  if (ms < 60000) return 'gleich';
+  if (ms < 60000) return tr('gleich');
   const min = Math.ceil(ms / 60000);
   if (min < 60) return `in ${min} min`;
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return `in ${h} Std.${m ? ` ${m} min` : ''}`;
+  return tr`in ${h} Std.${m ? ` ${m} min` : ''}`;
 }
 
 // "Gleich": laufender Termin (der zuerst endende) vor dem nächsten. Ganztägige zählen nicht. null, wenn nichts mehr kommt.
@@ -59,8 +59,8 @@ export function nextUp(events, now, todayKey) {
   const timed = events.filter((e) => !isWholeDay(e, todayKey));
   const running = timed.filter((e) => e.begin <= now && now < e.end).sort((a, b) => a.end - b.end)[0];
   if (running) {
-    const until = running.end > localMidnight(todayKey, 1) ? '' : ` · bis ${hhmm(running.end)}`;
-    return { kind: 'now', event: running, text: `Jetzt: ${running.title}${until}` };
+    const until = running.end > localMidnight(todayKey, 1) ? '' : tr` · bis ${hhmm(running.end)}`;
+    return { kind: 'now', event: running, text: tr`Jetzt: ${running.title}${until}` };
   }
   const next = timed.filter((e) => e.begin > now).sort((a, b) => a.begin - b.begin)[0];
   return next ? { kind: 'next', event: next, text: `${hhmm(next.begin)} ${next.title} · ${untilText(next.begin - now)}` } : null;

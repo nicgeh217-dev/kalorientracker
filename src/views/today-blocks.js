@@ -7,7 +7,7 @@ import { miniChart } from './metric-chart.js';
 import { daySeries, weekMean, CHART_KIND } from '../vitals-chart.js';
 import { phaseBar } from '../vitals-view.js';
 import { lastDays, nightSeries } from '../week-kcal.js';
-import { decimal, LOCALE } from '../i18n.js';
+import { tr, decimal, LOCALE } from '../i18n.js';
 
 // Bausteine für "Heute" in der Android-App (ruhiges Layout): drei Makro-Balken statt fünf Ringe, Körperwerte als Kacheln.
 
@@ -16,7 +16,7 @@ const MACROS = ['protein', 'carbs', 'fat'];
 
 // Drei dünne Balken: Protein, Kohlenhydrate, Fett. Antippen öffnet alle Nährstoffe.
 export function macroBars({ nutrientValue, targets, onOpen }) {
-  return el('button', { type: 'button', class: 'macros2', 'aria-label': 'Alle Nährstoffe ansehen', onClick: onOpen },
+  return el('button', { type: 'button', class: 'macros2', 'aria-label': tr('Alle Nährstoffe ansehen'), onClick: onOpen },
     ...MACROS.map((id) => {
       const n = NUTRIENTS.find((x) => x.id === id);
       const value = nutrientValue(id) ?? 0;
@@ -33,10 +33,10 @@ export function macroBars({ nutrientValue, targets, onOpen }) {
 // Alle fünf Nährstoffe in einem Fenster (die Ringe, die früher auf Heute standen).
 export function openNutrientSheet({ nutrientValue, targets }) {
   openSheet(
-    el('h1', {}, 'Nährstoffe'),
+    el('h1', {}, tr('Nährstoffe')),
     el('div', { class: 'card' }, el('div', { class: 'ntiles', style: 'margin:0;padding:0;border:0;background:none' },
       ...NUTRIENTS.map((n) => nutrientTile({ nutrient: n, value: nutrientValue(n.id), target: targets?.[n.id] ?? null })))),
-    el('div', { class: 'actions' }, el('button', { class: 'primary wide', onClick: closeSheet }, 'Schließen')));
+    el('div', { class: 'actions' }, el('button', { class: 'primary wide', onClick: closeSheet }, tr('Schließen'))));
 }
 
 // Reihenfolge der Kacheln: Schlaf und Schritte zuerst, dann Herz, dann der Rest. Nur Werte mit Daten, höchstens vier.
@@ -72,9 +72,9 @@ function miniBars(values, labels = []) {
 export function weekBars({ meals, dateKey, onOpen }) {
   const days = lastDays(meals, dateKey);
   const wd = (k) => new Date(`${k}T12:00:00`).toLocaleDateString(LOCALE, { weekday: 'short' }).replace('.', '').slice(0, 2);
-  return el('button', { type: 'button', class: 'card weekbars', 'aria-label': 'Verlauf öffnen', onClick: onOpen },
+  return el('button', { type: 'button', class: 'card weekbars', 'aria-label': tr('Verlauf öffnen'), onClick: onOpen },
     el('div', { class: 'wtop' },
-      el('div', {}, el('div', { class: 'bvalue' }, days.avg == null ? '–' : String(days.avg), el('small', {}, 'kcal')), el('div', { class: 'wlabel' }, 'Ø pro Tag mit Einträgen')),
+      el('div', {}, el('div', { class: 'bvalue' }, days.avg == null ? '–' : String(days.avg), el('small', {}, 'kcal')), el('div', { class: 'wlabel' }, tr('Ø pro Tag mit Einträgen'))),
       el('span', { class: 'bchev', 'aria-hidden': 'true' }, '›')),
     miniBars(days.map((d) => d.kcal), days.map((d) => wd(d.dateKey))));
 }
@@ -96,7 +96,7 @@ export function bodyTiles({ day, vitals, enabled, dateKey }) {
     .slice(0, 4);
   if (!tiles.length) return null;
   return el('div', { class: 'bodytiles' }, ...tiles.map(({ id, t }) => el('button', {
-    type: 'button', class: 'bodytile', style: `--accent:${GROUP_COLOR[id]}`, 'aria-label': `${t.label} öffnen`,
+    type: 'button', class: 'bodytile', style: `--accent:${GROUP_COLOR[id]}`, 'aria-label': tr`${t.label} öffnen`,
     onClick: () => openMetricDetail({ metricId: id, day, vitals, dateKey }),
   },
     el('div', { class: 'btop' }, el('span', { class: 'bicon' }, icon(id)), el('span', { class: 'blabel' }, t.label), el('span', { class: 'bchev', 'aria-hidden': 'true' }, '›')),
@@ -109,5 +109,5 @@ export function bodyTiles({ day, vitals, enabled, dateKey }) {
 function meanLine(id, vitals, dateKey) {
   const v = V[id];
   const avg = v ? weekMean(vitals, v.value, dateKey) : null;
-  return avg == null ? null : el('div', { class: 'bmean' }, `Ø vorige 7 Tage ${v.show(avg)}`);
+  return avg == null ? null : el('div', { class: 'bmean' }, tr`Ø vorige 7 Tage ${v.show(avg)}`);
 }

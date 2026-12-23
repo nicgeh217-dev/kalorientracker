@@ -1,4 +1,4 @@
-import { decimal } from './i18n.js';
+import { tr, decimal } from './i18n.js';
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -38,8 +38,8 @@ export const gramText = (n) => (n == null ? '–' : decimal(n));
 
 // Nährwertzeilen. Ballaststoffe und Zucker stehen nur da, wenn sie bekannt sind (ältere Einträge haben sie nicht).
 const line = (n, parts) => parts.filter(([k, , , always]) => always || n[k] != null).map(([k, name, unit]) => `${name} ${gramText(n[k])}${unit}`).join(' · ');
-export const nutrientsShort = (n) => line(n, [['protein', 'P', '', true], ['carbs', 'KH', '', true], ['fat', 'F', '', true], ['fiber', 'Ballast.', ''], ['sugar', 'Zucker', '']]);
-export const nutrientsLong = (n) => line(n, [['protein', 'Protein', ' g', true], ['carbs', 'Kohlenhydrate', ' g', true], ['fat', 'Fett', ' g', true], ['fiber', 'Ballaststoffe', ' g'], ['sugar', 'Zucker', ' g']]);
+export const nutrientsShort = (n) => line(n, [['protein', 'P', '', true], ['carbs', tr('KH'), '', true], ['fat', 'F', '', true], ['fiber', tr('Ballast.'), ''], ['sugar', tr('Zucker'), '']]);
+export const nutrientsLong = (n) => line(n, [['protein', 'Protein', ' g', true], ['carbs', tr('Kohlenhydrate'), ' g', true], ['fat', tr('Fett'), ' g', true], ['fiber', tr('Ballaststoffe'), ' g'], ['sugar', tr('Zucker'), ' g']]);
 
 export function dayTotals(meals) {
   const t = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0 };
@@ -52,12 +52,12 @@ export function dayTotals(meals) {
 export function checkPlausibility(n) {
   const warnings = [];
   if (n.basis === 'per100g' && n.kcal != null && n.kcal > 900) {
-    warnings.push('Mehr als 900 kcal pro 100 g ist ungewöhnlich hoch. Bitte Wert prüfen.');
+    warnings.push(tr('Mehr als 900 kcal pro 100 g ist ungewöhnlich hoch. Bitte Wert prüfen.'));
   }
   if (n.kcal > 0 && n.protein != null && n.carbs != null && n.fat != null) {
     const fromMacros = 4 * n.protein + 4 * n.carbs + 9 * n.fat;
     if (Math.abs(fromMacros - n.kcal) / n.kcal > 0.25) {
-      warnings.push(`Protein, Kohlenhydrate und Fett ergeben ca. ${Math.round(fromMacros)} kcal, angegeben sind ${n.kcal}. Bitte Werte prüfen.`);
+      warnings.push(tr`Protein, Kohlenhydrate und Fett ergeben ca. ${Math.round(fromMacros)} kcal, angegeben sind ${n.kcal}. Bitte Werte prüfen.`);
     }
   }
   return warnings;

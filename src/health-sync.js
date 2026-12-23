@@ -1,6 +1,7 @@
 import { buildVitalsDays, mergeVitalsDays, weightsToImport, syncWindow, shouldSync, dayKeyOf } from './vitals.js';
 import { mealsToSend, changedSince, trimSent } from './health-send.js';
 import { enabledMetrics, hcTypesFor } from './health-metrics.js';
+import { tr } from './i18n.js';
 
 // Ergebnis-Schlüssel von readAll, die in die Tageswerte gehen (Gewicht wird getrennt übernommen).
 const VITAL_TYPES = ['steps', 'activeKcal', 'totalKcal', 'restingHr', 'sleep', 'workouts', 'distance', 'floors', 'hr', 'hrv', 'spo2', 'respRate', 'vo2max', 'bodyFat'];
@@ -49,7 +50,7 @@ export async function syncHealth({ client, store, now, force = false, sendNow = 
       if (Object.keys(done).length) sentMeals = trimSent({ ...(sentMeals ?? {}), ...done });
       if (todo.length || failed) {
         lastSend = failed
-          ? { at: now, ok: false, count: Object.keys(done).length, error: 'Recht fehlt oder Health Connect nicht erreichbar' }
+          ? { at: now, ok: false, count: Object.keys(done).length, error: tr('Recht fehlt oder Health Connect nicht erreichbar') }
           : { at: now, ok: true, count: Object.keys(done).length };
       }
       lastSend = { ...(lastSend ?? {}), changed: changedSince(meals, sentMeals ?? {}).length };

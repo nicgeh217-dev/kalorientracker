@@ -1,19 +1,21 @@
+import { tr } from './i18n.js';
+
 // Kalorienrechner: Grundumsatz (Mifflin-St Jeor) x Aktivitätsfaktor, Ziel (halten/abnehmen/zunehmen) mit Schutzgrenzen.
 // Das Ergebnis ist ein Startwert mit Abweichungen von ±10-20 % im Einzelfall und keine medizinische Beratung.
 
 // Aktivitätsfaktoren nach EFSA (1,4 / 1,6 / 1,8 / 2,0). Die Zuordnung zu Trainings pro Woche ist ein pragmatischer Vorschlag.
 export const ACTIVITY = [
-  { id: 'low', pal: 1.4, label: 'Gering', hint: 'Überwiegend sitzend, 0–1 Training pro Woche' },
-  { id: 'moderate', pal: 1.6, label: 'Mäßig', hint: '2–3 Trainings pro Woche oder viel Gehen und Stehen im Alltag' },
-  { id: 'active', pal: 1.8, label: 'Aktiv', hint: '4–5 Trainings pro Woche' },
-  { id: 'very', pal: 2.0, label: 'Sehr aktiv', hint: '6–7 Trainings pro Woche oder körperlich harte Arbeit' },
+  { id: 'low', pal: 1.4, label: tr('Gering'), hint: tr('Überwiegend sitzend, 0–1 Training pro Woche') },
+  { id: 'moderate', pal: 1.6, label: tr('Mäßig'), hint: tr('2–3 Trainings pro Woche oder viel Gehen und Stehen im Alltag') },
+  { id: 'active', pal: 1.8, label: tr('Aktiv'), hint: tr('4–5 Trainings pro Woche') },
+  { id: 'very', pal: 2.0, label: tr('Sehr aktiv'), hint: tr('6–7 Trainings pro Woche oder körperlich harte Arbeit') },
 ];
 
 export const GOALS = [
-  { id: 'hold', delta: 0, label: 'Gewicht halten' },
-  { id: 'loseSlow', delta: -250, label: 'Langsam abnehmen', hint: 'ca. −250 kcal pro Tag' },
-  { id: 'loseMod', delta: -500, label: 'Moderat abnehmen', hint: 'ca. −500 kcal pro Tag' },
-  { id: 'gain', delta: 250, label: 'Zunehmen', hint: 'ca. +250 kcal pro Tag' },
+  { id: 'hold', delta: 0, label: tr('Gewicht halten') },
+  { id: 'loseSlow', delta: -250, label: tr('Langsam abnehmen'), hint: tr('ca. −250 kcal pro Tag') },
+  { id: 'loseMod', delta: -500, label: tr('Moderat abnehmen'), hint: tr('ca. −500 kcal pro Tag') },
+  { id: 'gain', delta: 250, label: tr('Zunehmen'), hint: tr('ca. +250 kcal pro Tag') },
 ];
 
 const MAX_DEFICIT_SHARE = 0.2; // Defizit höchstens 20 % des Gesamtverbrauchs
@@ -40,11 +42,11 @@ export function currentAge(profile, today = new Date()) {
 
 export function validateProfile({ sex, age, heightCm, weightKg, activity }) {
   const errors = {};
-  if (sex !== 'm' && sex !== 'f') errors.sex = 'Bitte Geschlecht wählen.';
-  if (!Number.isInteger(age) || age < 1 || age > 120) errors.age = 'Bitte ein gültiges Alter eingeben.';
-  if (!(heightCm >= 120 && heightCm <= 230)) errors.heightCm = 'Größe zwischen 120 und 230 cm.';
-  if (!(weightKg >= 30 && weightKg <= 300)) errors.weightKg = 'Gewicht zwischen 30 und 300 kg.';
-  if (!ACTIVITY.some((a) => a.id === activity)) errors.activity = 'Bitte Aktivität wählen.';
+  if (sex !== 'm' && sex !== 'f') errors.sex = tr('Bitte Geschlecht wählen.');
+  if (!Number.isInteger(age) || age < 1 || age > 120) errors.age = tr('Bitte ein gültiges Alter eingeben.');
+  if (!(heightCm >= 120 && heightCm <= 230)) errors.heightCm = tr('Größe zwischen 120 und 230 cm.');
+  if (!(weightKg >= 30 && weightKg <= 300)) errors.weightKg = tr('Gewicht zwischen 30 und 300 kg.');
+  if (!ACTIVITY.some((a) => a.id === activity)) errors.activity = tr('Bitte Aktivität wählen.');
   return { ok: Object.keys(errors).length === 0, errors };
 }
 

@@ -5,7 +5,7 @@ import { localDateKey } from '../logic.js';
 import { setJustWeighed } from '../state.js';
 import { rollingAverage, forecast, fastLossWarning } from '../overview.js';
 import { fastLossCard } from './notes.js';
-import { decimal, LOCALE } from '../i18n.js';
+import { tr, decimal, LOCALE } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, text) => {
@@ -18,7 +18,7 @@ const de = (n) => decimal(n.toFixed(1));
 
 function chart(weights, avgs, target) {
   if (weights.length < 2) {
-    return el('div', { class: 'muted' }, 'Das Diagramm erscheint ab zwei Einträgen.');
+    return el('div', { class: 'muted' }, tr('Das Diagramm erscheint ab zwei Einträgen.'));
   }
   const W = 360, H = 190, padL = 34, padR = 12, padT = 14, padB = 26;
   const times = weights.map((w) => new Date(w.date).getTime());
@@ -30,7 +30,7 @@ function chart(weights, avgs, target) {
   const y = (k) => padT + (1 - (k - lo) / (hi - lo || 1)) * (H - padT - padB);
 
   const avgLine = avgs.map((w, i) => `${x(times[i])},${y(w.kg)}`).join(' ');
-  const s = svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Gewichtsverlauf' });
+  const s = svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': tr('Gewichtsverlauf') });
   const defs = svg('defs');
   const grad = svg('linearGradient', { id: 'wGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
   grad.append(svg('stop', { offset: '0', 'stop-color': '#f2711c', 'stop-opacity': '.32' }), svg('stop', { offset: '1', 'stop-color': '#f2711c', 'stop-opacity': '0' }));
@@ -42,7 +42,7 @@ function chart(weights, avgs, target) {
   }
   if (target != null) {
     s.append(svg('line', { x1: padL, x2: W - padR, y1: y(target), y2: y(target), stroke: '#1f9d55', 'stroke-width': 2, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' }));
-    s.append(svg('text', { x: W - padR, y: y(target) - 5, 'font-size': 11, 'font-weight': 700, fill: '#1f9d55', 'text-anchor': 'end' }, `Ziel ${decimal(target)}`));
+    s.append(svg('text', { x: W - padR, y: y(target) - 5, 'font-size': 11, 'font-weight': 700, fill: '#1f9d55', 'text-anchor': 'end' }, tr`Ziel ${decimal(target)}`));
   }
   const pts = weights.map((w, i) => [x(times[i]), y(w.kg)]);
   const line = pts.map(([px, py]) => `${px},${py}`).join(' ');
@@ -67,30 +67,30 @@ export async function renderWeight() {
   const latestAvg = avgs.at(-1);
   const prev = weights.at(-2);
   const date = el('input', { type: 'date', value: localDateKey(new Date()), max: localDateKey(new Date()) });
-  const kg = el('input', { inputMode: 'decimal', placeholder: 'z. B. 72,5' });
+  const kg = el('input', { inputMode: 'decimal', placeholder: tr('z. B. 72,5') });
   const msg = el('div');
 
   const save = el('button', {
     class: 'primary',
     onClick: async () => {
       const value = parseWeight(kg.value);
-      if (!date.value) return msg.replaceChildren(el('div', { class: 'note bad' }, 'Bitte ein Datum wählen.'));
-      if (value == null) return msg.replaceChildren(el('div', { class: 'note bad' }, 'Bitte ein Gewicht zwischen 20 und 400 kg eingeben, z. B. 72,5.'));
+      if (!date.value) return msg.replaceChildren(el('div', { class: 'note bad' }, tr('Bitte ein Datum wählen.')));
+      if (value == null) return msg.replaceChildren(el('div', { class: 'note bad' }, tr('Bitte ein Gewicht zwischen 20 und 400 kg eingeben, z. B. 72,5.')));
       await setWeight(date.value, value);
       setJustWeighed();
       renderWeight();
     },
-  }, 'Speichern');
+  }, tr('Speichern'));
 
   const diff = latest && prev ? latest.kg - prev.kg : null;
 
   mount(root,
-    el('div', { class: 'eyebrow' }, 'Körpergewicht'),
-    el('h1', {}, 'Gewicht'),
+    el('div', { class: 'eyebrow' }, tr('Körpergewicht')),
+    el('h1', {}, tr('Gewicht')),
     el('div', { class: 'card' },
       el('div', { class: 'grid2' },
-        el('div', {}, el('label', { style: 'margin-top:0' }, 'Datum'), date),
-        el('div', {}, el('label', { style: 'margin-top:0' }, 'Gewicht (kg)'), kg)),
+        el('div', {}, el('label', { style: 'margin-top:0' }, tr('Datum')), date),
+        el('div', {}, el('label', { style: 'margin-top:0' }, tr('Gewicht (kg)')), kg)),
       msg,
       el('div', { class: 'actions' }, el('div', { class: 'wide', style: 'display:grid' }, save))),
     el('div', { class: 'card weight-hero' },
@@ -99,17 +99,17 @@ export async function renderWeight() {
             el('div', {}, el('div', { class: 'num' }, de(latest.kg).replace(',', ','), el('small', {}, 'kg')),
               el('div', { class: 'muted' }, latest.date.split('-').reverse().join('.'))),
             diff == null ? null : el('span', { class: `chip${diff < 0 ? ' down' : ''}` }, `${diff > 0 ? '+' : ''}${de(diff)} kg`))
-        : el('div', { class: 'muted' }, 'Noch kein Gewicht eingetragen.'),
+        : el('div', { class: 'muted' }, tr('Noch kein Gewicht eingetragen.')),
       latestAvg
         ? el('div', { class: 'row', style: 'margin-top:12px' },
-            el('span', { class: 'muted' }, '7-Tage-Schnitt'),
+            el('span', { class: 'muted' }, tr('7-Tage-Schnitt')),
             el('span', { class: 'num', style: 'font-size:30px' }, de(latestAvg.kg), el('small', { style: 'font-family:var(--font);font-style:normal;font-size:13px;color:var(--muted)' }, ' kg')))
         : null,
       el('div', { style: 'margin-top:12px' }, chart(weights, avgs, target)),
-      weights.length > 1 ? el('div', { class: 'legend' }, el('span', { style: 'color:#f2711c' }, '● Einzelwerte'), el('span', {}, '- - 7-Tage-Schnitt (glättet Schwankungen)')) : null),
+      weights.length > 1 ? el('div', { class: 'legend' }, el('span', { style: 'color:#f2711c' }, tr('● Einzelwerte')), el('span', {}, tr('- - 7-Tage-Schnitt (glättet Schwankungen)'))) : null),
     fastLossCard(fastLossWarning(weights)),
     target != null && latest ? goalCard(weights, latest, target) : null,
-    el('h2', {}, 'Verlauf'),
+    el('h2', {}, tr('Verlauf')),
     ...(weights.length
       ? [el('div', { class: 'card', style: 'padding-top:6px;padding-bottom:6px' },
           ...[...weights].reverse().slice(0, 30).map((w, i, arr) => {
@@ -128,18 +128,18 @@ function goalCard(weights, latest, target) {
   const f = forecast(weights, target);
   const left = Math.abs(latest.kg - target);
   const text = {
-    reached: 'Ziel erreicht. Jetzt Gewicht halten.',
-    nodata: 'Für eine Prognose brauche ich mindestens 3 Einträge aus 7 Tagen.',
-    flat: 'Dein Gewicht ist zurzeit stabil.',
-    wrongway: 'Gerade gibt es keine Prognose zum Ziel.',
-    far: 'Beim aktuellen Tempo dauert es mehr als 2 Jahre.',
+    reached: tr('Ziel erreicht. Jetzt Gewicht halten.'),
+    nodata: tr('Für eine Prognose brauche ich mindestens 3 Einträge aus 7 Tagen.'),
+    flat: tr('Dein Gewicht ist zurzeit stabil.'),
+    wrongway: tr('Gerade gibt es keine Prognose zum Ziel.'),
+    far: tr('Beim aktuellen Tempo dauert es mehr als 2 Jahre.'),
   }[f.status];
   return el('div', { class: 'card' },
     el('div', { class: 'row' },
-      el('span', { class: 'muted' }, 'Zielgewicht'),
+      el('span', { class: 'muted' }, tr('Zielgewicht')),
       el('span', { class: 'num', style: 'font-size:30px' }, de(target), el('small', { style: 'font-family:var(--font);font-style:normal;font-size:13px;color:var(--muted)' }, ' kg'))),
-    el('div', { class: 'muted', style: 'margin-top:6px' }, f.status === 'reached' ? '' : `${de(left)} kg bis zum Ziel.`),
+    el('div', { class: 'muted', style: 'margin-top:6px' }, f.status === 'reached' ? '' : tr`${de(left)} kg bis zum Ziel.`),
     f.status === 'ok'
-      ? el('div', { class: 'muted', style: 'margin-top:6px' }, `Prognose: etwa am ${fmtDate(f.date)} (${f.perWeek > 0 ? '+' : ''}${de(f.perWeek)} kg pro Woche). Grobe Schätzung aus den letzten 4 Wochen.`)
+      ? el('div', { class: 'muted', style: 'margin-top:6px' }, tr`Prognose: etwa am ${fmtDate(f.date)} (${f.perWeek > 0 ? '+' : ''}${de(f.perWeek)} kg pro Woche). Grobe Schätzung aus den letzten 4 Wochen.`)
       : el('div', { class: 'muted', style: 'margin-top:6px' }, text));
 }

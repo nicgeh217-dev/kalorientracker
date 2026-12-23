@@ -1,3 +1,5 @@
+import { tr } from './i18n.js';
+
 // Update-Hinweis der Android-App: fragt bei GitHub nach der neuesten veröffentlichten Version (Release "app-<Nummer>")
 // und meldet, wenn sie neuer ist als die installierte. Die App lädt nichts selbst: Der Link öffnet den Download im Browser.
 
@@ -29,10 +31,10 @@ export const shouldShow = (update, dismissedBuild) => Boolean(update) && update.
 export async function checkForUpdate({ current, fetchFn = (...a) => fetch(...a) }) {
   try {
     const res = await fetchFn(RELEASES_URL, { headers: { Accept: 'application/vnd.github+json' } });
-    if (!res.ok) return { ok: false, error: `GitHub antwortet mit ${res.status}.` };
+    if (!res.ok) return { ok: false, error: tr`GitHub antwortet mit ${res.status}.` };
     const latest = parseRelease(await res.json());
     return { ok: true, update: latest && isNewer(latest.build, current) ? latest : null };
   } catch {
-    return { ok: false, error: 'Keine Verbindung zu GitHub.' };
+    return { ok: false, error: tr('Keine Verbindung zu GitHub.') };
   }
 }

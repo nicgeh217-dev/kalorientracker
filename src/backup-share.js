@@ -1,6 +1,7 @@
 import { exportAll, getSettings, saveSettings } from './db.js';
 import { buildBackup } from './backup.js';
 import { localDateKey } from './logic.js';
+import { tr } from './i18n.js';
 
 async function makeBackupFile(type) {
   const backup = buildBackup(await exportAll(), new Date());
@@ -31,7 +32,7 @@ export async function shareBackup() {
       const file = await makeBackupFile(type);
       if (!navigator.canShare({ files: [file] })) continue;
       try {
-        await navigator.share({ files: [file], title: 'Kalorientracker-Sicherung' });
+        await navigator.share({ files: [file], title: tr('Kalorientracker-Sicherung') });
         await markBackedUp();
         return 'shared';
       } catch (e) {

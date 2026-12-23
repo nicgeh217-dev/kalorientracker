@@ -1,3 +1,5 @@
+import { tr } from './i18n.js';
+
 // Verschlüsselt die Sicherung auf dem Handy mit einem Passwort (PBKDF2 + AES-256-GCM, beides im Browser eingebaut).
 // Ohne das Passwort ist die Datei nicht lesbar, es gibt keine Rettung.
 
@@ -18,7 +20,7 @@ async function deriveKey(passphrase, salt, iterations) {
 }
 
 export async function encryptText(text, passphrase) {
-  if (!passphrase) throw new Error('Bitte ein Passwort eingeben.');
+  if (!passphrase) throw new Error(tr('Bitte ein Passwort eingeben.'));
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(passphrase, salt, ITERATIONS);
@@ -31,16 +33,16 @@ export async function decryptText(envelopeText, passphrase) {
   try {
     env = JSON.parse(envelopeText);
   } catch {
-    return { ok: false, error: 'Die Sicherung ist keine gültige verschlüsselte Datei.' };
+    return { ok: false, error: tr('Die Sicherung ist keine gültige verschlüsselte Datei.') };
   }
   if (env?.v !== 1 || typeof env.salt !== 'string' || typeof env.iv !== 'string' || typeof env.data !== 'string') {
-    return { ok: false, error: 'Die Sicherung ist keine gültige verschlüsselte Datei.' };
+    return { ok: false, error: tr('Die Sicherung ist keine gültige verschlüsselte Datei.') };
   }
   try {
     const key = await deriveKey(passphrase, fromB64(env.salt), Number.isInteger(env.iter) && env.iter > 0 ? env.iter : ITERATIONS);
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(env.iv) }, key, fromB64(env.data));
     return { ok: true, text: dec.decode(plain) };
   } catch {
-    return { ok: false, error: 'Das Passwort ist falsch oder die Sicherung ist beschädigt.' };
+    return { ok: false, error: tr('Das Passwort ist falsch oder die Sicherung ist beschädigt.') };
   }
 }

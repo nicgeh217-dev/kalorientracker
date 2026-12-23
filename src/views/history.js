@@ -18,7 +18,7 @@ import { openWorkout } from './workout.js';
 import { showView } from '../nav.js';
 import { setViewedDateKey, dayLabel, dayHeading } from '../state.js';
 import { weekStrip } from './week-strip.js';
-import { trExercise, trTitle, decimal, dayMonth, LOCALE } from '../i18n.js';
+import { tr, trExercise, trTitle, decimal, dayMonth, LOCALE } from '../i18n.js';
 
 const BAR_AREA = 80; // px Höhe für Balken in der Wochenansicht
 
@@ -27,7 +27,7 @@ let curveExercise = null; // gewählte Übung im Kraft-Diagramm
 let bodyMetric = null; // gewählte Kurve in der Karte "Körper"
 let tab = 'tag'; // gewählter Reiter im Verlauf
 
-const TABS = [['tag', 'Tag'], ['woche', 'Woche'], ['training', 'Training'], ['koerper', 'Körper']];
+const TABS = [['tag', tr('Tag')], ['woche', tr('Woche')], ['training', 'Training'], ['koerper', tr('Körper')]];
 function tabBar() {
   return el('div', { class: 'tabs', role: 'tablist' }, ...TABS.map(([id, label]) => el('button', {
     type: 'button', role: 'tab', class: id === tab ? 'on' : '', 'aria-selected': id === tab ? 'true' : 'false',
@@ -75,16 +75,16 @@ export async function renderHistory() {
       dayCard({ day, meals: dayMeals, status: statuses[day] ?? null, workouts: workouts.filter((w) => w.dateKey === day), vitals: vitals.find((v) => v.dateKey === day), enabled: enabledMetrics(settings) }),
       reviewCard(weekReview({ dateKey: day, meals: everyMeal, workouts, weights, extraTrainingDays: fitbitTrainingDays(vitals, workouts) }), day, vitals)],
     woche: () => [
-      el('h2', {}, 'Letzte 7 Tage'),
+      el('h2', {}, tr('Letzte 7 Tage')),
       weekCard(days, settings.calorieGoal, day),
       yearCard({ counts, statuses, todayKey, stk: streak(trackedDays, todayKey, sickDays), total: trackedDays.length })],
     training: () => progressCards({ workouts, exercises, weights, todayKey }),
     koerper: () => [
-      bodyChartCard(vitals, todayKey, enabledMetrics(settings)) ?? el('div', { class: 'card muted' }, 'Noch keine Körperwerte. Verbinde Health Connect in den Einstellungen.'),
+      bodyChartCard(vitals, todayKey, enabledMetrics(settings)) ?? el('div', { class: 'card muted' }, tr('Noch keine Körperwerte. Verbinde Health Connect in den Einstellungen.')),
       insightsCard(settings, { meals: everyMeal, vitals, workouts, days: dayStatuses, todayKey }, renderHistory)],
   }[tab]();
   mount(root,
-    el('h1', {}, 'Verlauf'),
+    el('h1', {}, tr('Verlauf')),
     tabBar(),
     ...content);
   const heat = root.querySelector('.heat-scroll');
@@ -102,13 +102,13 @@ function dayCard({ day, meals, status, workouts, vitals, enabled }) {
     el('div', { class: 'row' },
       el('div', {},
         el('b', {}, dayHeading(day)),
-        el('div', { class: 'muted' }, meals.length ? `${meals.length} ${meals.length === 1 ? 'Eintrag' : 'Einträge'} · ${kcal} kcal` : 'Keine Einträge')),
-      el('button', { class: 'small ghost', onClick: () => openDay(day) }, 'Ansehen')),
+        el('div', { class: 'muted' }, meals.length ? `${meals.length === 1 ? tr('1 Eintrag') : tr`${meals.length} Einträge`} · ${kcal} kcal` : tr('Keine Einträge'))),
+      el('button', { class: 'small ghost', onClick: () => openDay(day) }, tr('Ansehen'))),
     body ? el('div', { class: 'muted', style: 'margin-top:8px' }, body) : null,
-    workouts.length ? el('div', { style: 'margin-top:10px' }, ...workouts.map((w) => el('div', {}, el('b', {}, trTitle(w.title)), el('span', { class: 'muted' }, `${w.durationMin ? ` · ${w.durationMin} min` : ''} · ${w.sets.length} ${w.sets.length === 1 ? 'Satz' : 'Sätze'}`)))) : null,
-    el('div', { class: 'quick', style: 'margin-top:12px' }, toggle('rest', 'Ruhetag'), toggle('sick', 'Krank')),
-    el('button', { class: 'btn', style: 'width:100%;margin-top:8px', onClick: () => openWorkout({ dateKey: day }) }, 'Training nachtragen'),
-    el('div', { class: 'muted', style: 'margin-top:8px' }, 'Ein Krankheitstag unterbricht deine Serie nicht. Ruhetage betreffen nur das Training.'));
+    workouts.length ? el('div', { style: 'margin-top:10px' }, ...workouts.map((w) => el('div', {}, el('b', {}, trTitle(w.title)), el('span', { class: 'muted' }, `${w.durationMin ? ` · ${w.durationMin} min` : ''} · ${w.sets.length} ${w.sets.length === 1 ? tr('Satz') : tr('Sätze')}`)))) : null,
+    el('div', { class: 'quick', style: 'margin-top:12px' }, toggle('rest', tr('Ruhetag')), toggle('sick', tr('Krank'))),
+    el('button', { class: 'btn', style: 'width:100%;margin-top:8px', onClick: () => openWorkout({ dateKey: day }) }, tr('Training nachtragen')),
+    el('div', { class: 'muted', style: 'margin-top:8px' }, tr('Ein Krankheitstag unterbricht deine Serie nicht. Ruhetage betreffen nur das Training.')));
 }
 
 // Heatmap: welche Tage hast du eingetragen? Die Farbe zeigt nur die Anzahl der Einträge, nicht Kalorien.
@@ -119,13 +119,13 @@ function yearCard({ counts, statuses, todayKey, stk, total }) {
   });
   const stat = (n, label) => el('div', {}, el('div', { class: 'num' }, String(n)), el('div', { class: 'muted' }, label));
   return el('div', { class: 'card' },
-    el('h2', { style: 'margin:0 0 10px' }, 'Dein Jahr'),
-    el('div', { class: 'week-stats' }, stat(stk.current, stk.current === 1 ? 'Tag in Folge' : 'Tage in Folge'), stat(stk.best, 'Rekord'), stat(total, 'Tage insgesamt')),
-    el('div', { class: 'heat-scroll', role: 'img', 'aria-label': `Jahresübersicht: ${g.tracked} Tage mit Einträgen` },
+    el('h2', { style: 'margin:0 0 10px' }, tr('Dein Jahr')),
+    el('div', { class: 'week-stats' }, stat(stk.current, stk.current === 1 ? tr('Tag in Folge') : tr('Tage in Folge')), stat(stk.best, tr('Rekord')), stat(total, tr('Tage insgesamt'))),
+    el('div', { class: 'heat-scroll', role: 'img', 'aria-label': tr`Jahresübersicht: ${g.tracked} Tage mit Einträgen` },
       el('div', { class: 'heat' }, ...g.weeks.map((w) => el('div', { class: 'hweek' }, ...w.map(cell))))),
     el('div', { class: 'legend' },
-      el('span', {}, 'Je kräftiger die Farbe, desto mehr Einträge.'),
-      el('span', {}, '● krank'), el('span', {}, '✓ Ruhetag')));
+      el('span', {}, tr('Je kräftiger die Farbe, desto mehr Einträge.')),
+      el('span', {}, tr('● krank')), el('span', {}, tr('✓ Ruhetag'))));
 }
 
 function weekCard(days, goal, selectedDay) {
@@ -142,12 +142,12 @@ function weekCard(days, goal, selectedDay) {
     }));
   return el('div', { class: 'card' },
     el('div', { class: 'week-stats' },
-      el('div', {}, el('div', { class: 'num' }, s.avgKcal == null ? '–' : String(s.avgKcal)), el('div', { class: 'lbl' }, 'Ø kcal pro Tag')),
-      goal ? el('div', {}, el('div', { class: 'num' }, `${s.daysInGoal}/${s.loggedDays}`), el('div', { class: 'lbl' }, 'Tage im Ziel')) : null),
+      el('div', {}, el('div', { class: 'num' }, s.avgKcal == null ? '–' : String(s.avgKcal)), el('div', { class: 'lbl' }, tr('Ø kcal pro Tag'))),
+      goal ? el('div', {}, el('div', { class: 'num' }, `${s.daysInGoal}/${s.loggedDays}`), el('div', { class: 'lbl' }, tr('Tage im Ziel'))) : null),
     bars,
     el('div', { class: 'legend' },
-      el('span', {}, 'Der Schnitt zählt nur Tage mit Einträgen.'),
-      goal ? el('span', {}, '- - Ziel') : null));
+      el('span', {}, tr('Der Schnitt zählt nur Tage mit Einträgen.')),
+      goal ? el('span', {}, tr('- - Ziel')) : null));
 }
 
 // ---------- Fortschritt ----------
@@ -157,19 +157,18 @@ const invite = (text) => el('div', { class: 'muted' }, text);
 // Wochenrückblick: nur Zahlen, kein Soll und Ist, keine Farbe für gut oder schlecht.
 function reviewCard(r, day, vitals = []) {
   const steps = avgSteps(vitals, r.days);
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const first = r.weights[0];
   const last = r.weights.at(-1);
   return el('div', { class: 'card' },
     el('b', {}, weekTitle(day)),
-    el('div', { style: 'margin-top:8px' }, r.loggedDays ? `${plural(r.loggedDays, 'Tag', 'Tage')} eingetragen` : 'Kein Tag eingetragen'),
-    el('div', {}, r.trainingDays ? `${plural(r.trainingDays, 'Trainingstag', 'Trainingstage')}, ${plural(r.sets, 'Satz', 'Sätze')}` : 'Kein Training'),
+    el('div', { style: 'margin-top:8px' }, r.loggedDays ? tr`${r.loggedDays === 1 ? tr('1 Tag') : tr`${r.loggedDays} Tage`} eingetragen` : tr('Kein Tag eingetragen')),
+    el('div', {}, r.trainingDays ? `${r.trainingDays === 1 ? tr('1 Trainingstag') : tr`${r.trainingDays} Trainingstage`}, ${r.sets === 1 ? tr('1 Satz') : tr`${r.sets} Sätze`}` : tr('Kein Training')),
     first
       ? el('div', { class: 'row', style: 'margin-top:2px' },
-          el('span', {}, r.weights.length > 1 ? `Gewicht ${de1(first.kg)} → ${de1(last.kg)} kg` : `Gewicht ${de1(first.kg)} kg`),
+          el('span', {}, r.weights.length > 1 ? tr`Gewicht ${de1(first.kg)} → ${de1(last.kg)} kg` : tr`Gewicht ${de1(first.kg)} kg`),
           r.weights.length > 1 ? miniLine(r.weights.map((w) => w.kg)) : null)
-      : el('div', { class: 'muted' }, 'Kein Gewicht in dieser Woche'),
-    steps != null ? el('div', {}, `Ø ${steps.toLocaleString(LOCALE)} Schritte am Tag`) : null);
+      : el('div', { class: 'muted' }, tr('Kein Gewicht in dieser Woche')),
+    steps != null ? el('div', {}, tr`Ø ${steps.toLocaleString(LOCALE)} Schritte am Tag`) : null);
 }
 
 // Diagramm der letzten 8 Wochen: Mengen und Schlaf (hier schon in Stunden) als Säulen, Herzwerte als Punkte mit 7-Tage-Mittel.
@@ -179,7 +178,7 @@ function bodyHistoryChart(vitals, todayKey, metric) {
   const series = daySeries(vitals, metric.value, todayKey, 56);
   const range = kind === 'dots' ? typicalRange(vitals, metric.value, todayKey) : null;
   const num = (v) => decimal(Math.round(v * 10) / 10);
-  return metricChart({ series, kind, accent: accentFor(metric.id), format: num, unit: base === 'sleep' ? 'Stunden' : '', mean: kind === 'dots' ? rollingMean(series) : null, range, label: `Verlauf ${metric.label}` });
+  return metricChart({ series, kind, accent: accentFor(metric.id), format: num, unit: base === 'sleep' ? tr('Stunden') : '', mean: kind === 'dots' ? rollingMean(series) : null, range, label: tr`Verlauf ${metric.label}` });
 }
 
 // Werte aus Health Connect über die letzten 8 Wochen. Nur der Verlauf, keine Bewertung. Ohne Werte keine Karte.
@@ -190,14 +189,14 @@ function bodyChartCard(vitals, todayKey, enabled) {
   if (!available.length) return null;
   const metric = available.find((m) => m.id === bodyMetric) ?? available[0];
   return el('div', { class: 'card' },
-    el('b', {}, 'Körper'),
+    el('b', {}, tr('Körper')),
     el('div', { class: 'chips', style: 'margin:8px -16px 8px' }, ...available.map((m) => el('button', {
       class: m.id === metric.id ? 'on' : '', 'aria-pressed': m.id === metric.id ? 'true' : 'false',
       ...(m.id === metric.id ? { style: `border-color:${accentFor(m.id)};box-shadow:inset 0 0 0 1px ${accentFor(m.id)}` } : {}),
       onClick: () => { bodyMetric = m.id; renderHistory(); },
     }, el('b', {}, m.label)))),
     bodyHistoryChart(vitals, todayKey, metric),
-    el('div', { class: 'muted' }, `${metric.caption} Aus Health Connect.${CHART_KIND[metric.id.split(':')[0]] === 'dots' ? ' Linie: Ø 7 Tage. Graue Spanne: dein üblicher Bereich der letzten 30 Tage.' : ''}`));
+    el('div', { class: 'muted' }, tr`${metric.caption} Aus Health Connect.${CHART_KIND[metric.id.split(':')[0]] === 'dots' ? tr(' Linie: Ø 7 Tage. Graue Spanne: dein üblicher Bereich der letzten 30 Tage.') : ''}`));
 }
 
 function progressCards({ workouts, exercises, weights, todayKey }) {
@@ -212,42 +211,42 @@ function progressCards({ workouts, exercises, weights, todayKey }) {
   return [
     el('div', { class: 'card' },
       el('div', { class: 'row' },
-        el('div', {}, el('b', {}, 'Gewicht'),
-          last ? el('div', { class: 'muted' }, `${de1(last.kg)} kg am ${new Date(last.date + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}`) : invite('Noch kein Gewicht. Trag dein erstes ein.')),
-        el('button', { class: 'small ghost', onClick: () => showView('weight') }, 'Eintragen'))),
+        el('div', {}, el('b', {}, tr('Gewicht')),
+          last ? el('div', { class: 'muted' }, tr`${de1(last.kg)} kg am ${new Date(last.date + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}`) : invite(tr('Noch kein Gewicht. Trag dein erstes ein.'))),
+        el('button', { class: 'small ghost', onClick: () => showView('weight') }, tr('Eintragen')))),
     el('div', { class: 'card' },
-      el('b', {}, 'Rekorde'),
+      el('b', {}, tr('Rekorde')),
       records.length
         ? el('div', { style: 'margin-top:8px' }, ...records.map((r) => el('div', { class: 'row', style: 'margin-bottom:6px' },
-            el('span', {}, trExercise(r.name), el('span', { class: 'muted' }, ` · ${r.bestKg > 0 ? de1(r.bestKg) : 'KG'} × ${r.bestReps}`)),
+            el('span', {}, trExercise(r.name), el('span', { class: 'muted' }, ` · ${r.bestKg > 0 ? de1(r.bestKg) : tr('KG')} × ${r.bestReps}`)),
             el('span', { class: 'mk' }, `≈ ${de1(r.best1RM)}`, el('small', {}, 'kg')))))
-        : invite('Noch keine Rekorde. Dein erstes Training legt die Basis.')),
+        : invite(tr('Noch keine Rekorde. Dein erstes Training legt die Basis.'))),
     el('div', { class: 'card' },
-      el('b', {}, 'Muskelverteilung (30 Tage)'),
+      el('b', {}, tr('Muskelverteilung (30 Tage)')),
       dist.length
         ? el('div', { style: 'margin-top:8px' }, ...dist.map((d) => el('div', { class: 'mdist' },
             el('span', {}, trTitle(d.muscle)), el('div', { class: 'mbar' }, el('i', { style: `width:${d.percent}%` })), el('b', {}, `${d.percent} %`))),
-            since ? el('div', { class: 'muted', style: 'margin-top:6px' }, `${trTitle(since[0])} zuletzt ${since[1] === 0 ? 'heute' : since[1] === 1 ? 'vor 1 Tag' : `vor ${since[1]} Tagen`}`) : null)
-        : invite('Sobald du trainierst, siehst du hier, welche Muskeln du bearbeitet hast.')),
+            since ? el('div', { class: 'muted', style: 'margin-top:6px' }, tr`${trTitle(since[0])} zuletzt ${since[1] === 0 ? tr('heute') : since[1] === 1 ? tr('vor 1 Tag') : tr`vor ${since[1]} Tagen`}`) : null)
+        : invite(tr('Sobald du trainierst, siehst du hier, welche Muskeln du bearbeitet hast.'))),
     el('div', { class: 'card' },
-      el('b', {}, 'Sätze pro Woche'),
-      series.some((s) => s.sets) ? weeklyBars(series) : invite('Hier erscheinen deine Sätze der letzten 8 Wochen.')),
+      el('b', {}, tr('Sätze pro Woche')),
+      series.some((s) => s.sets) ? weeklyBars(series) : invite(tr('Hier erscheinen deine Sätze der letzten 8 Wochen.'))),
     el('div', { class: 'card' },
-      el('b', {}, 'Verlauf pro Übung'),
+      el('b', {}, tr('Verlauf pro Übung')),
       chosen
         ? el('div', {},
             el('div', { class: 'chips', style: 'margin:8px -16px 8px' }, ...withCurve.map((x) => el('button', {
               class: x.e.id === chosen.e.id ? 'on' : '', 'aria-pressed': x.e.id === chosen.e.id ? 'true' : 'false', onClick: () => { curveExercise = x.e.id; renderHistory(); },
             }, el('b', {}, trExercise(x.e.name))))),
             curveBlock(chosen.curve))
-        : invite('Nach deinen ersten Sätzen siehst du hier die Entwicklung je Übung.')),
+        : invite(tr('Nach deinen ersten Sätzen siehst du hier die Entwicklung je Übung.'))),
   ];
 }
 
 function weeklyBars(series) {
   const max = Math.max(...series.map((s) => s.sets), 1);
   return el('div', { class: 'sbars' }, ...series.map((s) => {
-    return el('div', { class: 'sbar', 'aria-label': `Woche ab ${dayMonth(s.weekStart)}: ${s.sets} Sätze` },
+    return el('div', { class: 'sbar', 'aria-label': tr`Woche ab ${dayMonth(s.weekStart)}: ${s.sets} Sätze` },
       el('span', {}, String(s.sets)), el('i', { style: `height:${Math.max(3, (s.sets / max) * 70)}px` }), el('small', {}, dayMonth(s.weekStart)));
   }));
 }

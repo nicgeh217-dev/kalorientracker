@@ -1,3 +1,5 @@
+import { tr } from '../i18n.js';
+
 // Der Fuchs als SVG. Stimmung: sleeping | happy | proud | curious | miss. accessories: ['scarf','beanie','glasses','crown','cape'].
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -56,7 +58,7 @@ export function foxSvg({ mood = 'curious', accessories = [], munch = false, size
   const has = (id) => accessories.includes(id);
   const svg = s('svg', {
     viewBox: '0 0 200 200', width: size, height: size, class: `fox mood-${mood}${munch ? ' munch' : ''}`, role: 'img',
-    'aria-label': { sleeping: 'Fuchs schläft', happy: 'Fuchs freut sich', proud: 'Fuchs ist stolz', miss: 'Fuchs hat dich vermisst', curious: 'Fuchs ist neugierig' }[mood],
+    'aria-label': { sleeping: tr('Fuchs schläft'), happy: tr('Fuchs freut sich'), proud: tr('Fuchs ist stolz'), miss: tr('Fuchs hat dich vermisst'), curious: tr('Fuchs ist neugierig') }[mood],
   });
 
   if (has('cape')) svg.append(s('path', { d: 'M 62 130 Q 38 170 50 197 L 150 197 Q 162 170 138 130 Z', fill: '#7c3aed' }));

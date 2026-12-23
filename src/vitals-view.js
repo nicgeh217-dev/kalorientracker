@@ -1,4 +1,5 @@
 import { addDays } from './overview.js';
+import { tr } from './i18n.js';
 
 // Rechnen für die Karten "Körper": dein üblicher Bereich, die letzten 7 Tage, Schlafphasen.
 // Nur Zahlen zum Ansehen, keine Bewertung: Die Spanne zeigt, was für dich üblich ist, nicht was gut ist.
@@ -33,7 +34,7 @@ export function lastValues(days, value, todayKey, n = 7) {
   });
 }
 
-const PHASES = [['deep', 'Tief', 'sleepDeep'], ['rem', 'REM', 'sleepRem'], ['light', 'Leicht', 'sleepLight'], ['awake', 'Wach', 'sleepAwake']];
+const PHASES = [['deep', tr('Tief'), 'sleepDeep'], ['rem', 'REM', 'sleepRem'], ['light', tr('Leicht'), 'sleepLight'], ['awake', tr('Wach'), 'sleepAwake']];
 
 // Streifen für den Schlafphasen-Balken. null ohne Phasen.
 export function phaseBar(day) {

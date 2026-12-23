@@ -1,10 +1,12 @@
+import { tr } from './i18n.js';
+
 // Orientierungswerte (keine Vorgabe): Anteile an den Kalorien, überschreibbar in den Einstellungen.
 export const NUTRIENTS = [
-  { id: 'protein', label: 'Eiweiß', color: '#ff6b57' },
-  { id: 'carbs', label: 'Kohlenhydrate', short: 'KH', color: '#ffb020' },
-  { id: 'fat', label: 'Fett', color: '#4da3ff' },
-  { id: 'fiber', label: 'Ballaststoffe', color: '#3ccf7a' },
-  { id: 'sugar', label: 'Zucker', color: '#ff7ac0' },
+  { id: 'protein', label: tr('Eiweiß'), color: '#ff6b57' },
+  { id: 'carbs', label: tr('Kohlenhydrate'), short: tr('KH', 'Ring'), color: '#ffb020' },
+  { id: 'fat', label: tr('Fett'), color: '#4da3ff' },
+  { id: 'fiber', label: tr('Ballaststoffe'), color: '#3ccf7a' },
+  { id: 'sugar', label: tr('Zucker'), color: '#ff7ac0' },
 ];
 
 const valid = (n) => Number.isFinite(n) && n > 0;

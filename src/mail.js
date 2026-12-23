@@ -1,4 +1,4 @@
-import { dayMonth, clock } from './i18n.js';
+import { tr, dayMonth, clock } from './i18n.js';
 import { localDateKey } from './logic.js';
 
 // Zeilen für den Block "Mails" aus den Gmail-Benachrichtigungen, die gerade auf dem Handy stehen.
@@ -16,7 +16,7 @@ export function mailTime(when, now) {
   const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const startYesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1).getTime();
   if (when >= startToday) return clock(d);
-  if (when >= startYesterday) return 'gestern';
+  if (when >= startYesterday) return tr('gestern');
   return dayMonth(localDateKey(d));
 }
 
@@ -28,8 +28,8 @@ export function mailRows(raw, now) {
     .sort((a, b) => (b.when ?? 0) - (a.when ?? 0))
     .map((m) => ({
       key: String(m.key),
-      from: firstLine(m.title) || '(unbekannt)',
-      subject: firstLine(m.text) || firstLine(m.bigText) || '(kein Betreff)',
+      from: firstLine(m.title) || tr('(unbekannt)'),
+      subject: firstLine(m.text) || firstLine(m.bigText) || tr('(kein Betreff)'),
       time: mailTime(Number(m.when) || 0, now),
     }));
   return { rows: list.slice(0, MAX_ROWS), more: Math.max(0, list.length - MAX_ROWS) };

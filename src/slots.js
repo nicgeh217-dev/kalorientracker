@@ -1,7 +1,9 @@
+import { tr } from './i18n.js';
+
 export const SLOTS = [
-  { id: 'breakfast', label: 'Frühstück' },
-  { id: 'lunch', label: 'Mittagessen' },
-  { id: 'dinner', label: 'Abendessen' },
+  { id: 'breakfast', label: tr('Frühstück') },
+  { id: 'lunch', label: tr('Mittagessen') },
+  { id: 'dinner', label: tr('Abendessen') },
   { id: 'snack', label: 'Snacks' },
 ];
 

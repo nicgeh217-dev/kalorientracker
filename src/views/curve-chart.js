@@ -1,4 +1,5 @@
 import { el } from '../dom.js';
+import { tr } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs = {}, text = null) => {
@@ -12,7 +13,7 @@ const shortDay = (dateKey) => dateKey.slice(5).split('-').reverse().map(Number).
 // Verlauf einer Übung oder eines Körperwerts. Zeigt nur den Verlauf, keine Farbe sagt "besser" oder "schlechter".
 // opts.accent: Farbe der Linie (CSS-Wert, z. B. var(--c-sleep)), dazu eine sanfte Fläche darunter. Ohne bleibt es orange wie bisher.
 // opts.range: {lo, hi}, dein üblicher Bereich als graue Spanne hinter der Kurve.
-export function curveChart(points, { accent = null, range = null, label = 'Verlauf der Übung' } = {}) {
+export function curveChart(points, { accent = null, range = null, label = tr('Verlauf der Übung') } = {}) {
   const W = 320;
   const H = 120;
   const pad = { l: 34, r: 10, t: 10, b: 20 };
@@ -42,7 +43,7 @@ export function curveChart(points, { accent = null, range = null, label = 'Verla
   return svg;
 }
 
-const CAPTION = { weight: 'Geschätztes Maximum für eine Wiederholung.', reps: 'Meiste Wiederholungen in einem Satz.' };
+const CAPTION = { weight: tr('Geschätztes Maximum für eine Wiederholung.'), reps: tr('Meiste Wiederholungen in einem Satz.') };
 
 export const curveBlock = ({ kind, points }) => el('div', {}, curveChart(points), el('div', { class: 'muted' }, CAPTION[kind]));
 

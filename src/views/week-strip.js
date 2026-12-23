@@ -1,8 +1,9 @@
 import { el } from '../dom.js';
 import { weekOf } from '../week.js';
+import { tr } from '../i18n.js';
 
-const DAY_LETTERS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-const STATUS_TEXT = { rest: 'Ruhetag', sick: 'krank' };
+const DAY_LETTERS = [tr('Mo'), tr('Di'), tr('Mi'), tr('Do'), tr('Fr'), tr('Sa'), tr('So')];
+const STATUS_TEXT = { rest: tr('Ruhetag'), sick: 'krank' };
 
 // counts: { [dateKey]: Anzahl Einträge }, statuses: { [dateKey]: 'rest' | 'sick' }
 export function weekStrip({ selected, todayKey, counts = {}, statuses = {}, onSelect, onShift }) {
@@ -10,7 +11,7 @@ export function weekStrip({ selected, todayKey, counts = {}, statuses = {}, onSe
   const cells = days.map((key, i) => {
     const future = key > todayKey;
     const status = statuses[key];
-    const label = `${DAY_LETTERS[i]} ${Number(key.slice(8))}${counts[key] ? ', Einträge vorhanden' : ''}${status ? `, ${STATUS_TEXT[status]}` : ''}`;
+    const label = `${DAY_LETTERS[i]} ${Number(key.slice(8))}${counts[key] ? tr(', Einträge vorhanden') : ''}${status ? `, ${STATUS_TEXT[status]}` : ''}`;
     return el('button', {
       type: 'button', class: `wd${key === selected ? ' sel' : ''}${key === todayKey ? ' today' : ''}`,
       disabled: future, 'aria-label': label, 'aria-pressed': key === selected ? 'true' : 'false',
@@ -22,7 +23,7 @@ export function weekStrip({ selected, todayKey, counts = {}, statuses = {}, onSe
   });
   const nextDisabled = days[6] >= todayKey;
   return el('div', { class: 'weekstrip' },
-    el('button', { type: 'button', class: 'wnav', 'aria-label': 'Vorherige Woche', onClick: () => onShift(-1) }, '‹'),
+    el('button', { type: 'button', class: 'wnav', 'aria-label': tr('Vorherige Woche'), onClick: () => onShift(-1) }, '‹'),
     el('div', { class: 'wdays' }, ...cells),
-    el('button', { type: 'button', class: 'wnav', 'aria-label': 'Nächste Woche', disabled: nextDisabled, onClick: () => onShift(1) }, '›'));
+    el('button', { type: 'button', class: 'wnav', 'aria-label': tr('Nächste Woche'), disabled: nextDisabled, onClick: () => onShift(1) }, '›'));
 }

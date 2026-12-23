@@ -1,3 +1,5 @@
+import { tr } from './i18n.js';
+
 // Kleine DOM-Helfer. Text wird immer als textContent gesetzt (nie innerHTML).
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -77,7 +79,7 @@ export function toast(text, actionLabel, onAction, ms = 5000) {
 export function sheetHead(title) {
   return el('div', { class: 'sheethead' },
     el('h1', {}, title),
-    el('button', { type: 'button', class: 'sheetclose', 'aria-label': 'Schließen', onClick: closeSheet }, '✕'));
+    el('button', { type: 'button', class: 'sheetclose', 'aria-label': tr('Schließen'), onClick: closeSheet }, '✕'));
 }
 
 export function closeSheet() {

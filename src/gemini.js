@@ -1,10 +1,11 @@
 import { parseLabelResponse, parseLookupResponse } from './gemini-parse.js';
 import { runWithFallback } from './gemini-retry.js';
+import { tr } from './i18n.js';
 
 // Auswählbare Modelle (Stand 2026-10 laut Gemini-Doku). Der Nutzer wählt in den Einstellungen.
 export const MODELS = [
-  { id: 'gemini-3.5-flash-lite', label: 'Schnell – gemini-3.5-flash-lite' },
-  { id: 'gemini-3.8-flash', label: 'Genau – gemini-3.8-flash' },
+  { id: 'gemini-3.5-flash-lite', label: tr('Schnell – gemini-3.5-flash-lite') },
+  { id: 'gemini-3.8-flash', label: tr('Genau – gemini-3.8-flash') },
 ];
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
 export const MAX_PHOTOS = 4;
@@ -90,16 +91,16 @@ export function lookupRequestBody({ barcode = null, query = '' }) {
 }
 
 function lookupError(status) {
-  if (status === 400) return 'Nachschlagen im Netz ist mit diesem Gemini-Key oder Modell nicht möglich. Fotografiere stattdessen die Nährwerttabelle.';
-  if (status === 429) return 'Das Gemini-Limit für die Suche ist erreicht. Fotografiere stattdessen die Nährwerttabelle oder versuche es später.';
+  if (status === 400) return tr('Nachschlagen im Netz ist mit diesem Gemini-Key oder Modell nicht möglich. Fotografiere stattdessen die Nährwerttabelle.');
+  if (status === 429) return tr('Das Gemini-Limit für die Suche ist erreicht. Fotografiere stattdessen die Nährwerttabelle oder versuche es später.');
   return httpError(status);
 }
 
 // Wirft nie: liefert {ok, label, sources, model, seconds} oder {ok:false, error, notFound?}.
 export async function lookupOnline({ barcode = null, query = '' }, apiKey, model = DEFAULT_MODEL) {
-  if (!apiKey) return { ok: false, error: 'Kein Gemini-Key hinterlegt.' };
-  if (!barcode && query.trim().length < 3) return { ok: false, error: 'Schreib dazu, was du suchst, z. B. „Lawson Lachs-Onigiri“.' };
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, error: 'Du bist offline. Nachschlagen braucht Internet.' };
+  if (!apiKey) return { ok: false, error: tr('Kein Gemini-Key hinterlegt.') };
+  if (!barcode && query.trim().length < 3) return { ok: false, error: tr('Schreib dazu, was du suchst, z. B. „Lawson Lachs-Onigiri“.') };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, error: tr('Du bist offline. Nachschlagen braucht Internet.') };
   const started = performance.now();
   const primary = model || DEFAULT_MODEL;
   const body = JSON.stringify(lookupRequestBody({ barcode, query }));
@@ -115,7 +116,7 @@ export async function lookupOnline({ barcode = null, query = '' }, apiKey, model
     const parsed = parseLookupResponse(r.json);
     return parsed.ok ? { ...parsed, model: r.model, seconds: (performance.now() - started) / 1000 } : parsed;
   } catch {
-    return { ok: false, error: 'Das Nachschlagen ist fehlgeschlagen (Netzwerk). Bitte erneut versuchen.' };
+    return { ok: false, error: tr('Das Nachschlagen ist fehlgeschlagen (Netzwerk). Bitte erneut versuchen.') };
   }
 }
 
@@ -152,10 +153,10 @@ const MAX_HINTS = 3;
 const clean = (s) => (typeof s === 'string' ? s.trim() : '');
 
 export function parseInsightsResponse(apiJson) {
-  if (apiJson?.promptFeedback?.blockReason) return { ok: false, error: 'Gemini hat die Anfrage blockiert.' };
+  if (apiJson?.promptFeedback?.blockReason) return { ok: false, error: tr('Gemini hat die Anfrage blockiert.') };
   const text = apiJson?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
   let obj;
-  try { obj = JSON.parse(text); } catch { return { ok: false, error: 'Die Antwort von Gemini konnte nicht gelesen werden.' }; }
+  try { obj = JSON.parse(text); } catch { return { ok: false, error: tr('Die Antwort von Gemini konnte nicht gelesen werden.') }; }
   const observations = (Array.isArray(obj?.observations) ? obj.observations : [])
     .map((o) => ({ title: clean(o?.title), text: clean(o?.text) })).filter((o) => o.text).slice(0, MAX_HINTS);
   const suggestions = (Array.isArray(obj?.suggestions) ? obj.suggestions : [])
@@ -165,8 +166,8 @@ export function parseInsightsResponse(apiJson) {
 
 // Wirft nie: {ok, observations, suggestions} oder {ok:false, error}.
 export async function askInsights(findings, apiKey, model = DEFAULT_MODEL) {
-  if (!apiKey) return { ok: false, error: 'Kein Gemini-Key hinterlegt.' };
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, error: 'Du bist offline.' };
+  if (!apiKey) return { ok: false, error: tr('Kein Gemini-Key hinterlegt.') };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, error: tr('Du bist offline.') };
   const primary = model || DEFAULT_MODEL;
   const body = JSON.stringify(insightsRequestBody(findings));
   try {
@@ -178,7 +179,7 @@ export async function askInsights(findings, apiKey, model = DEFAULT_MODEL) {
     if (!r.ok) return { ok: false, error: httpError(r.status, r.model) };
     return parseInsightsResponse(r.json);
   } catch {
-    return { ok: false, error: 'Gemini war nicht erreichbar.' };
+    return { ok: false, error: tr('Gemini war nicht erreichbar.') };
   }
 }
 
@@ -193,7 +194,7 @@ export async function resizeImage(file, maxEdge = 1600, quality = 0.85) {
   canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
   bmp.close?.();
   return new Promise((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Bild konnte nicht verkleinert werden.'))), 'image/jpeg', quality);
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(tr('Bild konnte nicht verkleinert werden.')))), 'image/jpeg', quality);
   });
 }
 
@@ -207,16 +208,16 @@ function toBase64(blob) {
 }
 
 function httpError(status, model) {
-  if (status === 403) return 'Der Gemini-Key ist ungültig oder nicht freigeschaltet. Bitte in den Einstellungen prüfen.';
-  if (status === 400) return 'Gemini hat die Anfrage abgelehnt: Der Key ist ungültig, oder die Fotos sind zu groß. Bitte Key prüfen oder weniger Fotos verwenden.';
-  if (status === 404) return `Das Modell "${model}" gibt es nicht (mehr). Bitte in den Einstellungen ein anderes Modell wählen.`;
-  if (status === 429) return 'Das Gemini-Limit ist erreicht. Bitte später erneut versuchen oder manuell eintragen.';
-  if (status >= 500) return `Gemini ist gerade überlastet (HTTP ${status}). Ich habe es mehrfach und mit einem zweiten Modell versucht. Bitte in ein paar Minuten nochmal scannen oder manuell eintragen.`;
-  return `Gemini-Fehler (HTTP ${status}).`;
+  if (status === 403) return tr('Der Gemini-Key ist ungültig oder nicht freigeschaltet. Bitte in den Einstellungen prüfen.');
+  if (status === 400) return tr('Gemini hat die Anfrage abgelehnt: Der Key ist ungültig, oder die Fotos sind zu groß. Bitte Key prüfen oder weniger Fotos verwenden.');
+  if (status === 404) return tr`Das Modell "${model}" gibt es nicht (mehr). Bitte in den Einstellungen ein anderes Modell wählen.`;
+  if (status === 429) return tr('Das Gemini-Limit ist erreicht. Bitte später erneut versuchen oder manuell eintragen.');
+  if (status >= 500) return tr`Gemini ist gerade überlastet (HTTP ${status}). Ich habe es mehrfach und mit einem zweiten Modell versucht. Bitte in ein paar Minuten nochmal scannen oder manuell eintragen.`;
+  return tr`Gemini-Fehler (HTTP ${status}).`;
 }
 
 // Gemini antwortet aus manchen Ländern (u. a. Festland-China und Hongkong) mit 400 "User location is not supported".
-const REGION_ERROR = 'Gemini ist in diesem Land bzw. dieser Region nicht verfügbar. Mit einer VPN-Verbindung in ein unterstütztes Land geht es, oder du speicherst den Eintrag für später. Strichcodes und gespeicherte Produkte funktionieren trotzdem.';
+const REGION_ERROR = tr('Gemini ist in diesem Land bzw. dieser Region nicht verfügbar. Mit einer VPN-Verbindung in ein unterstütztes Land geht es, oder du speicherst den Eintrag für später. Strichcodes und gespeicherte Produkte funktionieren trotzdem.');
 async function isRegionBlock(res) {
   if (res.status !== 400) return false;
   const body = await res.json?.().catch(() => null);
@@ -232,12 +233,12 @@ function fallbackFor(model) {
 // Wirft nie: liefert immer {ok, label, model, seconds} oder {ok:false, error, reason?}.
 // reason: 'offline' | 'network' | 'overloaded' | 'other' – die ersten drei lassen sich später wiederholen.
 export async function analyzeFood({ files = [], hint = '' }, apiKey, model = DEFAULT_MODEL) {
-  if (!apiKey) return { ok: false, error: 'Kein Gemini-Key hinterlegt.' };
+  if (!apiKey) return { ok: false, error: tr('Kein Gemini-Key hinterlegt.') };
   const text = hint.trim();
-  if (!files.length && text.length < 3) return { ok: false, error: 'Bitte ein Foto hinzufügen oder das Essen beschreiben.' };
-  if (files.length > MAX_PHOTOS) return { ok: false, error: `Maximal ${MAX_PHOTOS} Fotos pro Eintrag.` };
+  if (!files.length && text.length < 3) return { ok: false, error: tr('Bitte ein Foto hinzufügen oder das Essen beschreiben.') };
+  if (files.length > MAX_PHOTOS) return { ok: false, error: tr`Maximal ${MAX_PHOTOS} Fotos pro Eintrag.` };
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return { ok: false, reason: 'offline', error: 'Du bist offline. Die Auswertung braucht Internet.' };
+    return { ok: false, reason: 'offline', error: tr('Du bist offline. Die Auswertung braucht Internet.') };
   }
   const started = performance.now();
   const primary = model || DEFAULT_MODEL;
@@ -268,6 +269,6 @@ export async function analyzeFood({ files = [], hint = '' }, apiKey, model = DEF
     const parsed = parseLabelResponse(r.json);
     return parsed.ok ? { ...parsed, model: r.model, seconds: (performance.now() - started) / 1000 } : parsed;
   } catch (e) {
-    return { ok: false, reason: 'network', error: 'Die Auswertung ist fehlgeschlagen (Netzwerk oder Bild). Bitte erneut versuchen.' };
+    return { ok: false, reason: 'network', error: tr('Die Auswertung ist fehlgeschlagen (Netzwerk oder Bild). Bitte erneut versuchen.') };
   }
 }

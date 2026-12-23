@@ -6,7 +6,7 @@ import {
 import { healthClient } from '../native-health.js';
 import { syncHealth } from '../health-sync.js';
 import { METRICS, enabledMetrics, hcTypesFor } from '../health-metrics.js';
-import { LOCALE } from '../i18n.js';
+import { tr, LOCALE } from '../i18n.js';
 
 // Health Connect in der Android-App: Abgleich beim Start und bei der Rückkehr, dazu der Abschnitt in den Einstellungen.
 
@@ -67,48 +67,48 @@ function metricList(s, client, rerender) {
       const ids = box.checked ? [...enabled, m.id] : enabled.filter((id) => id !== m.id);
       await setEnabled(ids);
       if (box.checked && missingRight(m, granted)) {
-        try { await grant(client, m.hc); } catch { toast('Health Connect konnte nicht geöffnet werden.'); }
+        try { await grant(client, m.hc); } catch { toast(tr('Health Connect konnte nicht geöffnet werden.')); }
         runHealthSync({ force: true }).then(() => rerender());
       }
       rerender();
     });
     return el('label', { class: 'checkrow', style: 'margin:8px 4px' }, box,
-      el('span', {}, m.label, enabled.includes(m.id) && missingRight(m, granted) ? el('span', { class: 'muted' }, ' · Recht fehlt') : null));
+      el('span', {}, m.label, enabled.includes(m.id) && missingRight(m, granted) ? el('span', { class: 'muted' }, tr(' · Recht fehlt')) : null));
   });
 
   return el('div', {},
-    el('h2', { style: 'margin:16px 0 4px' }, 'Werte'),
-    el('div', { class: 'muted' }, 'Was du ausschaltest, wird nicht gelesen und nicht angezeigt.'),
+    el('h2', { style: 'margin:16px 0 4px' }, tr('Werte')),
+    el('div', { class: 'muted' }, tr('Was du ausschaltest, wird nicht gelesen und nicht angezeigt.')),
     missing.length ? el('button', {
       class: 'primary', style: 'width:100%;margin-top:12px',
       onClick: async () => {
         try {
           if (await grant(client, hcTypesFor(missing.map((m) => m.id)))) {
-            toast('Freigegeben. Die Werte werden geladen.');
+            toast(tr('Freigegeben. Die Werte werden geladen.'));
             await runHealthSync({ force: true });
           }
-        } catch { toast('Health Connect konnte nicht geöffnet werden.'); }
+        } catch { toast(tr('Health Connect konnte nicht geöffnet werden.')); }
         rerender();
       },
-    }, missing.length === 1 ? 'Neuen Wert freigeben' : 'Neue Werte freigeben') : null,
+    }, missing.length === 1 ? tr('Neuen Wert freigeben') : tr('Neue Werte freigeben')) : null,
     ...rows);
 }
 
 // Was beim Senden an Health Connect los ist, in Worten. So sieht man, ob etwas ankommt.
-const plural = (n) => (n === 1 ? 'Mahlzeit' : 'Mahlzeiten');
+const mealCount = (n) => (n === 1 ? tr('1 Mahlzeit') : tr`${n} Mahlzeiten`);
 
 function sendStatus(h) {
   const canWrite = (h.granted?.write ?? []).includes('dietaryEnergyConsumed');
   const last = h.lastSend;
   const lines = [];
-  lines.push(canWrite ? 'Senden ist erlaubt.' : 'Senden ist nicht erlaubt. Tippe unten auf „Rechte anfragen“ und erlaube das Schreiben von Ernährung.');
-  if (last?.ok) lines.push(`Zuletzt gesendet: ${when(last.at)}, ${last.count} ${plural(last.count)}.`);
-  else if (last && !last.ok) lines.push(`Letzter Versuch ${when(last.at)} hat nicht geklappt: ${last.error}.`);
-  else lines.push('Noch nichts gesendet. Mahlzeiten gehen 3 Stunden nach dem Eintragen raus.');
+  lines.push(canWrite ? tr('Senden ist erlaubt.') : tr('Senden ist nicht erlaubt. Tippe unten auf „Rechte anfragen“ und erlaube das Schreiben von Ernährung.'));
+  if (last?.ok) lines.push(tr`Zuletzt gesendet: ${when(last.at)}, ${mealCount(last.count)}.`);
+  else if (last && !last.ok) lines.push(tr`Letzter Versuch ${when(last.at)} hat nicht geklappt: ${last.error}.`);
+  else lines.push(tr('Noch nichts gesendet. Mahlzeiten gehen 3 Stunden nach dem Eintragen raus.'));
   if (last?.changed > 0) {
     lines.push(last.changed === 1
-      ? '1 Mahlzeit wurde nach dem Senden geändert. Bei Google steht noch der alte Wert.'
-      : `${last.changed} Mahlzeiten wurden nach dem Senden geändert. Bei Google steht noch der alte Wert.`);
+      ? tr('1 Mahlzeit wurde nach dem Senden geändert. Bei Google steht noch der alte Wert.')
+      : tr`${last.changed} Mahlzeiten wurden nach dem Senden geändert. Bei Google steht noch der alte Wert.`);
   }
   return { lines, bad: !canWrite || last?.ok === false };
 }
@@ -123,10 +123,10 @@ function sendBlock(h, rerender) {
         ev.currentTarget.disabled = true;
         await runHealthSync({ force: true, sendNow: true });
         const last = (await getSettings()).health?.lastSend;
-        toast(last?.ok ? `${last.count} ${plural(last.count)} gesendet.` : last ? 'Senden hat nicht geklappt. Prüfe das Recht für Ernährung.' : 'Es gibt nichts zu senden.');
+        toast(last?.ok ? tr`${mealCount(last.count)} gesendet.` : last ? tr('Senden hat nicht geklappt. Prüfe das Recht für Ernährung.') : tr('Es gibt nichts zu senden.'));
         rerender();
       },
-    }, 'Jetzt senden'),
+    }, tr('Jetzt senden')),
   ];
 }
 
@@ -134,35 +134,35 @@ function card(s, client, rerender) {
   const h = s.health ?? {};
   const msg = el('div');
   const hint = el('div', { class: 'muted', style: 'margin:4px 0 12px' },
-    'In der Fitbit- bzw. Google-Health-App muss die Synchronisierung mit Health Connect eingeschaltet sein.');
+    tr('In der Fitbit- bzw. Google-Health-App muss die Synchronisierung mit Health Connect eingeschaltet sein.'));
 
   async function connect() {
     try {
       const granted = await client.connect();
       if (!granted.read.length) {
-        msg.replaceChildren(el('div', { class: 'note warn' }, 'Es wurden keine Werte freigegeben. Du kannst es jederzeit erneut versuchen.'));
+        msg.replaceChildren(el('div', { class: 'note warn' }, tr('Es wurden keine Werte freigegeben. Du kannst es jederzeit erneut versuchen.')));
         return;
       }
       // Neue oder andere Rechte: den Verlauf von vorn laden, sonst fehlen die neu freigegebenen Werte für die letzten 90 Tage.
       const before = JSON.stringify((await getSettings()).health?.granted ?? null);
       await saveHealth({ connected: true, granted, ...(before !== JSON.stringify(granted) ? { lastSyncAt: null } : {}) });
-      toast('Verbunden. Die Werte werden geladen.');
+      toast(tr('Verbunden. Die Werte werden geladen.'));
       rerender();
       const r = await runHealthSync({ force: true });
-      if (r === 'failed') toast('Die Werte konnten noch nicht geladen werden. Die App versucht es beim nächsten Öffnen erneut.');
+      if (r === 'failed') toast(tr('Die Werte konnten noch nicht geladen werden. Die App versucht es beim nächsten Öffnen erneut.'));
       rerender();
     } catch {
-      msg.replaceChildren(el('div', { class: 'note bad' }, 'Health Connect konnte nicht geöffnet werden.'));
+      msg.replaceChildren(el('div', { class: 'note bad' }, tr('Health Connect konnte nicht geöffnet werden.')));
     }
   }
 
   if (!h.connected) {
     return el('div', { class: 'card' },
       el('h2', { style: 'margin:0 0 6px' }, 'Health Connect'),
-      el('div', {}, 'Zeigt Schritte, verbrannte Kalorien, Ruhepuls, Schlaf, Gewicht und Fitbit-Trainings in der App. Die Werte bleiben auf dem Handy, außer du sicherst sie oder lässt „Zusammenhänge“ suchen.'),
+      el('div', {}, tr('Zeigt Schritte, verbrannte Kalorien, Ruhepuls, Schlaf, Gewicht und Fitbit-Trainings in der App. Die Werte bleiben auf dem Handy, außer du sicherst sie oder lässt „Zusammenhänge“ suchen.')),
       hint,
       msg,
-      el('button', { class: 'primary', style: 'width:100%', onClick: connect }, 'Verbinden'));
+      el('button', { class: 'primary', style: 'width:100%', onClick: connect }, tr('Verbinden')));
   }
 
   const send = el('input', { type: 'checkbox', checked: h.sendNutrition !== false });
@@ -171,10 +171,10 @@ function card(s, client, rerender) {
 
   return el('div', { class: 'card' },
     el('h2', { style: 'margin:0 0 6px' }, 'Health Connect'),
-    el('div', {}, 'Verbunden.'),
-    el('div', { class: 'muted', style: 'margin-top:4px' }, h.lastSyncAt ? `Letzter Abgleich: ${when(h.lastSyncAt)}` : 'Noch kein Abgleich.'),
+    el('div', {}, tr('Verbunden.')),
+    el('div', { class: 'muted', style: 'margin-top:4px' }, h.lastSyncAt ? tr`Letzter Abgleich: ${when(h.lastSyncAt)}` : tr('Noch kein Abgleich.')),
     hint,
-    el('label', { class: 'checkrow' }, send, el('span', {}, 'Gegessene Kalorien und Protein an Health Connect senden (jede Mahlzeit einzeln, 3 Stunden nach dem Eintragen)')),
+    el('label', { class: 'checkrow' }, send, el('span', {}, tr('Gegessene Kalorien und Protein an Health Connect senden (jede Mahlzeit einzeln, 3 Stunden nach dem Eintragen)'))),
     ...sendBlock(h, rerender),
     metricList(s, client, rerender),
     msg,
@@ -184,15 +184,15 @@ function card(s, client, rerender) {
         onClick: async (ev) => {
           ev.currentTarget.disabled = true;
           const r = await runHealthSync({ force: true });
-          toast(r === 'done' ? 'Abgeglichen.' : 'Der Abgleich hat nicht geklappt. Prüfe die Rechte in Health Connect.');
+          toast(r === 'done' ? tr('Abgeglichen.') : tr('Der Abgleich hat nicht geklappt. Prüfe die Rechte in Health Connect.'));
           rerender();
         },
-      }, 'Jetzt abgleichen'),
-      el('button', { class: 'btn', onClick: connect }, 'Rechte anfragen'),
-      el('button', { class: 'btn', onClick: () => client.openSettings() }, 'Health Connect öffnen'),
-      el('button', { class: 'btn', onClick: () => client.showPrivacy() }, 'Datenschutz'),
+      }, tr('Jetzt abgleichen')),
+      el('button', { class: 'btn', onClick: connect }, tr('Rechte anfragen')),
+      el('button', { class: 'btn', onClick: () => client.openSettings() }, tr('Health Connect öffnen')),
+      el('button', { class: 'btn', onClick: () => client.showPrivacy() }, tr('Datenschutz')),
       el('button', {
         class: 'btn danger wide',
-        onClick: async () => { await saveHealth({ connected: false }); toast('Getrennt. Gespeicherte Werte bleiben erhalten.'); rerender(); },
-      }, 'Trennen')));
+        onClick: async () => { await saveHealth({ connected: false }); toast(tr('Getrennt. Gespeicherte Werte bleiben erhalten.')); rerender(); },
+      }, tr('Trennen'))));
 }

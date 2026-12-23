@@ -2,6 +2,7 @@ import { el } from '../dom.js';
 import { getSettings, saveSettings } from '../db.js';
 import { BUILD, VERSION } from '../build-info.js';
 import { checkForUpdate, shouldCheck, shouldShow } from '../update-check.js';
+import { tr } from '../i18n.js';
 
 // Update-Hinweis der Android-App (siehe update-check.js). Prüft beim Start und bei der Rückkehr, höchstens alle 12 Stunden.
 // "Später" merkt sich die Version: Sie kommt nicht wieder, erst eine neuere.
@@ -22,9 +23,9 @@ function openLink(url) {
 function showBanner(update) {
   document.getElementById('app-update-banner')?.remove();
   const banner = el('div', { id: 'app-update-banner', class: 'toast', role: 'status', style: 'bottom:calc(env(safe-area-inset-bottom) + 160px)' },
-    el('span', {}, `${update.name} ist da`),
-    el('button', { onClick: () => { openLink(update.apkUrl); banner.remove(); } }, 'Laden'),
-    el('button', { onClick: async () => { await saveUpdate({ dismissedBuild: update.build }); banner.remove(); } }, 'Später'));
+    el('span', {}, tr`${update.name} ist da`),
+    el('button', { onClick: () => { openLink(update.apkUrl); banner.remove(); } }, tr('Laden')),
+    el('button', { onClick: async () => { await saveUpdate({ dismissedBuild: update.build }); banner.remove(); } }, tr('Später')));
   document.body.append(banner);
 }
 
@@ -41,16 +42,16 @@ export async function runUpdateCheck({ force = false, now = Date.now(), current 
 // Abschnitt in den Einstellungen: Nummer und Knopf zum Nachsehen.
 export function updateCard() {
   const msg = el('div', { class: 'muted', style: 'margin-top:8px' });
-  const button = el('button', { class: 'btn', style: 'width:100%;margin-top:12px' }, 'Nach Update suchen');
+  const button = el('button', { class: 'btn', style: 'width:100%;margin-top:12px' }, tr('Nach Update suchen'));
   button.addEventListener('click', async () => {
     button.disabled = true;
     msg.textContent = '';
     const r = await runUpdateCheck({ force: true });
-    msg.textContent = !r.ok ? `Das hat nicht geklappt: ${r.error}` : r.update ? `${r.update.name} gefunden.` : BUILD > 0 ? 'Du hast die neueste Version.' : 'Entwicklungsstand: Die Suche ist hier nicht aktiv.';
+    msg.textContent = !r.ok ? tr`Das hat nicht geklappt: ${r.error}` : r.update ? tr`${r.update.name} gefunden.` : BUILD > 0 ? tr('Du hast die neueste Version.') : tr('Entwicklungsstand: Die Suche ist hier nicht aktiv.');
     button.disabled = false;
   });
   return el('div', { class: 'card' },
-    el('h2', { style: 'margin:0 0 6px' }, 'App-Version'),
-    el('div', {}, BUILD > 0 ? `Version ${VERSION} (${BUILD})` : 'Entwicklungsstand'),
+    el('h2', { style: 'margin:0 0 6px' }, tr('App-Version')),
+    el('div', {}, BUILD > 0 ? `Version ${VERSION} (${BUILD})` : tr('Entwicklungsstand')),
     button, msg);
 }

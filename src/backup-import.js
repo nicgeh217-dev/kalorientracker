@@ -1,4 +1,5 @@
 import { parseBackup } from './backup.js';
+import { tr } from './i18n.js';
 
 // Liest eine Sicherungsdatei (Text) und ersetzt die Daten über `replace`. Wirft nie.
 export async function restoreFromText(text, replace) {
@@ -8,7 +9,7 @@ export async function restoreFromText(text, replace) {
   try {
     await replace(d);
   } catch {
-    return { ok: false, error: 'Der Import ist fehlgeschlagen. Deine bisherigen Daten sind unverändert.' };
+    return { ok: false, error: tr('Der Import ist fehlgeschlagen. Deine bisherigen Daten sind unverändert.') };
   }
   return { ok: true, counts: { meals: d.meals.length, products: d.products.length, weights: d.weights.length } };
 }

@@ -1,5 +1,6 @@
 import { el } from '../dom.js';
 import { METRICS, sleepPhasesText } from '../health-metrics.js';
+import { tr } from '../i18n.js';
 
 // Werte aus Health Connect (Fitbit, Google Health). Nur Zahlen, kein Ziel und keine Farbe für gut oder schlecht.
 // enabled: die in den Einstellungen eingeschalteten Werte (enabledMetrics).
@@ -13,12 +14,12 @@ export function bodyCard(day, enabled) {
   const phases = enabled.includes('sleep') ? sleepPhasesText(day) : null;
   if (!tiles.length) return null;
   return el('div', { class: 'card bodycard' },
-    el('div', { class: 'bodyhead' }, 'Körper'),
+    el('div', { class: 'bodyhead' }, tr('Körper')),
     el('div', { class: 'bodyrow' },
       ...tiles.map((t) => el('div', { class: 'bodyval' },
         el('div', { class: 'nval num' }, t.value, t.unit ? el('small', {}, t.unit) : null),
         el('div', { class: 'nname' }, t.label)))),
-    phases ? el('div', { class: 'bodyphases' }, `Schlafphasen: ${phases}`) : null);
+    phases ? el('div', { class: 'bodyphases' }, tr`Schlafphasen: ${phases}`) : null);
 }
 
 // Eine Zeile für die Tageskarte im Verlauf. null ohne Werte.

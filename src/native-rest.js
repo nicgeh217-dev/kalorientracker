@@ -1,3 +1,5 @@
+import { tr } from './i18n.js';
+
 // Pausenende als Benachrichtigung in der Android-App, damit es auch bei gesperrtem Handy ankommt.
 // Im Browser (PWA) passiert nichts. Fehler bleiben hier: Eine Benachrichtigung darf nie das Training stören.
 const ID = 7001;
@@ -20,7 +22,7 @@ export function restNotifier({ cap = globalThis.Capacitor, now = () => Date.now(
     let { display } = await call('checkPermissions');
     if (display !== 'granted' && display !== 'denied') ({ display } = await call('requestPermissions'));
     allowed = display === 'granted';
-    if (allowed) await call('createChannel', { id: CHANNEL, name: 'Pausen-Timer', description: 'Meldet das Ende einer Trainingspause', importance: 4, vibration: true });
+    if (allowed) await call('createChannel', { id: CHANNEL, name: 'Pausen-Timer', description: tr('Meldet das Ende einer Trainingspause'), importance: 4, vibration: true });
     return allowed;
   }
 
@@ -30,8 +32,8 @@ export function restNotifier({ cap = globalThis.Capacitor, now = () => Date.now(
       await call('schedule', {
         notifications: [{
           id: ID,
-          title: 'Pause vorbei',
-          body: 'Weiter mit dem nächsten Satz.',
+          title: tr('Pause vorbei'),
+          body: tr('Weiter mit dem nächsten Satz.'),
           channelId: CHANNEL,
           smallIcon: 'ic_stat_pause',
           schedule: { at: new Date(endAtMs).toISOString(), allowWhileIdle: true },

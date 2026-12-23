@@ -1,7 +1,7 @@
 import { localDateKey } from './logic.js';
 import { addDays } from './overview.js';
 import { fitbitTrainingDays } from './vitals.js';
-import { LOCALE } from './i18n.js';
+import { tr, LOCALE } from './i18n.js';
 
 // Zusammenhänge: Die App vergleicht auf dem Handy zwei Gruppen von Tagen und meldet nur deutliche Unterschiede.
 // Gemini bekommt nur diese Ergebnisse und formuliert sie freundlich. Gewicht ist bewusst nicht dabei.
@@ -80,24 +80,24 @@ export function computeFindings({ meals, vitals, workouts, days, todayKey, enabl
     ...(on('workouts') ? { workouts: v.workouts } : {}),
   }));
   const rows = dayTable({ meals, vitals: visible, workouts, days, todayKey });
-  const short = { label: 'nach Nächten unter 6 h', when: (r) => r.sleep < SHORT_NIGHT };
-  const long = { label: 'nach Nächten ab 7 h', when: (r) => r.sleep >= LONG_NIGHT };
+  const short = { label: tr('nach Nächten unter 6 h'), when: (r) => r.sleep < SHORT_NIGHT };
+  const long = { label: tr('nach Nächten ab 7 h'), when: (r) => r.sleep >= LONG_NIGHT };
   const withSteps = rows.filter((r) => r.steps != null && r.kcal != null).map((r) => r.steps);
   const stepMedian = withSteps.length ? Math.round(median(withSteps)) : null;
   const H = 1 / 60;
   const list = [
-    compare(rows.filter((r) => r.sleep != null), { id: 'sleep_kcal', text: 'Gegessene Kalorien nach kurzen und langen Nächten', unit: 'kcal', thresholds: [6, 7], a: short, b: long, value: (r) => r.kcal }),
+    compare(rows.filter((r) => r.sleep != null), { id: 'sleep_kcal', text: tr('Gegessene Kalorien nach kurzen und langen Nächten'), unit: 'kcal', thresholds: [6, 7], a: short, b: long, value: (r) => r.kcal }),
     stepMedian == null ? null : compare(rows.filter((r) => r.steps != null), {
-      id: 'steps_kcal', text: 'Gegessene Kalorien an Tagen mit vielen und wenigen Schritten', unit: 'kcal', thresholds: [stepMedian],
-      a: { label: `an Tagen mit mehr als ${fmt(stepMedian)} Schritten`, when: (r) => r.steps > stepMedian },
-      b: { label: `an Tagen mit weniger als ${fmt(stepMedian)} Schritten`, when: (r) => r.steps < stepMedian }, value: (r) => r.kcal,
+      id: 'steps_kcal', text: tr('Gegessene Kalorien an Tagen mit vielen und wenigen Schritten'), unit: 'kcal', thresholds: [stepMedian],
+      a: { label: tr`an Tagen mit mehr als ${fmt(stepMedian)} Schritten`, when: (r) => r.steps > stepMedian },
+      b: { label: tr`an Tagen mit weniger als ${fmt(stepMedian)} Schritten`, when: (r) => r.steps < stepMedian }, value: (r) => r.kcal,
     }),
-    compare(rows, { id: 'training_kcal', text: 'Gegessene Kalorien an Trainingstagen', unit: 'kcal', thresholds: [], a: { label: 'an Trainingstagen', when: (r) => r.trained }, b: { label: 'an Tagen ohne Training', when: (r) => !r.trained }, value: (r) => r.kcal }),
-    compare(rows, { id: 'training_protein', text: 'Gegessenes Protein an Trainingstagen', unit: 'g', thresholds: [], a: { label: 'an Trainingstagen', when: (r) => r.trained }, b: { label: 'an Tagen ohne Training', when: (r) => !r.trained }, value: (r) => r.protein }),
-    compare(rows, { id: 'training_sleep', text: 'Schlaf in der Nacht nach einem Trainingstag', unit: 'h', thresholds: [], a: { label: 'nach Trainingstagen', when: (r) => r.trained }, b: { label: 'nach Tagen ohne Training', when: (r) => !r.trained }, value: (r) => r.sleepNext, scale: H }),
-    compare(rows.filter((r) => r.lastHour != null), { id: 'late_sleep', text: 'Schlaf nach spätem Essen', unit: 'h', thresholds: [LATE_HOUR], a: { label: 'letzte Mahlzeit ab 21 Uhr', when: (r) => r.lastHour >= LATE_HOUR }, b: { label: 'letzte Mahlzeit vor 21 Uhr', when: (r) => r.lastHour < LATE_HOUR }, value: (r) => r.sleepNext, scale: H }),
-    compare(rows, { id: 'weekend_kcal', text: 'Gegessene Kalorien am Wochenende', unit: 'kcal', thresholds: [], a: { label: 'Samstag und Sonntag', when: (r) => r.weekend }, b: { label: 'Montag bis Freitag', when: (r) => !r.weekend }, value: (r) => r.kcal }),
-    compare(rows.filter((r) => r.sleep != null), { id: 'sleep_restinghr', text: 'Ruhepuls nach kurzen und langen Nächten', unit: 'bpm', thresholds: [6, 7], a: short, b: long, value: (r) => r.restingHr }),
+    compare(rows, { id: 'training_kcal', text: tr('Gegessene Kalorien an Trainingstagen'), unit: 'kcal', thresholds: [], a: { label: tr('an Trainingstagen'), when: (r) => r.trained }, b: { label: tr('an Tagen ohne Training'), when: (r) => !r.trained }, value: (r) => r.kcal }),
+    compare(rows, { id: 'training_protein', text: tr('Gegessenes Protein an Trainingstagen'), unit: 'g', thresholds: [], a: { label: tr('an Trainingstagen'), when: (r) => r.trained }, b: { label: tr('an Tagen ohne Training'), when: (r) => !r.trained }, value: (r) => r.protein }),
+    compare(rows, { id: 'training_sleep', text: tr('Schlaf in der Nacht nach einem Trainingstag'), unit: 'h', thresholds: [], a: { label: tr('nach Trainingstagen'), when: (r) => r.trained }, b: { label: tr('nach Tagen ohne Training'), when: (r) => !r.trained }, value: (r) => r.sleepNext, scale: H }),
+    compare(rows.filter((r) => r.lastHour != null), { id: 'late_sleep', text: tr('Schlaf nach spätem Essen'), unit: 'h', thresholds: [LATE_HOUR], a: { label: tr('letzte Mahlzeit ab 21 Uhr'), when: (r) => r.lastHour >= LATE_HOUR }, b: { label: tr('letzte Mahlzeit vor 21 Uhr'), when: (r) => r.lastHour < LATE_HOUR }, value: (r) => r.sleepNext, scale: H }),
+    compare(rows, { id: 'weekend_kcal', text: tr('Gegessene Kalorien am Wochenende'), unit: 'kcal', thresholds: [], a: { label: tr('Samstag und Sonntag'), when: (r) => r.weekend }, b: { label: tr('Montag bis Freitag'), when: (r) => !r.weekend }, value: (r) => r.kcal }),
+    compare(rows.filter((r) => r.sleep != null), { id: 'sleep_restinghr', text: tr('Ruhepuls nach kurzen und langen Nächten'), unit: 'bpm', thresholds: [6, 7], a: short, b: long, value: (r) => r.restingHr }),
   ];
   return list.filter(Boolean).sort((x, y) => y.pct - x.pct);
 }
@@ -122,12 +122,12 @@ export function checkHint(text, allowed) {
   return numbersIn(text).every((n) => [...allowed].some((a) => Math.abs(a - n) < 1e-9));
 }
 
-const UNIT_TEXT = { kcal: 'kcal', g: 'g', h: 'h', bpm: 'Schläge pro Minute' };
+const UNIT_TEXT = { kcal: 'kcal', g: 'g', h: 'h', bpm: tr('Schläge pro Minute') };
 
 // Ohne Gemini oder wenn kein Hinweis die Prüfung besteht: schlichte Sätze aus den Zahlen.
 export function fallbackSentences(findings) {
   return findings.map((f) => {
     const u = UNIT_TEXT[f.unit];
-    return `${f.text}: ${f.a.label} Ø ${fmt(f.a.mean, DIGITS[f.unit])} ${u}, ${f.b.label} Ø ${fmt(f.b.mean, DIGITS[f.unit])} ${u} (${f.a.n} und ${f.b.n} Tage).`;
+    return tr`${f.text}: ${f.a.label} Ø ${fmt(f.a.mean, DIGITS[f.unit])} ${u}, ${f.b.label} Ø ${fmt(f.b.mean, DIGITS[f.unit])} ${u} (${f.a.n} und ${f.b.n} Tage).`;
   });
 }

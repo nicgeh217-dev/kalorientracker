@@ -7,10 +7,10 @@ import { setJustLogged } from '../state.js';
 import { SLOTS, slotForTime } from '../slots.js';
 import { defaultAmount, quickAmounts, amountForBasisChange } from '../amount.js';
 import { describeUncertain } from '../uncertain.js';
-import { decimal } from '../i18n.js';
+import { tr, decimal } from '../i18n.js';
 
-const FIELDS = [['kcal', 'Kalorien (kcal)'], ['protein', 'Protein (g)'], ['carbs', 'Kohlenhydrate (g)'], ['fat', 'Fett (g)']];
-const EXTRA_FIELDS = [['fiber', 'Ballaststoffe (g)'], ['sugar', 'Zucker (g)']];
+const FIELDS = [['kcal', tr('Kalorien (kcal)')], ['protein', 'Protein (g)'], ['carbs', tr('Kohlenhydrate (g)')], ['fat', tr('Fett (g)')]];
+const EXTRA_FIELDS = [['fiber', tr('Ballaststoffe (g)')], ['sugar', tr('Zucker (g)')]];
 const de = (n) => decimal(n);
 
 // prefill: {name, basis, servingGrams, kcal, protein, carbs, fat, fiber?, sugar?, productId?, amount?} oder null (manuell)
@@ -39,21 +39,21 @@ export function openMealForm(prefill, opts = {}) {
   let amountTouched = Boolean(p.amount);
   let programmatic = false;
 
-  const name = el('input', { value: val(p.name), placeholder: 'z. B. Triangle Kimbap Thunfisch', 'aria-label': 'Name' });
+  const name = el('input', { value: val(p.name), placeholder: tr('z. B. Triangle Kimbap Thunfisch'), 'aria-label': 'Name' });
   const basis = el('select', {},
-    el('option', { value: 'perServing', selected: p.basis !== 'per100g', 'data-short': 'Pro Portion' }, 'Werte gelten pro Portion / Packung'),
-    el('option', { value: 'per100g', selected: p.basis === 'per100g', 'data-short': 'Pro 100 g' }, 'Werte gelten pro 100 g'));
-  const serving = el('input', { inputMode: 'decimal', value: val(p.servingGrams), placeholder: 'Gramm pro Portion (falls bekannt)' });
+    el('option', { value: 'perServing', selected: p.basis !== 'per100g', 'data-short': tr('Pro Portion') }, tr('Werte gelten pro Portion / Packung')),
+    el('option', { value: 'per100g', selected: p.basis === 'per100g', 'data-short': tr('Pro 100 g') }, tr('Werte gelten pro 100 g')));
+  const serving = el('input', { inputMode: 'decimal', value: val(p.servingGrams), placeholder: tr('Gramm pro Portion (falls bekannt)') });
   for (const [k, label] of [...FIELDS, ...EXTRA_FIELDS]) inputs[k] = el('input', { inputMode: 'decimal', value: val(p[k]), 'aria-label': label });
 
   const start = p.amount ?? defaultAmount({ basis: p.basis, servingGrams: p.servingGrams });
-  const amountValue = el('input', { inputMode: 'decimal', value: de(start.value), 'aria-label': 'Menge' });
+  const amountValue = el('input', { inputMode: 'decimal', value: de(start.value), 'aria-label': tr('Menge') });
   const amountUnit = el('select', {},
-    el('option', { value: 'servings', 'data-short': 'Portion' }, 'Portion(en) / Packung(en)'),
-    el('option', { value: 'g', 'data-short': 'Gramm' }, 'Gramm'));
+    el('option', { value: 'servings', 'data-short': tr('Portion') }, tr('Portion(en) / Packung(en)')),
+    el('option', { value: 'g', 'data-short': tr('Gramm') }, tr('Gramm')));
   amountUnit.value = start.unit === 'g' ? 'g' : 'servings';
 
-  const shortSlot = { breakfast: 'Frühstück', lunch: 'Mittag', dinner: 'Abend', snack: 'Snack' };
+  const shortSlot = { breakfast: tr('Frühstück'), lunch: tr('Mittag'), dinner: tr('Abend'), snack: 'Snack' };
   const slot = el('select', {}, ...SLOTS.map((s) => el('option', { value: s.id, 'data-short': shortSlot[s.id] }, s.label)));
   slot.value = opts.slot ?? meal?.slot ?? slotForTime(meal?.timestamp ?? timestampFor(dateKey));
 
@@ -64,17 +64,17 @@ export function openMealForm(prefill, opts = {}) {
   const summary = el('div', { class: 'fsum' });
   const preview = el('div', { class: 'fpreview' });
   const quick = el('div', { class: 'quick' });
-  const saveBtn = el('button', { class: 'primary', onClick: onSave }, 'Speichern');
+  const saveBtn = el('button', { class: 'primary', onClick: onSave }, tr('Speichern'));
 
   const markable = [['basis', basis], ['servingGrams', serving], ...Object.entries(inputs)];
 
   const editBox = el('div', {},
-    el('label', {}, 'Nährwerte gelten'), segmented(basis),
-    el('label', {}, 'Gramm pro Portion (optional)'), serving,
+    el('label', {}, tr('Nährwerte gelten')), segmented(basis),
+    el('label', {}, tr('Gramm pro Portion (optional)')), serving,
     el('div', { class: 'grid2' }, ...[...FIELDS, ...EXTRA_FIELDS].map(([k, label]) => el('div', {}, el('label', {}, label), inputs[k]))));
   editBox.hidden = compact && !hasGaps;
   const editBtn = el('button', { class: 'small ghost', type: 'button', style: 'margin-top:10px' }, '');
-  const syncEditBtn = () => { editBtn.textContent = editBox.hidden ? 'Werte bearbeiten' : 'Werte ausblenden'; };
+  const syncEditBtn = () => { editBtn.textContent = editBox.hidden ? tr('Werte bearbeiten') : tr('Werte ausblenden'); };
   editBtn.addEventListener('click', () => { editBox.hidden = !editBox.hidden; syncEditBtn(); });
   syncEditBtn();
 
@@ -99,21 +99,21 @@ export function openMealForm(prefill, opts = {}) {
     const { product, amount } = read();
     const errors = [];
     const issues = [];
-    if (!product.name) errors.push('Bitte einen Namen eingeben.');
-    if (product.kcal == null) errors.push('Kalorien fehlen.');
-    if (!amount.value || amount.value <= 0) errors.push('Bitte eine Menge größer als 0 eingeben.');
+    if (!product.name) errors.push(tr('Bitte einen Namen eingeben.'));
+    if (product.kcal == null) errors.push(tr('Kalorien fehlen.'));
+    if (!amount.value || amount.value <= 0) errors.push(tr('Bitte eine Menge größer als 0 eingeben.'));
     let scaledResult = null;
     if (!errors.length) {
       scaledResult = scaleNutrition(product, amount);
       if (scaledResult.error) {
-        errors.push('Für diese Umrechnung brauche ich die Gramm pro Portion. Bitte eintragen oder die Menge in passender Einheit wählen.');
+        errors.push(tr('Für diese Umrechnung brauche ich die Gramm pro Portion. Bitte eintragen oder die Menge in passender Einheit wählen.'));
       }
     }
     if (!isEstimate) { // Schätzungen sind per Definition ungenau: keine zusätzliche Bestätigung nötig
-      if (marked.size) issues.push(`Noch nicht geprüft: ${describeUncertain(marked)}.`);
-      if (web) issues.push('Die Werte stammen aus dem Netz. Vergleiche sie kurz mit der Packung oder Karte.');
+      if (marked.size) issues.push(tr`Noch nicht geprüft: ${describeUncertain(marked)}.`);
+      if (web) issues.push(tr('Die Werte stammen aus dem Netz. Vergleiche sie kurz mit der Packung oder Karte.'));
       for (const [k, label] of FIELDS.slice(1)) {
-        if (product[k] == null) issues.push(`${label.split(' (')[0]} fehlt und zählt als 0.`);
+        if (product[k] == null) issues.push(tr`${label.split(' (')[0]} fehlt und zählt als 0.`);
       }
       issues.push(...checkPlausibility(product));
     }
@@ -131,17 +131,17 @@ export function openMealForm(prefill, opts = {}) {
 
   function refresh() {
     issuesShown = false;
-    saveBtn.textContent = 'Speichern';
+    saveBtn.textContent = tr('Speichern');
     for (const [k] of FIELDS) inputs[k].classList.toggle('missing', touched && parseNum(inputs[k].value) == null);
     for (const [k, node] of markable) node.classList.toggle('unsure', marked.has(k));
     unsureNote.hidden = !marked.size;
-    if (marked.size) unsureNote.textContent = `Bitte prüfen: ${describeUncertain(marked)}. Die KI war sich hier nicht sicher.`;
+    if (marked.size) unsureNote.textContent = tr`Bitte prüfen: ${describeUncertain(marked)}. Die KI war sich hier nicht sicher.`;
     const v = validate();
     notes.replaceChildren(...(touched ? v.errors.map((e) => el('div', { class: 'note bad' }, e)) : []));
 
     const pr = v.product;
-    const basisText = pr.basis === 'per100g' ? 'pro 100 g' : 'pro Portion';
-    summary.textContent = pr.kcal == null ? '' : `Nährwerte ${basisText}: ${pr.kcal} kcal · ${nutrientsShort(pr)}`;
+    const basisText = pr.basis === 'per100g' ? tr('pro 100 g') : tr('pro Portion');
+    summary.textContent = pr.kcal == null ? '' : tr`Nährwerte ${basisText}: ${pr.kcal} kcal · ${nutrientsShort(pr)}`;
     summary.hidden = !compact;
 
     if (v.scaled) {
@@ -150,14 +150,14 @@ export function openMealForm(prefill, opts = {}) {
         el('div', { class: 'num kcalbig' }, `${isEstimate ? '~' : ''}${s.kcal}`, el('small', {}, ' kcal')),
         el('div', { class: 'muted' }, nutrientsLong(s)));
     } else {
-      preview.replaceChildren(el('div', { class: 'muted' }, 'Hier erscheint, was gespeichert wird.'));
+      preview.replaceChildren(el('div', { class: 'muted' }, tr('Hier erscheint, was gespeichert wird.')));
     }
     // Werte pro 100 g und die Menge noch auf der Voreinstellung: Erinnerung, damit nicht versehentlich 100 g statt der echten Menge eingetragen werden.
     const showHint = pr.basis === 'per100g' && amountUnit.value === 'g' && !amountTouched;
     amountHint.hidden = !showHint;
     portionHint.hidden = !(pr.basis === 'per100g' && amountUnit.value === 'servings' && pr.servingGrams > 0);
-    portionHint.textContent = portionHint.hidden ? '' : `1 Portion = ${gramText(pr.servingGrams)} g`;
-    if (showHint) amountHint.textContent = `Die Nährwerte gelten pro 100 g. Eingetragen sind ${amountValue.value} g. Passe die Menge an, wenn du weniger oder mehr gegessen hast (z. B. 40 g für einen Riegel).`;
+    portionHint.textContent = portionHint.hidden ? '' : tr`1 Portion = ${gramText(pr.servingGrams)} g`;
+    if (showHint) amountHint.textContent = tr`Die Nährwerte gelten pro 100 g. Eingetragen sind ${amountValue.value} g. Passe die Menge an, wenn du weniger oder mehr gegessen hast (z. B. 40 g für einen Riegel).`;
     drawQuick();
   }
 
@@ -176,7 +176,7 @@ export function openMealForm(prefill, opts = {}) {
       refresh();
       issuesShown = true; // refresh() setzt zurück, die Bestätigung gilt für diesen Klick
       notes.replaceChildren(...v.issues.map((i) => el('div', { class: 'note warn' }, i)));
-      saveBtn.textContent = 'Trotzdem speichern';
+      saveBtn.textContent = tr('Trotzdem speichern');
       // Kurz sperren, damit ein Doppeltipp die Warnung nicht überspringt.
       saveBtn.disabled = true;
       setTimeout(() => { saveBtn.disabled = false; }, 800);
@@ -200,7 +200,7 @@ export function openMealForm(prefill, opts = {}) {
       await onSaved?.();
     } catch {
       saveBtn.disabled = false;
-      notes.replaceChildren(el('div', { class: 'note bad' }, 'Speichern fehlgeschlagen (Speicher voll?). Bitte erneut versuchen.'));
+      notes.replaceChildren(el('div', { class: 'note bad' }, tr('Speichern fehlgeschlagen (Speicher voll?). Bitte erneut versuchen.')));
     }
   }
 
@@ -208,7 +208,7 @@ export function openMealForm(prefill, opts = {}) {
     await deleteMeal(meal.id);
     closeSheet();
     await refreshCurrent();
-    toast(`${meal.name} gelöscht`, 'Rückgängig', async () => { await restoreMeal(meal); refreshCurrent(); });
+    toast(tr`${meal.name} gelöscht`, tr('Rückgängig'), async () => { await restoreMeal(meal); refreshCurrent(); });
   }
 
   // Bezugsgröße gewechselt: Menge folgt mit, solange sie unberührt ist (sonst fehlt evtl. die Portionsgröße).
@@ -243,35 +243,35 @@ export function openMealForm(prefill, opts = {}) {
   for (const i of all) i.addEventListener('input', refresh);
 
   openSheet(
-    el('h1', {}, meal ? 'Mahlzeit bearbeiten' : prefill ? 'Mahlzeit prüfen' : 'Mahlzeit eintragen'),
-    dateKey !== today ? el('div', { class: 'note warn', style: 'margin-top:-4px' }, `${meal ? 'Mahlzeit von' : 'Wird eingetragen für'} ${dayLabel(dateKey)}, ${longDate(dateKey)}`) : null,
+    el('h1', {}, meal ? tr('Mahlzeit bearbeiten') : prefill ? tr('Mahlzeit prüfen') : tr('Mahlzeit eintragen')),
+    dateKey !== today ? el('div', { class: 'note warn', style: 'margin-top:-4px' }, `${meal ? tr('Mahlzeit von') : tr('Wird eingetragen für')} ${dayLabel(dateKey)}, ${longDate(dateKey)}`) : null,
     info ? el('div', { class: 'muted', style: 'margin:-8px 4px 8px' }, info) : null,
-    estimate ? estimateBanner(estimate, onRefine) : (isEstimate ? el('div', { class: 'muted', style: 'margin:-8px 4px 8px' }, '~ Dieser Eintrag ist eine Schätzung.') : null),
+    estimate ? estimateBanner(estimate, onRefine) : (isEstimate ? el('div', { class: 'muted', style: 'margin:-8px 4px 8px' }, tr('~ Dieser Eintrag ist eine Schätzung.')) : null),
     unsureNote,
-    web ? el('div', { class: 'note warn' }, `Aus dem Netz${web.sources.length ? ` (Quelle: ${web.sources.join(', ')})` : ''}. Vergleiche die Werte mit der Packung oder Karte, bevor du speicherst.`) : null,
-    basisUnknown ? el('div', { class: 'note warn' }, 'Die Bezugsgröße (pro Portion oder pro 100 g) wurde nicht erkannt. Bitte am Etikett prüfen.') : null,
+    web ? el('div', { class: 'note warn' }, tr`Aus dem Netz${web.sources.length ? tr` (Quelle: ${web.sources.join(', ')})` : ''}. Vergleiche die Werte mit der Packung oder Karte, bevor du speicherst.`) : null,
+    basisUnknown ? el('div', { class: 'note warn' }, tr('Die Bezugsgröße (pro Portion oder pro 100 g) wurde nicht erkannt. Bitte am Etikett prüfen.')) : null,
     el('label', {}, 'Name'), name,
     compact ? summary : null,
     compact ? editBtn : null,
     editBox,
-    el('label', {}, 'Mahlzeit'), segmented(slot),
-    el('label', {}, 'Gegessene Menge'),
+    el('label', {}, tr('Mahlzeit')), segmented(slot),
+    el('label', {}, tr('Gegessene Menge')),
     quick,
     amountValue, el('div', { style: 'height:8px' }), segmented(amountUnit),
     amountHint, portionHint,
     preview, notes,
     el('div', { class: 'actions' },
-      el('button', { class: 'btn', onClick: () => { onCancel?.(); closeSheet(); } }, 'Abbrechen'), saveBtn,
-      meal ? el('button', { class: 'btn danger wide', onClick: onDelete }, 'Löschen') : null));
+      el('button', { class: 'btn', onClick: () => { onCancel?.(); closeSheet(); } }, tr('Abbrechen')), saveBtn,
+      meal ? el('button', { class: 'btn danger wide', onClick: onDelete }, tr('Löschen')) : null));
   refresh();
 }
 
-const CONFIDENCE = { high: 'hohe Sicherheit', medium: 'mittlere Sicherheit', low: 'geringe Sicherheit, bitte genau prüfen' };
+const CONFIDENCE = { high: tr('hohe Sicherheit'), medium: tr('mittlere Sicherheit'), low: tr('geringe Sicherheit, bitte genau prüfen') };
 
 function estimateBanner({ confidence, note, kcalMin, kcalMax }, onRefine) {
   return el('div', { class: `note ${confidence === 'low' ? 'bad' : 'warn'}` },
-    el('b', {}, `Geschätzt${confidence ? ` (${CONFIDENCE[confidence]})` : ''}`),
+    el('b', {}, tr`Geschätzt${confidence ? ` (${CONFIDENCE[confidence]})` : ''}`),
     note ? el('div', {}, note) : null,
-    kcalMin != null && kcalMax != null ? el('div', {}, `Spanne: ${kcalMin}–${kcalMax} kcal. Passe unten die Menge an, wenn du nur einen Teil gegessen hast.`) : null,
-    onRefine ? el('button', { class: 'small ghost', style: 'margin-top:10px', onClick: onRefine }, 'Mit Hinweis neu schätzen') : null);
+    kcalMin != null && kcalMax != null ? el('div', {}, tr`Spanne: ${kcalMin}–${kcalMax} kcal. Passe unten die Menge an, wenn du nur einen Teil gegessen hast.`) : null,
+    onRefine ? el('button', { class: 'small ghost', style: 'margin-top:10px', onClick: onRefine }, tr('Mit Hinweis neu schätzen')) : null);
 }

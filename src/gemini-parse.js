@@ -1,4 +1,5 @@
 import { cleanUncertain } from './uncertain.js';
+import { tr } from './i18n.js';
 
 const BASES = ['per100g', 'perServing'];
 const CONFIDENCES = ['low', 'medium', 'high'];
@@ -41,16 +42,16 @@ function energyKcal(kcal, kj) {
 
 export function parseLabelResponse(apiJson) {
   const block = apiJson?.promptFeedback?.blockReason;
-  if (block) return { ok: false, error: `Die Anfrage wurde von Gemini blockiert (${block}).` };
+  if (block) return { ok: false, error: tr`Die Anfrage wurde von Gemini blockiert (${block}).` };
   const text = apiJson?.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('');
-  if (!text) return { ok: false, error: 'Gemini hat keine Antwort geliefert.' };
+  if (!text) return { ok: false, error: tr('Gemini hat keine Antwort geliefert.') };
   const obj = extractJson(text);
   if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) {
-    return { ok: false, error: 'Die Antwort von Gemini konnte nicht gelesen werden.' };
+    return { ok: false, error: tr('Die Antwort von Gemini konnte nicht gelesen werden.') };
   }
   const estimate = obj.source === 'estimate';
   const kcal = energyKcal(num(obj.kcal), num(obj.kj));
-  if (estimate && kcal == null) return { ok: false, error: 'Die Schätzung enthielt keine Kalorien. Bitte erneut versuchen oder manuell eintragen.' };
+  if (estimate && kcal == null) return { ok: false, error: tr('Die Schätzung enthielt keine Kalorien. Bitte erneut versuchen oder manuell eintragen.') };
   let kcalMin = num(obj.kcalMin);
   let kcalMax = num(obj.kcalMax);
   if (kcal == null || kcalMin == null || kcalMax == null || kcalMin > kcal || kcalMax < kcal) {
@@ -87,11 +88,11 @@ export function parseLabelResponse(apiJson) {
 export function parseLookupResponse(apiJson) {
   const obj = extractJson(responseText(apiJson));
   if (obj && typeof obj === 'object' && obj.found === false) {
-    return { ok: false, notFound: true, error: 'Im Netz habe ich dazu keine sicheren Nährwerte gefunden.' };
+    return { ok: false, notFound: true, error: tr('Im Netz habe ich dazu keine sicheren Nährwerte gefunden.') };
   }
   const parsed = parseLabelResponse(apiJson);
   if (!parsed.ok) return parsed;
-  if (parsed.label.kcal == null) return { ok: false, notFound: true, error: 'Im Netz habe ich keine Kalorienangabe dazu gefunden.' };
+  if (parsed.label.kcal == null) return { ok: false, notFound: true, error: tr('Im Netz habe ich keine Kalorienangabe dazu gefunden.') };
   const titles = (apiJson.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [])
     .map((c) => c?.web?.title)
     .filter((t) => typeof t === 'string' && t.trim());

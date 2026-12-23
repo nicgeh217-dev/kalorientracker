@@ -1,6 +1,7 @@
 import { addDays } from './overview.js';
 import { weekOf } from './week.js';
 import { daysBetween } from './pet.js';
+import { tr } from './i18n.js';
 
 // Eine Einheit dauert höchstens vier Stunden: Wer abends pausiert und morgens weitermacht, hat nicht 1440 Minuten trainiert.
 const MAX_DURATION_MIN = 240;
@@ -36,7 +37,7 @@ export function personalRecords(workouts, exercises) {
     const e1 = epley1RM(s.kg, s.reps);
     if (!e1) continue; // null (ungültig) und 0 (Körpergewicht) zählen nicht
     const cur = best.get(s.exerciseId);
-    if (!cur || e1 > cur.best1RM) best.set(s.exerciseId, { exerciseId: s.exerciseId, name: names.get(s.exerciseId)?.name ?? 'Übung', best1RM: e1, bestKg: s.kg, bestReps: s.reps });
+    if (!cur || e1 > cur.best1RM) best.set(s.exerciseId, { exerciseId: s.exerciseId, name: names.get(s.exerciseId)?.name ?? tr('Übung'), best1RM: e1, bestKg: s.kg, bestReps: s.reps });
   }
   return [...best.values()].sort((a, b) => b.best1RM - a.best1RM);
 }

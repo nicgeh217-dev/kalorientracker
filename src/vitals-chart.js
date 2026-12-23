@@ -1,5 +1,5 @@
 import { addDays } from './overview.js';
-import { dayMonth, LOCALE } from './i18n.js';
+import { tr, dayMonth, LOCALE } from './i18n.js';
 
 // Rechnen für die Diagramme der Körperwerte: Tagesreihe mit Lücken, ruhiges 7-Tage-Mittel, runde Achsenwerte.
 // Nur Zahlen zum Ansehen, keine Bewertung.
@@ -65,7 +65,7 @@ export function sleepStack(day) {
 export function pickText(dateKey, value, format) {
   const [y, m, d] = dateKey.split('-').map(Number);
   const wd = new Date(y, m - 1, d, 12).toLocaleDateString(LOCALE, { weekday: 'short' }).replace('.', '');
-  return `${wd}, ${dayMonth(dateKey)}: ${has(value) ? format(value) : 'kein Wert'}`;
+  return `${wd}, ${dayMonth(dateKey)}: ${has(value) ? format(value) : tr('kein Wert')}`;
 }
 
 // Mittel der 7 Tage vor dateKey (ohne den Tag selbst). null bei weniger als 3 Werten.
@@ -78,7 +78,7 @@ export function weekMean(vitals, value, dateKey) {
 // Ohne Linie: die 7 Tage vor dateKey, so benannt. null ohne genug Werte.
 export function meanStat({ mean, vitals, value, dateKey }) {
   const last = (mean ?? []).filter(has).at(-1);
-  if (last != null) return { value: last, label: 'Ø 7 Tage' };
+  if (last != null) return { value: last, label: tr('Ø 7 Tage') };
   const prev = weekMean(vitals, value, dateKey);
-  return prev == null ? null : { value: prev, label: 'Ø vorige 7 Tage' };
+  return prev == null ? null : { value: prev, label: tr('Ø vorige 7 Tage') };
 }

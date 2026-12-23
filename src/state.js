@@ -1,6 +1,6 @@
 import { localDateKey } from './logic.js';
 import { addDays } from './overview.js';
-import { LOCALE } from './i18n.js';
+import { tr, LOCALE } from './i18n.js';
 
 // Welcher Tag gerade angezeigt wird. null = "heute" (folgt dem Datum, auch über Mitternacht).
 const state = { dateKey: null };
@@ -14,9 +14,9 @@ export function setViewedDateKey(key) {
 
 export function dayLabel(dateKey) {
   const today = localDateKey(new Date());
-  if (dateKey === today) return 'Heute';
-  if (dateKey === addDays(today, -1)) return 'Gestern';
-  if (dateKey === addDays(today, -2)) return 'Vorgestern';
+  if (dateKey === today) return tr('Heute');
+  if (dateKey === addDays(today, -1)) return tr('Gestern');
+  if (dateKey === addDays(today, -2)) return tr('Vorgestern');
   const [y, m, d] = dateKey.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(LOCALE, { weekday: 'long' });
 }

@@ -1,3 +1,5 @@
+import { tr } from './i18n.js';
+
 // Strichcode-Scanner der Android-App (ML Kit über das Capacitor-Plugin). In der PWA im Browser gibt es ihn nicht.
 // Auf Android braucht der fertige Scanner-Dialog ein kleines Google-Modul. Es wird beim ersten Mal automatisch nachgeladen.
 
@@ -8,7 +10,7 @@ const defaultSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function call(cap, method, options) {
   if (cap?.nativePromise) return cap.nativePromise('BarcodeScanner', method, options);
   const fn = cap?.Plugins?.BarcodeScanner?.[method];
-  if (!fn) throw new Error('Der Strichcode-Scanner ist hier nicht verfügbar.');
+  if (!fn) throw new Error(tr('Der Strichcode-Scanner ist hier nicht verfügbar.'));
   return fn.call(cap.Plugins.BarcodeScanner, options);
 }
 
@@ -23,7 +25,7 @@ export async function scanBarcode({ cap = globalThis.Capacitor, sleep = defaultS
       await sleep(pollMs);
       ready = Boolean((await call(cap, 'isGoogleBarcodeScannerModuleAvailable')).available);
     }
-    if (!ready) throw new Error('Der Scanner konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es später noch einmal.');
+    if (!ready) throw new Error(tr('Der Scanner konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es später noch einmal.'));
   }
   try {
     const { barcodes } = await call(cap, 'scan', { formats: FORMATS });

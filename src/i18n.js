@@ -4,6 +4,7 @@ import { TEXTE, UEBUNGEN, TITEL } from './en.js';
 // auf Englisch steht die Übersetzung in en.js. tests/uebersetzung.test.js prüft, dass keine fehlt.
 //   tr('Heute')            fester Text
 //   tr`Noch ${n} kcal`     Text mit Werten, Schlüssel "Noch {0} kcal"
+//   tr('Tag', 'Serie')     dasselbe deutsche Wort mit eigener Übersetzung, Schlüssel "Tag [Serie]"
 const STORE_KEY = 'sprache';
 
 // Auswahl aus den Einstellungen, sonst die Sprache des Handys. Deutsch bleibt Deutsch, alle anderen bekommen Englisch.
@@ -55,8 +56,13 @@ export function translate(texts, key, values) {
   return lookup(texts, key).replace(/\{(\d+)\}/g, (all, i) => (Number(i) < values.length ? String(values[i]) : all));
 }
 
+function byContext(text, context) {
+  const special = `${text} [${context}]`;
+  return context && Object.hasOwn(TEXTE, special) ? TEXTE[special] : lookup(TEXTE, text);
+}
+
 export function tr(text, ...values) {
-  if (typeof text === 'string') return ENGLISH ? lookup(TEXTE, text) : text;
+  if (typeof text === 'string') return ENGLISH ? byContext(text, values[0]) : text;
   if (!ENGLISH) return String.raw({ raw: text }, ...values);
   return translate(TEXTE, text.reduce((all, part, i) => `${all}{${i - 1}}${part}`), values);
 }

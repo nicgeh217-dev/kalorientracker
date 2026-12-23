@@ -1,4 +1,5 @@
 import { fullName } from './product-name.js';
+import { tr } from './i18n.js';
 
 // Strichcodes (EAN/UPC): prüfen, vergleichen, Produkte finden und bei Open Food Facts nachschlagen.
 
@@ -74,14 +75,14 @@ export function parseOpenFoodFacts(json) {
 
 export async function lookupOpenFoodFacts(code, fetchFn = (...a) => fetch(...a)) {
   const barcode = normalizeBarcode(code);
-  if (!barcode) return { ok: false, error: 'Das ist kein gültiger Strichcode.' };
+  if (!barcode) return { ok: false, error: tr('Das ist kein gültiger Strichcode.') };
   try {
     const res = await fetchFn(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity,product_quantity`);
     if (res.status === 404) return { ok: false, notFound: true };
-    if (!res.ok) return { ok: false, error: `Open Food Facts hat mit Fehler ${res.status} geantwortet.` };
+    if (!res.ok) return { ok: false, error: tr`Open Food Facts hat mit Fehler ${res.status} geantwortet.` };
     const label = parseOpenFoodFacts(await res.json());
     return label ? { ok: true, label } : { ok: false, notFound: true };
   } catch {
-    return { ok: false, error: 'Keine Verbindung zum Internet oder zu Open Food Facts.' };
+    return { ok: false, error: tr('Keine Verbindung zum Internet oder zu Open Food Facts.') };
   }
 }

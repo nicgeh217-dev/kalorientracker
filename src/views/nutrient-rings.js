@@ -1,7 +1,7 @@
 import { el } from '../dom.js';
 import { ringProgress } from '../nutrients.js';
 import { foodIconSvg } from './food-icons.js';
-import { decimal } from '../i18n.js';
+import { tr, decimal } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R = 26;
@@ -37,8 +37,8 @@ function ring(color, progress, animateTo = null) {
 // value: Gramm oder null (unbekannt, z. B. alte Einträge ohne Ballaststoffe); target: Gramm oder null (kein Richtwert).
 export function nutrientTile({ nutrient, value, target, from }) {
   const hasTarget = target != null && target > 0;
-  const hint = !hasTarget ? '' : nutrient.id === 'sugar' ? `max. ${target} g` : `von ${target} g`;
-  return el('div', { class: 'ntile', role: 'group', style: `--nc:${nutrient.color}`, 'aria-label': `${nutrient.label}: ${value == null ? 'unbekannt' : `${de(value)} g`}${hint ? `, ${hint}` : ''}` },
+  const hint = !hasTarget ? '' : nutrient.id === 'sugar' ? `max. ${target} g` : tr`von ${target} g`;
+  return el('div', { class: 'ntile', role: 'group', style: `--nc:${nutrient.color}`, 'aria-label': `${nutrient.label}: ${value == null ? tr('unbekannt') : `${de(value)} g`}${hint ? `, ${hint}` : ''}` },
     el('div', { class: 'nring' },
       ring(nutrient.color, ringProgress(from !== undefined ? from : value, target), from !== undefined ? ringProgress(value, target) : null),
       el('div', { class: 'nicon' }, foodIconSvg(ICON[nutrient.id], 22))),

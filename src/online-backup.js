@@ -2,6 +2,7 @@ import { buildBackup } from './backup.js';
 import { restoreFromText } from './backup-import.js';
 import { encryptText, decryptText } from './crypto-backup.js';
 import { createGist, updateGist, readGist } from './gist.js';
+import { tr } from './i18n.js';
 
 const DAY_MS = 24 * 3600 * 1000;
 export const MIN_PASSPHRASE = 8;
@@ -39,7 +40,7 @@ const saveConfig = async (deps, patch) => {
 
 export async function runOnlineBackup(deps) {
   const config = (await deps.getSettings()).onlineBackup;
-  if (!config?.token || !config?.gistId || !config?.passphrase) return { ok: false, error: 'Die Online-Sicherung ist nicht eingerichtet.' };
+  if (!config?.token || !config?.gistId || !config?.passphrase) return { ok: false, error: tr('Die Online-Sicherung ist nicht eingerichtet.') };
   try {
     const { data, content } = await encryptedBackup(deps, config.passphrase);
     const r = await updateGist(config.token, config.gistId, content, deps.fetchFn);
@@ -50,8 +51,8 @@ export async function runOnlineBackup(deps) {
     await saveConfig(deps, { lastAt: deps.now(), lastFingerprint: dataFingerprint(data), lastError: null });
     return { ok: true };
   } catch {
-    await saveConfig(deps, { lastError: 'Die Sicherung konnte nicht erstellt werden.' });
-    return { ok: false, error: 'Die Sicherung konnte nicht erstellt werden.' };
+    await saveConfig(deps, { lastError: tr('Die Sicherung konnte nicht erstellt werden.') });
+    return { ok: false, error: tr('Die Sicherung konnte nicht erstellt werden.') };
   }
 }
 
@@ -69,8 +70,8 @@ export async function maybeAutoBackup(deps) {
 }
 
 export async function setupOnlineBackup(deps, { token, passphrase }) {
-  if (!token?.trim()) return { ok: false, error: 'Bitte ein GitHub-Token eingeben.' };
-  if ((passphrase ?? '').length < MIN_PASSPHRASE) return { ok: false, error: `Das Passwort braucht mindestens ${MIN_PASSPHRASE} Zeichen.` };
+  if (!token?.trim()) return { ok: false, error: tr('Bitte ein GitHub-Token eingeben.') };
+  if ((passphrase ?? '').length < MIN_PASSPHRASE) return { ok: false, error: tr`Das Passwort braucht mindestens ${MIN_PASSPHRASE} Zeichen.` };
   const { data, content } = await encryptedBackup(deps, passphrase);
   const r = await createGist(token.trim(), content, deps.fetchFn);
   if (!r.ok) return r;

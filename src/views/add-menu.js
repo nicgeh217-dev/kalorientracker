@@ -5,6 +5,7 @@ import { showView } from '../nav.js';
 import { openWorkout } from './workout.js';
 import { isNativeApp } from '../native-camera.js';
 import { startBarcodeScan } from './barcode-flow.js';
+import { tr } from '../i18n.js';
 
 // Linien-Symbole (24er Raster), gleiche Strichstärke für alle.
 const ICONS = {
@@ -37,18 +38,18 @@ export function openAddMenu() {
   }, el('span', { class: 'aticon' }, icon(name)), el('b', {}, title), sub ? el('span', { class: 'atsub' }, sub) : null);
 
   openSheet(
-    el('h1', {}, 'Eintragen'),
+    el('h1', {}, tr('Eintragen')),
     el('div', { class: 'addgrid' },
-      tile('camera', 'Foto aufnehmen', 'Essen oder Nährwerttabelle', () => startScanWithPicker({ camera: true }), isNativeApp() ? true : 'full'),
-      isNativeApp() ? tile('barcode', 'Strichcode', 'Produkt sofort finden', () => startBarcodeScan(), true) : null,
-      tile('gallery', 'Aus Galerie', null, () => startScanWithPicker({ camera: false })),
-      tile('text', 'Beschreiben', null, () => startDescribe()),
-      tile('box', 'Produkte', null, () => showView('products')),
-      tile('pencil', 'Manuell', null, () => openMealForm(null)),
-      tile('scale', 'Gewicht', null, async () => {
+      tile('camera', tr('Foto aufnehmen'), tr('Essen oder Nährwerttabelle'), () => startScanWithPicker({ camera: true }), isNativeApp() ? true : 'full'),
+      isNativeApp() ? tile('barcode', tr('Strichcode'), tr('Produkt sofort finden'), () => startBarcodeScan(), true) : null,
+      tile('gallery', tr('Aus Galerie'), null, () => startScanWithPicker({ camera: false })),
+      tile('text', tr('Beschreiben'), null, () => startDescribe()),
+      tile('box', tr('Produkte'), null, () => showView('products')),
+      tile('pencil', tr('Manuell'), null, () => openMealForm(null)),
+      tile('scale', tr('Gewicht'), null, async () => {
         await showView('weight');
         document.querySelector('#view-weight input[inputmode="decimal"]')?.focus();
       }),
       tile('dumbbell', 'Training', null, () => openWorkout({}))),
-    el('div', { class: 'actions' }, el('button', { class: 'btn wide', onClick: closeSheet }, 'Abbrechen')));
+    el('div', { class: 'actions' }, el('button', { class: 'btn wide', onClick: closeSheet }, tr('Abbrechen'))));
 }

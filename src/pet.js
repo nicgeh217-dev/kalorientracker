@@ -1,15 +1,16 @@
 // Fuchs-Begleiter: reine Logik. Der Zustand wird immer aus den Einträgen abgeleitet (nichts extra gespeichert).
 // Grundregel: Der Fuchs reagiert nur darauf, OB du einträgst, nie darauf, wie viel du isst oder ob du abnimmst.
 import { addDays } from './overview.js';
+import { tr } from './i18n.js';
 
 export const THRESHOLDS = [3, 7, 14, 30, 60]; // Tracking-Tage für Stufe 1..5
 export const MILESTONES = [3, 7, 14, 30, 60, 100]; // Serien, die gefeiert werden
 export const ACCESSORIES = [
-  { id: 'scarf', label: 'Halstuch' },
-  { id: 'beanie', label: 'Mütze' },
-  { id: 'glasses', label: 'Brille' },
-  { id: 'crown', label: 'Krone' },
-  { id: 'cape', label: 'Umhang' },
+  { id: 'scarf', label: tr('Halstuch') },
+  { id: 'beanie', label: tr('Mütze') },
+  { id: 'glasses', label: tr('Brille') },
+  { id: 'crown', label: tr('Krone') },
+  { id: 'cape', label: tr('Umhang') },
 ];
 
 const dayNumber = (key) => {
@@ -76,19 +77,19 @@ export function petMood({ todayCount, hour, daysSinceLast, streakCurrent, weight
 }
 
 export const MESSAGE_BANK = {
-  welcome: ['Hallo, ich bin {name}. Trag dein erstes Essen ein, dann sind wir ein Team.'],
+  welcome: [tr('Hallo, ich bin {name}. Trag dein erstes Essen ein, dann sind wir ein Team.')],
   curious: {
-    morning: ['Guten Morgen. Schon gefrühstückt? Zeig mal.', 'Morgen. Ein kurzer Eintrag fürs Frühstück, ja?', 'Hallo, Frühaufsteher. Was gab es zum Start in den Tag?'],
-    noon: ['Mittagszeit. Was gab es bei dir?', 'Na, schon Pause? Trag dein Mittagessen kurz ein.', 'Zeit für einen Eintrag, ich bin neugierig.'],
-    afternoon: ['Schon etwas gegessen? Ein kurzer Eintrag genügt.', 'Snack-Zeit? Ich merke mir alles für dich.', 'Kleiner Check: Fehlt noch ein Eintrag von heute?'],
-    evening: ['Abendessen dran? Dann trag den Tag gleich ein.', 'Guten Abend. Fehlt heute noch ein Eintrag?', 'Gleich ist Feierabend. Kurz alles eintragen?'],
+    morning: [tr('Guten Morgen. Schon gefrühstückt? Zeig mal.'), tr('Morgen. Ein kurzer Eintrag fürs Frühstück, ja?'), tr('Hallo, Frühaufsteher. Was gab es zum Start in den Tag?')],
+    noon: [tr('Mittagszeit. Was gab es bei dir?'), tr('Na, schon Pause? Trag dein Mittagessen kurz ein.'), tr('Zeit für einen Eintrag, ich bin neugierig.')],
+    afternoon: [tr('Schon etwas gegessen? Ein kurzer Eintrag genügt.'), tr('Snack-Zeit? Ich merke mir alles für dich.'), tr('Kleiner Check: Fehlt noch ein Eintrag von heute?')],
+    evening: [tr('Abendessen dran? Dann trag den Tag gleich ein.'), tr('Guten Abend. Fehlt heute noch ein Eintrag?'), tr('Gleich ist Feierabend. Kurz alles eintragen?')],
   },
-  happy: ['Lecker, danke fürs Eintragen.', 'Das macht Spaß. Weiter so.', 'Notiert. Ich bin zufrieden.'],
-  proudStreak: ['{streak} Tage in Folge. Das Tracken sitzt.', '{streak} Tage am Stück, ich bin stolz auf dich.'],
-  proudWeight: ['Gewicht eingetragen, gut gemacht.', 'Danke fürs Wiegen und Eintragen.'],
-  miss: ['Schön, dass du da bist. Ich habe dich vermisst.', 'Willkommen zurück. Ein kleiner Eintrag reicht für den Neustart.', 'Da bist du ja wieder. Kein Stress, wir fangen einfach neu an.'],
-  sleepingLogged: ['Zzz … Gute Nacht.', 'Zzz … bis morgen.'],
-  sleepingMissing: ['Zzz … Falls noch ein Eintrag fehlt: kurz nachtragen, dann schlafe ich gut.', 'Zzz … Du kannst heute noch etwas nachtragen. Gute Nacht.'],
+  happy: [tr('Lecker, danke fürs Eintragen.'), tr('Das macht Spaß. Weiter so.'), tr('Notiert. Ich bin zufrieden.')],
+  proudStreak: [tr('{streak} Tage in Folge. Das Tracken sitzt.'), tr('{streak} Tage am Stück, ich bin stolz auf dich.')],
+  proudWeight: [tr('Gewicht eingetragen, gut gemacht.'), tr('Danke fürs Wiegen und Eintragen.')],
+  miss: [tr('Schön, dass du da bist. Ich habe dich vermisst.'), tr('Willkommen zurück. Ein kleiner Eintrag reicht für den Neustart.'), tr('Da bist du ja wieder. Kein Stress, wir fangen einfach neu an.')],
+  sleepingLogged: [tr('Zzz … Gute Nacht.'), tr('Zzz … bis morgen.')],
+  sleepingMissing: [tr('Zzz … Falls noch ein Eintrag fehlt: kurz nachtragen, dann schlafe ich gut.'), tr('Zzz … Du kannst heute noch etwas nachtragen. Gute Nacht.')],
 };
 
 // Deterministisch: gleicher Tag und gleiche Tageszeit -> gleicher Spruch (kein Flackern beim Neuzeichnen).

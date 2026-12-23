@@ -1,4 +1,5 @@
 import { addDays } from './overview.js';
+import { tr } from './i18n.js';
 
 // Sieben Tage, Montag bis Sonntag, die den Tag enthalten.
 export function weekOf(dateKey) {
@@ -10,7 +11,7 @@ export function weekOf(dateKey) {
 
 export const shiftWeek = (dateKey, n) => addDays(dateKey, n * 7);
 
-const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const MONTHS = [tr('Januar'), tr('Februar'), tr('März'), 'April', tr('Mai'), tr('Juni'), tr('Juli'), 'August', 'September', tr('Oktober'), 'November', tr('Dezember')];
 const dayOf = (key) => Number(key.slice(8, 10));
 const monthOf = (key) => MONTHS[Number(key.slice(5, 7)) - 1];
 
@@ -18,8 +19,8 @@ export function weekTitle(dateKey) {
   const days = weekOf(dateKey);
   const [first, last] = [days[0], days[6]];
   return monthOf(first) === monthOf(last)
-    ? `Woche vom ${dayOf(first)}. bis ${dayOf(last)}. ${monthOf(last)}`
-    : `Woche vom ${dayOf(first)}. ${monthOf(first)} bis ${dayOf(last)}. ${monthOf(last)}`;
+    ? tr`Woche vom ${dayOf(first)}. bis ${dayOf(last)}. ${monthOf(last)}`
+    : tr`Woche vom ${dayOf(first)}. ${monthOf(first)} bis ${dayOf(last)}. ${monthOf(last)}`;
 }
 
 // Rückblick auf eine Woche: nur Zahlen zum Mitzählen. Bewusst ohne Ziel, Prozent oder Vergleich, damit nichts bewertet wird.

@@ -13,7 +13,7 @@ import { deadlineRows, tasksBlock } from './tasks-ui.js';
 import { calendarClient } from '../native-calendar.js';
 import { loadMail, mailBlock } from './mail-ui.js';
 import { dayWindow, eventsForDay, eventTime, nextUp } from '../agenda.js';
-import { trTitle, LOCALE } from '../i18n.js';
+import { tr, trTitle, LOCALE } from '../i18n.js';
 
 // Übersicht (nur Android-App): ein Blick am Tag auf Termine, Fristen, Aufgaben und Körper.
 const num = (n) => n.toLocaleString(LOCALE);
@@ -77,7 +77,7 @@ function nextCard(up) {
 function tomorrowBlock(events, tasks, tomorrowKey) {
   if (!events.length && !tasks.length) return null;
   return el('div', {},
-    el('h2', {}, 'Morgen'),
+    el('h2', {}, tr('Morgen')),
     eventsCard(events, tomorrowKey),
     tasks.length ? el('div', { class: 'card dtasks' }, ...tasks.map((t) => el('div', { class: 'dtask' }, el('span', { class: 'tt' }, t.title)))) : null);
 }
@@ -85,11 +85,11 @@ function tomorrowBlock(events, tasks, tomorrowKey) {
 function weekCard(w) {
   if (!w) return null;
   const lines = [
-    w.avgKcal != null ? `Ø ${num(w.avgKcal)} kcal${w.goal ? ` (Ziel ${num(w.goal)})` : ''}` : null,
-    w.trainDays ? `${w.trainDays} von 7 Tagen trainiert` : null,
-    w.avgSleepMin != null ? `Ø Schlaf ${formatSleep(w.avgSleepMin)}` : null,
+    w.avgKcal != null ? tr`Ø ${num(w.avgKcal)} kcal${w.goal ? tr` (Ziel ${num(w.goal)})` : ''}` : null,
+    w.trainDays ? tr`${w.trainDays} von 7 Tagen trainiert` : null,
+    w.avgSleepMin != null ? tr`Ø Schlaf ${formatSleep(w.avgSleepMin)}` : null,
   ].filter(Boolean);
-  return el('div', { class: 'card dweek' }, el('div', { class: 'muted' }, 'Letzte 7 Tage'), ...lines.map((l) => el('div', {}, l)));
+  return el('div', { class: 'card dweek' }, el('div', { class: 'muted' }, tr('Letzte 7 Tage')), ...lines.map((l) => el('div', {}, l)));
 }
 
 export async function renderDashboard() {
@@ -124,18 +124,18 @@ export async function renderDashboard() {
   const next = nextCard(nextUp(events, now.getTime(), todayKey));
   scheduleRedraw(events, todayKey, next);
   mount(root,
-    el('div', { class: 'dayhead' }, el('div', {}, el('div', { class: 'eyebrow' }, longDate(todayKey)), el('h1', {}, 'Übersicht'))),
+    el('div', { class: 'dayhead' }, el('div', {}, el('div', { class: 'eyebrow' }, longDate(todayKey)), el('h1', {}, tr('Übersicht')))),
     next,
-    el('h2', {}, 'Heute'),
+    el('h2', {}, tr('Heute')),
     agenda, deadlines,
-    agenda || deadlines ? null : el('div', { class: 'card muted' }, 'Heute nichts Festes.'),
+    agenda || deadlines ? null : el('div', { class: 'card muted' }, tr('Heute nichts Festes.')),
     tasksBlock({ tasks, todayKey, onChange }),
     mailBlock(mail),
     tomorrow,
-    el('h2', {}, 'Körper'),
+    el('h2', {}, tr('Körper')),
     bodyTiles({ day, vitals, enabled, dateKey: todayKey }),
-    el('button', { type: 'button', class: 'card dashbody', 'aria-label': 'Ernährung von heute öffnen', onClick: () => showView('today') },
-      el('div', {}, el('b', {}, num(sum.kcal)), sum.goal ? ` von ${num(sum.goal)} kcal gegessen` : ' kcal gegessen'),
-      el('div', { class: 'muted' }, sum.training.length ? `Training: ${sum.training.map(trTitle).join(', ')}` : 'Heute noch kein Training.')),
+    el('button', { type: 'button', class: 'card dashbody', 'aria-label': tr('Ernährung von heute öffnen'), onClick: () => showView('today') },
+      el('div', {}, el('b', {}, num(sum.kcal)), sum.goal ? tr` von ${num(sum.goal)} kcal gegessen` : tr(' kcal gegessen')),
+      el('div', { class: 'muted' }, sum.training.length ? tr`Training: ${sum.training.map(trTitle).join(', ')}` : tr('Heute noch kein Training.'))),
     weekCard(week));
 }
