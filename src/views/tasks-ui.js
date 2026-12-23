@@ -117,7 +117,7 @@ export function openTaskForm(task, onChange) {
   openSheet(
     sheetHead(task ? tr('Aufgabe bearbeiten') : tr('Neue Aufgabe')),
     el('label', {}, tr('Titel')), title,
-    el('label', {}, tr('Datum')), el('div', { class: 'quick', style: 'flex-wrap:wrap' }, ...chips), date,
+    el('label', {}, tr('Datum')), el('div', { class: 'quick words' }, ...chips), date,
     el('label', {}, tr('Notiz')), note,
     msg,
     el('div', { class: 'actions' },

@@ -171,7 +171,7 @@ export async function renderToday() {
           goal
             ? el('div', { class: 'hs-row' },
                 el('div', {}, el('b', {}, String(t.kcal)), tr('gegessen')),
-                el('div', {}, el('b', {}, String(goal)), tr('Ziel')))
+                el('div', {}, el('b', {}, String(goal)), tr('Ziel', 'Karte')))
             : el('div', { class: 'note warn', style: 'margin:0' }, tr('Noch kein Ziel. '),
                 el('a', { href: '#', onClick: (e) => { e.preventDefault(); showView('settings'); } }, tr('Jetzt festlegen'))))),
       macroBars({ nutrientValue, targets, onOpen: () => openNutrientSheet({ nutrientValue, targets }) })),

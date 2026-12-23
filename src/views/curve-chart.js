@@ -1,5 +1,5 @@
 import { el } from '../dom.js';
-import { tr } from '../i18n.js';
+import { tr, dayMonth } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs = {}, text = null) => {
@@ -8,7 +8,6 @@ const sv = (tag, attrs = {}, text = null) => {
   if (text != null) n.textContent = text;
   return n;
 };
-const shortDay = (dateKey) => dateKey.slice(5).split('-').reverse().map(Number).join('.') + '.';
 
 // Verlauf einer Übung oder eines Körperwerts. Zeigt nur den Verlauf, keine Farbe sagt "besser" oder "schlechter".
 // opts.accent: Farbe der Linie (CSS-Wert, z. B. var(--c-sleep)), dazu eine sanfte Fläche darunter. Ohne bleibt es orange wie bisher.
@@ -38,8 +37,8 @@ export function curveChart(points, { accent = null, range = null, label = tr('Ve
     sv('polyline', { points: line, fill: 'none', ...color, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
     // Mit Akzent: nur der letzte Tag als Punkt (ruhiger bei 30 Tagen), sonst jeder Tag wie bisher.
     ...points.map((p, i) => (accent && i < points.length - 1 ? null : sv('circle', { cx: x(i), cy: y(p.value), r: accent ? 5 : 4, ...dot }))).filter(Boolean),
-    sv('text', { x: pad.l, y: H - 4, class: 'ct' }, shortDay(points[0].dateKey)),
-    sv('text', { x: W - pad.r, y: H - 4, class: 'ct', 'text-anchor': 'end' }, shortDay(points.at(-1).dateKey)));
+    sv('text', { x: pad.l, y: H - 4, class: 'ct' }, dayMonth(points[0].dateKey)),
+    sv('text', { x: W - pad.r, y: H - 4, class: 'ct', 'text-anchor': 'end' }, dayMonth(points.at(-1).dateKey)));
   return svg;
 }
 

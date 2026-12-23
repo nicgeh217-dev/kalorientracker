@@ -86,7 +86,8 @@ test('Tage, Wochen, Fristen und Termine', () => {
   const day = logic.localDateKey(new Date());
   assert.match(state.dayHeading(day), /^Today, \w+day, \w+ \d+$/);
   const at = (h, m = 0) => new Date(2026, 11, 23, h, m).getTime();
-  assert.match(agenda.eventTime({ begin: at(14), end: at(15, 30) }, '2026-12-23'), /^2:00\sPM–3:30\sPM$/);
+  assert.equal(agenda.eventTime({ begin: at(14), end: at(15, 30) }, '2026-12-23'), '2:00–3:30\u00a0PM');
+  assert.equal(agenda.eventTime({ begin: at(11, 30), end: at(12, 15) }, '2026-12-23'), '11:30\u00a0AM–12:15\u00a0PM');
   assert.equal(agenda.eventTime({ begin: at(0), end: at(24) }, '2026-12-23'), 'all day');
   assert.equal(agenda.untilText(130 * 60000), 'in 2 h 10 min');
   assert.equal(mail.mailTime(at(9) - 86400000, at(9)), 'yesterday');

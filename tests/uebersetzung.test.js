@@ -69,3 +69,14 @@ test('alle Übungen, Muskelgruppen und Trainingsarten sind übersetzt oder heiß
   const english = [...new Set(names)].map((n) => UEBUNGEN[n] ?? n);
   assert.equal(new Set(english).size, english.length, 'zwei Übungen hätten auf Englisch denselben Namen');
 });
+
+test('Datum und Prozent kommen überall aus i18n.js, nie fest auf Deutsch gebaut', () => {
+  const fixed = [];
+  for (const file of sourceFiles()) {
+    fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
+      if (/^\s*\/\//.test(line)) return;
+      if (/reverse\(\)[^;]*join\('\.'\)|slice\(8, 10\) \+ '\.'|\} %`/.test(line) && !/tr`/.test(line)) fixed.push(`${file}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(fixed, []);
+});

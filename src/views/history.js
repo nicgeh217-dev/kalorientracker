@@ -18,7 +18,7 @@ import { openWorkout } from './workout.js';
 import { showView } from '../nav.js';
 import { setViewedDateKey, dayLabel, dayHeading } from '../state.js';
 import { weekStrip } from './week-strip.js';
-import { tr, trExercise, trTitle, decimal, dayMonth, LOCALE } from '../i18n.js';
+import { tr, trExercise, trTitle, decimal, dayMonth, percent, LOCALE } from '../i18n.js';
 
 const BAR_AREA = 80; // px Höhe für Balken in der Wochenansicht
 
@@ -225,7 +225,7 @@ function progressCards({ workouts, exercises, weights, todayKey }) {
       el('b', {}, tr('Muskelverteilung (30 Tage)')),
       dist.length
         ? el('div', { style: 'margin-top:8px' }, ...dist.map((d) => el('div', { class: 'mdist' },
-            el('span', {}, trTitle(d.muscle)), el('div', { class: 'mbar' }, el('i', { style: `width:${d.percent}%` })), el('b', {}, `${d.percent} %`))),
+            el('span', {}, trTitle(d.muscle)), el('div', { class: 'mbar' }, el('i', { style: `width:${d.percent}%` })), el('b', {}, percent(d.percent)))),
             since ? el('div', { class: 'muted', style: 'margin-top:6px' }, tr`${trTitle(since[0])} zuletzt ${since[1] === 0 ? tr('heute') : since[1] === 1 ? tr('vor 1 Tag') : tr`vor ${since[1]} Tagen`}`) : null)
         : invite(tr('Sobald du trainierst, siehst du hier, welche Muskeln du bearbeitet hast.'))),
     el('div', { class: 'card' },

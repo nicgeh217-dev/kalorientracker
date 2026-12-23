@@ -9,7 +9,7 @@ import { dayHeading } from '../state.js';
 import { foxSvg } from './fox.js';
 import { prefersReducedMotion } from './motion.js';
 import { openExerciseForm, catalogRows } from './training.js';
-import { catalogSuggestions, matchesExercise } from '../exercise-catalog.js';
+import { byExerciseName, catalogSuggestions, matchesExercise } from '../exercise-catalog.js';
 import { restNotifier } from '../native-rest.js';
 import { tr, trExercise, trTitle, decimal } from '../i18n.js';
 

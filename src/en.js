@@ -910,6 +910,8 @@ export const TEXTE = {
   'Automatisch': 'Automatic',
   'Automatisch nimmt die Sprache deines Handys. Deine Einträge bleiben, wie sie sind.': 'Automatic uses the language of your phone. Your entries stay as they are.',
   'Die App lädt dafür neu. Nicht gespeicherte Eingaben auf dieser Seite gehen verloren. Trotzdem umstellen?': 'The app will reload. Unsaved input on this page will be lost. Switch anyway?',
+  'Tage in Folge [Zeile]': 'Days in a row',
+  'Ziel [Karte]': 'goal',
 };
 
 // Übungen aus dem Katalog. Gespeichert wird immer der deutsche Name.

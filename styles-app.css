@@ -177,6 +177,7 @@ details.fold[open] > summary::after { transform: rotate(-90deg); }
 /* ---------- Übersicht: Termine von heute ---------- */
 .devents { display: grid; gap: 10px; }
 .devent { display: flex; align-items: baseline; gap: 12px; min-height: 28px; }
+html[lang="en"] .devent .etime { width: 104px; } /* "10:00–11:30 AM" */
 .devent .etime { flex: none; width: 92px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .devent .etitle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 

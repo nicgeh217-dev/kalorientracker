@@ -9,6 +9,12 @@ const localMidnight = (dateKey, plusDays = 0) => {
 };
 const utcKey = (ms) => new Date(ms).toISOString().slice(0, 10);
 const hhmm = (ms) => clock(new Date(ms));
+// "14:00–15:30". Mit AM/PM kürzer: "2:00–3:30 PM", umbrechen darf es nur hinter dem Strich.
+function timeRange(begin, end) {
+  const [a, b] = [begin, end].map((ms) => hhmm(ms).replace(/\s/g, '\u00a0'));
+  const half = (t) => /\u00a0[ap]m$/i.exec(t)?.[0];
+  return `${half(a) && half(a) === half(b) ? a.slice(0, -half(a).length) : a}–${b}`;
+}
 
 // Großzügiges Lesefenster (Vortag bis übernächster Tag): Genau gefiltert wird in eventsForDay.
 export const dayWindow = (todayKey) => ({ from: localMidnight(todayKey, -1), to: localMidnight(todayKey, 2) });
@@ -41,7 +47,7 @@ export function eventTime(e, todayKey) {
   const endsAfter = e.end > localMidnight(todayKey, 1);
   if (startsBefore) return tr`bis ${hhmm(e.end)}`;
   if (endsAfter) return tr`ab ${hhmm(e.begin)}`;
-  return `${hhmm(e.begin)}–${hhmm(e.end)}`;
+  return timeRange(e.begin, e.end);
 }
 
 // Abstand bis zum Beginn: "gleich", "in 40 min", "in 2 Std. 10 min".

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickLanguage, pickLocale, translate, LANG, LOCALE, tr, decimal, dayMonth, clock, trExercise, trTitle } from '../src/i18n.js';
+import { pickLanguage, pickLocale, translate, LANG, LOCALE, tr, decimal, dayMonth, fullDate, percent, clock, trExercise, trTitle } from '../src/i18n.js';
 
 test('Sprache: Auswahl vor Handysprache, Deutsch bleibt Deutsch, alles andere wird Englisch', () => {
   assert.equal(pickLanguage({ choice: null, device: 'de-AT' }), 'de');
@@ -34,6 +34,8 @@ test('Deutsch: Texte kommen unverändert zurück, auch mit eingesetzten Werten',
   assert.equal(trTitle('Brust + Arme'), 'Brust + Arme');
   assert.equal(decimal(5.5), '5,5');
   assert.equal(dayMonth('2026-12-03'), '3.12.');
+  assert.equal(fullDate('2026-12-03'), '03.12.2026');
+  assert.equal(percent(36), '36 %');
   assert.equal(clock(new Date(2026, 11, 3, 7, 5)), '07:05');
 });
 

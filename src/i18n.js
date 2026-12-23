@@ -87,6 +87,15 @@ export function dayMonth(dateKey) {
   return ENGLISH ? new Date(y, m - 1, d, 12).toLocaleDateString(LOCALE, { day: 'numeric', month: 'numeric' }) : `${d}.${m}.`;
 }
 
+// '2026-12-03' -> "03.12.2026" bzw. "12/3/2026"
+export function fullDate(dateKey) {
+  const [y, m, d] = dateKey.split('-');
+  return ENGLISH ? new Date(y, m - 1, d, 12).toLocaleDateString(LOCALE) : `${d}.${m}.${y}`;
+}
+
+// 36 -> "36 %" bzw. "36%"
+export const percent = (n) => (ENGLISH ? `${n}%` : `${n} %`);
+
 // Uhrzeit ohne Sekunden: "07:05" bzw. "7:05 AM"
 export function clock(date) {
   return date.toLocaleTimeString(LOCALE, { hour: ENGLISH ? 'numeric' : '2-digit', minute: '2-digit' });

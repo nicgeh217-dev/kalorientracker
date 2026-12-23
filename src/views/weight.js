@@ -5,7 +5,7 @@ import { localDateKey } from '../logic.js';
 import { setJustWeighed } from '../state.js';
 import { rollingAverage, forecast, fastLossWarning } from '../overview.js';
 import { fastLossCard } from './notes.js';
-import { tr, decimal, LOCALE } from '../i18n.js';
+import { tr, decimal, dayMonth, fullDate, LOCALE } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, text) => {
@@ -52,9 +52,8 @@ function chart(weights, avgs, target) {
   const [lx, ly] = pts.at(-1);
   s.append(svg('circle', { cx: lx, cy: ly, r: 8, fill: '#f2711c', 'fill-opacity': '.2' }));
   s.append(svg('circle', { cx: lx, cy: ly, r: 4.5, fill: '#f2711c', stroke: 'var(--card)', 'stroke-width': 2 }));
-  const fmt = (d) => d.slice(8, 10) + '.' + d.slice(5, 7) + '.';
-  s.append(svg('text', { x: padL, y: H - 6, 'font-size': 11, 'font-weight': 600, fill: 'currentColor', 'fill-opacity': '.5' }, fmt(weights[0].date)));
-  s.append(svg('text', { x: W - padR, y: H - 6, 'font-size': 11, 'font-weight': 600, fill: 'currentColor', 'fill-opacity': '.5', 'text-anchor': 'end' }, fmt(weights.at(-1).date)));
+  s.append(svg('text', { x: padL, y: H - 6, 'font-size': 11, 'font-weight': 600, fill: 'currentColor', 'fill-opacity': '.5' }, dayMonth(weights[0].date)));
+  s.append(svg('text', { x: W - padR, y: H - 6, 'font-size': 11, 'font-weight': 600, fill: 'currentColor', 'fill-opacity': '.5', 'text-anchor': 'end' }, dayMonth(weights.at(-1).date)));
   return s;
 }
 
@@ -97,7 +96,7 @@ export async function renderWeight() {
       latest
         ? el('div', { class: 'row' },
             el('div', {}, el('div', { class: 'num' }, de(latest.kg).replace(',', ','), el('small', {}, 'kg')),
-              el('div', { class: 'muted' }, latest.date.split('-').reverse().join('.'))),
+              el('div', { class: 'muted' }, fullDate(latest.date))),
             diff == null ? null : el('span', { class: `chip${diff < 0 ? ' down' : ''}` }, `${diff > 0 ? '+' : ''}${de(diff)} kg`))
         : el('div', { class: 'muted' }, tr('Noch kein Gewicht eingetragen.')),
       latestAvg
@@ -117,7 +116,7 @@ export async function renderWeight() {
             const d = older ? w.kg - older.kg : null;
             return el('div', { class: 'wrow row' },
               el('div', { class: 'num' }, de(w.kg), el('small', { class: 'muted', style: 'font-family:var(--font);font-style:normal;font-size:13px' }, ' kg')),
-              el('span', { class: 'muted' }, `${w.date.split('-').reverse().join('.')}${d == null ? '' : ` · ${d > 0 ? '+' : ''}${de(d)}`}`));
+              el('span', { class: 'muted' }, `${fullDate(w.date)}${d == null ? '' : ` · ${d > 0 ? '+' : ''}${de(d)}`}`));
           }))]
       : []));
 }

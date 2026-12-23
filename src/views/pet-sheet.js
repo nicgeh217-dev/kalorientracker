@@ -41,7 +41,7 @@ export function openPetSheet(info) {
     el('div', { class: 'pet-hero' }, foxSvg({ mood: 'happy', accessories: unlocked.map((a) => a.id), size: 170 })),
     el('h1', { style: 'text-align:center' }, info.name),
     el('div', { class: 'card' },
-      el('div', { class: 'row' }, el('span', { class: 'muted' }, tr('Tage in Folge')), el('b', {}, String(info.streak.current))),
+      el('div', { class: 'row' }, el('span', { class: 'muted' }, tr('Tage in Folge', 'Zeile')), el('b', {}, String(info.streak.current))),
       el('div', { class: 'row', style: 'margin-top:8px' }, el('span', { class: 'muted' }, tr('Rekord')), el('b', {}, String(info.streak.best))),
       el('div', { class: 'row', style: 'margin-top:8px' }, el('span', { class: 'muted' }, tr('Tage mit Einträgen insgesamt')), el('b', {}, String(info.total)))),
     el('div', { class: 'card' },

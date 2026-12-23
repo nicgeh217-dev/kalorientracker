@@ -274,6 +274,8 @@ label.checkrow { display: flex; align-items: flex-start; gap: 12px; margin: 16px
 .kcalbig small { font-size: 14px; font-weight: 600; color: var(--muted); }
 .quick { display: flex; gap: 8px; margin: 4px 0 12px; }
 .chipbtn { flex: 1; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); font-weight: 600; }
+.quick.words { flex-wrap: wrap; }
+.quick.words .chipbtn { flex: 1 1 auto; padding: 0 4px; white-space: nowrap; }
 .chipbtn.on { background: var(--orange-soft); color: var(--orange-text); }
 :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 input:focus-visible, textarea:focus-visible { outline: none; }

@@ -3,7 +3,7 @@ import { formatSleep } from '../vitals.js';
 import { typicalRange, phaseBar } from '../vitals-view.js';
 import { daySeries, rollingMean, sleepStack, pickText, meanStat } from '../vitals-chart.js';
 import { metricChart } from './metric-chart.js';
-import { tr, LOCALE } from '../i18n.js';
+import { tr, percent, LOCALE } from '../i18n.js';
 
 // Detailfenster der Körperwerte (Schlaf, Bewegung, Herz): Diagramm über 7, 30 oder 90 Tage, Wert beim Antippen,
 // 7-Tage-Mittel und dein üblicher Bereich. Nur Zahlen, die graue Spanne sagt nie gut oder schlecht.
@@ -25,7 +25,7 @@ export const V = {
   restingHr: { id: 'restingHr', label: tr('Ruhepuls'), value: (d) => d.restingHr, show: (v) => `${fmt(v)} bpm`, kind: 'dots', unit: 'bpm' },
   hr: { id: 'hr', label: tr('Puls Ø'), value: (d) => d.hrAvg, show: (v) => `${fmt(v)} bpm`, kind: 'dots', unit: 'bpm' },
   hrv: { id: 'hrv', label: 'HRV', value: (d) => d.hrv, show: (v) => `${fmt(v)} ms`, kind: 'dots', unit: 'ms' },
-  spo2: { id: 'spo2', label: tr('Sauerstoff'), value: (d) => d.spo2, show: (v) => `${fmt(v)} %`, kind: 'dots', unit: '%', max: 100 },
+  spo2: { id: 'spo2', label: tr('Sauerstoff'), value: (d) => d.spo2, show: (v) => percent(fmt(v)), kind: 'dots', unit: '%', max: 100 },
   respRate: { id: 'respRate', label: tr('Atmung'), value: (d) => d.respRate, show: (v) => `${fmt(v, 1)} /min`, kind: 'dots', unit: '/min' },
 };
 
