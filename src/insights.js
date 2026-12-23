@@ -1,11 +1,12 @@
 import { localDateKey } from './logic.js';
 import { addDays } from './overview.js';
 import { fitbitTrainingDays } from './vitals.js';
-import { tr, LOCALE } from './i18n.js';
+import { tr, LANG, LOCALE } from './i18n.js';
 
 // Zusammenhänge: Die App vergleicht auf dem Handy zwei Gruppen von Tagen und meldet nur deutliche Unterschiede.
 // Gemini bekommt nur diese Ergebnisse und formuliert sie freundlich. Gewicht ist bewusst nicht dabei.
 
+const EN = LANG === 'en';
 const WINDOW_DAYS = 56;
 const MIN_DAYS = 5;
 const MIN_PCT = 10;
@@ -107,18 +108,21 @@ export function allowedNumbers(findings) {
   const out = new Set([1, WINDOW_DAYS, WINDOW_DAYS / 7]); // 56 Tage = 8 Wochen
   const add = (x) => { if (!Number.isFinite(x)) return; for (const v of [x, Math.round(x), Math.round(x / 10) * 10, Math.round(x / 100) * 100]) out.add(v); };
   for (const f of findings) [f.a.mean, f.b.mean, f.a.n, f.b.n, f.diff, f.pct, ...f.thresholds].forEach(add);
+  if (EN && out.has(LATE_HOUR)) out.add(LATE_HOUR - 12); // "9 pm"
   return out;
 }
 
-const FORBIDDEN = /sollte|sollst|musst|müssen|zu viel|zuviel|zu wenig|schlecht|diät|abnehm|zunehm|gewicht|fehler|verboten|vermeide|reduzier|defizit|darfst nicht/i;
+const FORBIDDEN_EN = /\b(should|shouldn|must|mustn|ought|(have|has|need|needs) to|too (much|many|little|few)|bad|badly|poor|poorly|diet|dieting|weight|lose|losing|fat loss|mistakes?|wrong|forbidden|not allowed|never|avoid\w*|reduc\w*|cut|cutting|deficit)\b/i;
+const FORBIDDEN_DE = /sollte|sollst|musst|müssen|zu viel|zuviel|zu wenig|schlecht|diät|abnehm|zunehm|gewicht|fehler|verboten|vermeide|reduzier|defizit|darfst nicht/i;
 
-// "2.412" (Tausenderpunkt) und "7,5" (Komma) wie im Deutschen lesen.
+// "2.412" (Tausenderpunkt) und "7,5" (Komma) wie im Deutschen lesen, auf Englisch "2,412" und "7.5".
 function numbersIn(text) {
+  if (EN) return (text.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) ?? []).map((s) => Number(s.replaceAll(',', '')));
   return (text.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?/g) ?? []).map((s) => Number(s.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')));
 }
 
 export function checkHint(text, allowed) {
-  if (typeof text !== 'string' || !text.trim() || FORBIDDEN.test(text)) return false;
+  if (typeof text !== 'string' || !text.trim() || (EN ? FORBIDDEN_EN : FORBIDDEN_DE).test(text)) return false;
   return numbersIn(text).every((n) => [...allowed].some((a) => Math.abs(a - n) < 1e-9));
 }
 

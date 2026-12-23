@@ -77,6 +77,10 @@ export const trTitle = (title) => (ENGLISH ? String(title).split(' + ').map((par
 // 5.5 -> "5,5" bzw. "5.5"
 export const decimal = (n) => (ENGLISH ? String(n) : String(n).replace('.', ','));
 
+// Eingetippte Zahl für Number(): Komma und Punkt gelten als Dezimalzeichen. Auf Englisch ist "1,200" aber 1200
+// und nicht 1,2. "72,5" bleibt auch dort 72,5, viele kennen es so.
+export const plainNumber = (text) => (ENGLISH && /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(text) ? text.replaceAll(',', '') : text.replace(',', '.'));
+
 // '2026-12-03' -> "3.12." bzw. "12/3" oder "03/12"
 export function dayMonth(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number);

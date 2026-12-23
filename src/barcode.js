@@ -1,5 +1,5 @@
 import { fullName } from './product-name.js';
-import { tr } from './i18n.js';
+import { tr, LANG } from './i18n.js';
 
 // Strichcodes (EAN/UPC): prüfen, vergleichen, Produkte finden und bei Open Food Facts nachschlagen.
 
@@ -56,7 +56,7 @@ export function parseOpenFoodFacts(json) {
   if (!json || json.status !== 1 || !json.product) return null;
   const p = json.product;
   const n = p.nutriments ?? {};
-  const name = fullName(p.brands, p.product_name_de || p.product_name);
+  const name = fullName(p.brands, p[`product_name_${LANG}`] || p.product_name);
   let kcal = num(n['energy-kcal_100g']);
   if (kcal == null && num(n.energy_100g) != null) kcal = n.energy_100g / 4.184; // nur kJ angegeben
   if (!name || kcal == null) return null;
@@ -77,7 +77,7 @@ export async function lookupOpenFoodFacts(code, fetchFn = (...a) => fetch(...a))
   const barcode = normalizeBarcode(code);
   if (!barcode) return { ok: false, error: tr('Das ist kein gültiger Strichcode.') };
   try {
-    const res = await fetchFn(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json?fields=product_name,product_name_de,brands,nutriments,serving_quantity,product_quantity`);
+    const res = await fetchFn(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json?fields=product_name,product_name_${LANG},brands,nutriments,serving_quantity,product_quantity`);
     if (res.status === 404) return { ok: false, notFound: true };
     if (!res.ok) return { ok: false, error: tr`Open Food Facts hat mit Fehler ${res.status} geantwortet.` };
     const label = parseOpenFoodFacts(await res.json());

@@ -1,4 +1,4 @@
-import { tr } from './i18n.js';
+import { tr, plainNumber } from './i18n.js';
 
 // Kleine DOM-Helfer. Text wird immer als textContent gesetzt (nie innerHTML).
 export function el(tag, props = {}, ...children) {
@@ -89,7 +89,7 @@ export function closeSheet() {
 
 // "72,5" und "72.5" -> 72.5; leer/ungültig/negativ -> null
 export function parseNum(text) {
-  const t = String(text ?? '').trim().replace(',', '.');
+  const t = plainNumber(String(text ?? '').trim());
   if (t === '') return null;
   const n = Number(t);
   return Number.isFinite(n) && n >= 0 ? n : null;

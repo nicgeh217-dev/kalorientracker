@@ -42,7 +42,7 @@ const ALLOWED = [
   ['src/training.js', (k) => MUSCLES.includes(k) || DEFAULT_EXERCISES.some((e) => e.name === k)],
   ['src/views/training.js', (k) => MUSCLES.includes(k)],
   ['src/vitals.js', (k) => Object.values(WORKOUT_LABELS).includes(k)],
-  ['src/gemini.js', (k) => k.length > 700 || /^(Hinweis des Nutzers|Beschreibung|Strichcode \(JAN\/EAN\)|Ergebnisse):/.test(k)],
+  ['src/gemini.js', (k) => k.length > 700 || /^(\n*Alle Texte |Ist der Name nicht |(Hinweis des Nutzers|Beschreibung|Strichcode \(JAN\/EAN\)|Ergebnisse):)/.test(k)],
 ];
 
 test('kein deutscher Text ohne tr()', () => {

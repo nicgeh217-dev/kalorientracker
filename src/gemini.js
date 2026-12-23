@@ -1,6 +1,6 @@
 import { parseLabelResponse, parseLookupResponse } from './gemini-parse.js';
 import { runWithFallback } from './gemini-retry.js';
-import { tr } from './i18n.js';
+import { tr, LANG } from './i18n.js';
 
 // Auswählbare Modelle (Stand 2026-10 laut Gemini-Doku). Der Nutzer wählt in den Einstellungen.
 export const MODELS = [
@@ -10,6 +10,9 @@ export const MODELS = [
 export const DEFAULT_MODEL = 'gemini-3.8-flash';
 export const MAX_PHOTOS = 4;
 const endpoint = (model) => `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+// Die Anweisung selbst bleibt deutsch, nur die Sprache von name und note richtet sich nach der App.
+const EN = LANG === 'en';
 
 export const PROMPT = `Du bekommst ein oder mehrere Fotos und/oder eine kurze Beschreibung von Essen. Alle Fotos gehören zum selben Produkt bzw. Gericht (z. B. Vorderseite und Nährwerttabelle). Gib ausschließlich JSON zurück.
 
@@ -29,7 +32,9 @@ Chinesische Etiketten (营养成分表, auf Chinesisch, auch traditionell 營養
 - basis = "per100g", wenn die Werte für 100 g bzw. 100 ml gelten, "perServing", wenn sie für eine Portion/Packung gelten, sonst null.
 - servingGrams = Gramm (oder ml) einer Portion bzw. Packung, falls angegeben. Steht keine Portion, aber der Gesamtinhalt der Packung auf dem Etikett (z. B. 총 내용량, Nettofüllmenge), nimm diesen. Sonst null.
 - kcal, protein, carbs, fat, fiber, sugar = Zahlen für diese Bezugsgröße (fiber = Ballaststoffe, sugar = Zucker bzw. davon Zucker). Nicht lesbare oder nicht angegebene Werte = null.
-- name = Produktname von der Verpackung, falls sichtbar, sonst null. Ist der Name nicht deutsch (z. B. Koreanisch/Hangul, Japanisch oder Chinesisch), gib ihn als kurze deutsche Übersetzung mit dem Originalnamen in Klammern an, z. B. "Thunfisch-Kimbap (삼각김밥 참치마요)". Höchstens 60 Zeichen.
+- name = Produktname von der Verpackung, falls sichtbar, sonst null. ${EN
+    ? 'Ist der Name nicht englisch (z. B. Deutsch, Koreanisch/Hangul, Japanisch oder Chinesisch), gib ihn als kurze englische Übersetzung mit dem Originalnamen in Klammern an, z. B. "Tuna kimbap (삼각김밥 참치마요)".'
+    : 'Ist der Name nicht deutsch (z. B. Koreanisch/Hangul, Japanisch oder Chinesisch), gib ihn als kurze deutsche Übersetzung mit dem Originalnamen in Klammern an, z. B. "Thunfisch-Kimbap (삼각김밥 참치마요)".'} Höchstens 60 Zeichen.
 - uncertain = Liste der Felder, die du NICHT sicher lesen konntest (Feldnamen: basis, servingGrams, kcal, protein, carbs, fat, fiber, sugar), z. B. weil das Foto unscharf, verdeckt, spiegelnd, abgeschnitten oder widersprüchlich ist. Sicher gelesene Werte gehören nicht hinein. Leere Liste, wenn alles klar lesbar ist.
 - labelPhotoIndex = Nummer des Fotos (das erste Foto ist 0), auf dem die Nährwerttabelle am besten lesbar ist.
 - confidence, note, kcalMin, kcalMax = null.
@@ -38,12 +43,12 @@ Fall B – keine lesbare Nährwerttabelle (Restaurantgericht, Bäckerware, Obst,
 - source = "estimate". Schätze das GANZE gezeigte Gericht bzw. die beschriebene Portion.
 - basis = "perServing". servingGrams = geschätztes Gesamtgewicht in Gramm.
 - kcal, protein, carbs, fat, fiber, sugar = geschätzte Werte für die gesamte Portion. kcalMin und kcalMax = realistische Spanne der Kalorien.
-- name = kurzer deutscher Name des Gerichts.
+- name = kurzer ${EN ? 'englischer' : 'deutscher'} Name des Gerichts.
 - confidence = "high" nur bei klar erkennbarem, standardisiertem Essen; "medium" bei üblichen Gerichten mit unklarer Portion; "low" bei unscharfem Foto, verdeckten Zutaten, viel Soße oder Öl.
-- note = höchstens zwei kurze deutsche Sätze: was du siehst und welche Annahmen du getroffen hast (Menge, Zutaten, Öl/Soße).
+- note = höchstens zwei kurze ${EN ? 'englische' : 'deutsche'} Sätze: was du siehst und welche Annahmen du getroffen hast (Menge, Zutaten, Öl/Soße).
 - In Japan, Korea und China (Konbini, Imbiss, Restaurant) gelten dort übliche Portionsgrößen, z. B. ein Onigiri oder 饭团 etwa 100 bis 120 g, eine Schale Reis etwa 150 g, ein gefüllter Dampfbrötchen-包子 etwa 80 bis 100 g, eine chinesische Menü-Box 盒饭 etwa 400 bis 500 g.
-- Bei chinesischen Gerichten an Öl und Soße denken und das in note erwähnen. name bei chinesischen Gerichten oder Produkten: deutsch mit den chinesischen Zeichen in Klammern.
-- Ein Hinweis des Nutzers hat Vorrang vor deiner eigenen Annahme.`;
+- Bei chinesischen Gerichten an Öl und Soße denken und das in note erwähnen. name bei chinesischen Gerichten oder Produkten: ${EN ? 'englisch' : 'deutsch'} mit den chinesischen Zeichen in Klammern.
+- Ein Hinweis des Nutzers hat Vorrang vor deiner eigenen Annahme.${EN ? '\n\nAlle Texte (name, note) auf Englisch schreiben, auch wenn diese Anweisung deutsch ist.' : ''}`;
 
 const NUM = { type: 'NUMBER', nullable: true };
 const SCHEMA = {
@@ -79,7 +84,7 @@ Findest du das konkrete Produkt bzw. Gericht nicht sicher, antworte {"found": fa
 - Gibt es die Energie nur in kJ, trag sie in kj ein und rechne sie nicht um.
 - Die Werte gelten für die Bezugsgröße in "basis". servingGrams = Gramm einer Portion bzw. Packung, falls bekannt.
 - Japanisch: 糖質 ist nicht Zucker. Zucker ist nur 糖類. Fehlt 炭水化物, ist carbs = 糖質 + 食物繊維.
-- name = kurzer deutscher Name, bei fremdsprachigen Produkten mit dem Originalnamen in Klammern, höchstens 60 Zeichen.`;
+- name = kurzer ${EN ? 'englischer' : 'deutscher'} Name, bei fremdsprachigen Produkten mit dem Originalnamen in Klammern, höchstens 60 Zeichen.`;
 
 export function lookupRequestBody({ barcode = null, query = '' }) {
   const what = [barcode ? `Strichcode (JAN/EAN): ${barcode}` : null, query.trim() ? `Beschreibung: ${query.trim()}` : null].filter(Boolean).join('\n');
@@ -121,7 +126,7 @@ export async function lookupOnline({ barcode = null, query = '' }, apiKey, model
 }
 
 // Zusammenhänge freundlich formulieren. Gemini bekommt nur die Ergebnisse der App (insights.js), keine Tageswerte.
-export const INSIGHTS_PROMPT = `Du formulierst für eine private Ernährungs- und Trainings-App Hinweise auf Deutsch, in der du-Form.
+const INSIGHTS_PROMPT_DE = `Du formulierst für eine private Ernährungs- und Trainings-App Hinweise auf Deutsch, in der du-Form.
 Du bekommst Ergebnisse, die die App aus den letzten Wochen berechnet hat: je zwei Gruppen von Tagen mit Mittelwert, Zahl der Tage, Unterschied und Schwellen.
 Schreibe daraus bis zu 3 Beobachtungen (kurzer Titel und ein bis zwei Sätze) und bis zu 3 Vorschläge (je ein Satz).
 Regeln:
@@ -131,6 +136,19 @@ Regeln:
 - Ein Zusammenhang ist keine Ursache: formuliere vorsichtig ("fällt auf", "hängt bei dir oft zusammen") und erwähne das bei Bedarf.
 - Verwende nur Zahlen aus den gelieferten Ergebnissen (gerundet ist in Ordnung). Erfinde keine Zahlen, keine Daten, keine Uhrzeiten.
 - Keine Emojis, keine Ausrufezeichen.`;
+
+const INSIGHTS_PROMPT_EN = `You write short notes for a private nutrition and training app, in English, addressing the user as "you".
+You get results the app calculated from the last weeks: two groups of days each, with average, number of days, difference and thresholds.
+Turn them into up to 3 observations (a short title and one or two sentences) and up to 3 suggestions (one sentence each).
+Rules:
+- Be friendly, warm and without pressure. Suggestions are invitations, e.g. "If you like, …" or "It might help to …".
+- Never use "should", "must", "need to", "have to", "too much", "too little", "bad", no prohibitions, no diet language.
+- Say nothing about weight or body shape. No medical statements or diagnoses.
+- A connection is not a cause: phrase it carefully ("stands out", "often go together for you") and mention this where it helps.
+- Only use numbers from the results (rounding is fine), written like 2,412 or 7.5. Do not invent numbers, dates or times.
+- No emojis, no exclamation marks.`;
+
+export const INSIGHTS_PROMPT = EN ? INSIGHTS_PROMPT_EN : INSIGHTS_PROMPT_DE;
 
 const INSIGHTS_SCHEMA = {
   type: 'OBJECT',
@@ -144,7 +162,7 @@ const INSIGHTS_SCHEMA = {
 export function insightsRequestBody(findings) {
   const data = findings.map(({ id, text, unit, thresholds, a, b, diff, pct }) => ({ id, text, unit, thresholds, a, b, diff, pct }));
   return {
-    contents: [{ parts: [{ text: INSIGHTS_PROMPT }, { text: `Ergebnisse:\n${JSON.stringify(data)}` }] }],
+    contents: [{ parts: [{ text: INSIGHTS_PROMPT }, { text: `${EN ? 'Results' : 'Ergebnisse'}:\n${JSON.stringify(data)}` }] }],
     generationConfig: { responseMimeType: 'application/json', responseSchema: INSIGHTS_SCHEMA, temperature: 0.4 },
   };
 }
@@ -229,6 +247,16 @@ function fallbackFor(model) {
   return MODELS.find((m) => m.id !== model)?.id;
 }
 
+// Anfrage an Gemini: Anweisung, Fotos (Base64, JPEG) und der Hinweis aus dem Textfeld.
+export function buildRequestBody(photos, hint) {
+  const parts = [{ text: PROMPT }, ...photos.map((data) => ({ inlineData: { mimeType: 'image/jpeg', data } }))];
+  if (hint) parts.push({ text: `Hinweis des Nutzers: ${hint}` });
+  return {
+    contents: [{ parts }],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0 },
+  };
+}
+
 // input: { files: File[] (0..MAX_PHOTOS), hint: string }
 // Wirft nie: liefert immer {ok, label, model, seconds} oder {ok:false, error, reason?}.
 // reason: 'offline' | 'network' | 'overloaded' | 'other' – die ersten drei lassen sich später wiederholen.
@@ -243,16 +271,9 @@ export async function analyzeFood({ files = [], hint = '' }, apiKey, model = DEF
   const started = performance.now();
   const primary = model || DEFAULT_MODEL;
   try {
-    const parts = [{ text: PROMPT }];
-    for (const file of files) {
-      const blob = await resizeImage(file);
-      parts.push({ inlineData: { mimeType: 'image/jpeg', data: await toBase64(blob) } });
-    }
-    if (text) parts.push({ text: `Hinweis des Nutzers: ${text}` });
-    const body = JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0 },
-    });
+    const photos = [];
+    for (const file of files) photos.push(await toBase64(await resizeImage(file)));
+    const body = JSON.stringify(buildRequestBody(photos, text));
     let blocked = false;
     const call = async (m) => {
       const res = await fetch(endpoint(m), {
