@@ -906,6 +906,10 @@ export const TEXTE = {
   'z. B. 72,5': 'e.g. 72.5',
   'z. B. 8801073210080': 'e.g. 8801073210080',
   'z. B. 2200': 'e.g. 2200',
+  'Sprache': 'Language',
+  'Automatisch': 'Automatic',
+  'Automatisch nimmt die Sprache deines Handys. Deine Einträge bleiben, wie sie sind.': 'Automatic uses the language of your phone. Your entries stay as they are.',
+  'Die App lädt dafür neu. Nicht gespeicherte Eingaben auf dieser Seite gehen verloren. Trotzdem umstellen?': 'The app will reload. Unsaved input on this page will be lost. Switch anyway?',
 };
 
 // Übungen aus dem Katalog. Gespeichert wird immer der deutsche Name.

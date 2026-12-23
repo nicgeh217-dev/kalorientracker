@@ -26,6 +26,9 @@ import { maybeAutoBackup } from './online-backup.js';
 import { liveDeps } from './views/online-backup-ui.js';
 import { applyTheme } from './theme.js';
 import { tr } from './i18n.js';
+import { translatePage } from './page-text.js';
+
+translatePage();
 
 registerRenderer('today', renderToday);
 registerRenderer('dashboard', renderDashboard);

@@ -5,7 +5,7 @@ import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const OUT = process.env.WEB_OUT || 'www'; // WEB_OUT: anderer Ordner für die Tests
 // privacypolicy.html: Datenschutzseite, die Health Connect im Erlaubnis-Dialog anzeigt.
-const ITEMS = ['index.html', 'styles.css', 'styles-app.css', 'themes.css', 'manifest.webmanifest', 'src', 'fonts', 'icons', 'data', 'privacypolicy.html'];
+const ITEMS = ['index.html', 'styles.css', 'styles-app.css', 'themes.css', 'manifest.webmanifest', 'manifest.en.webmanifest', 'src', 'fonts', 'icons', 'data', 'privacypolicy.html'];
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

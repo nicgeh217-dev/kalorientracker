@@ -19,7 +19,7 @@ import { updateCard } from './update-ui.js';
 import { isNativeApp } from '../native-camera.js';
 import { aboutCard } from './about-ui.js';
 import { THEMES, themeId, applyTheme } from '../theme.js';
-import { tr, decimal, LOCALE } from '../i18n.js';
+import { tr, decimal, LOCALE, languageChoice, saveLanguageChoice } from '../i18n.js';
 
 // Design-Auswahl: wirkt sofort und wird gleich gespeichert (ohne "Speichern").
 function themePicker(current) {
@@ -49,11 +49,30 @@ function startPicker(current) {
   return el('div', { class: 'card' }, el('div', { class: 'muted', style: 'margin-bottom:8px' }, tr('Womit die App beim Öffnen startet.')), segmented(select));
 }
 
+// Sprache: gilt nur auf diesem Gerät und wirkt erst nach dem Neuladen. unsaved() meldet Eingaben, die dabei verloren gingen.
+function languagePicker(unsaved, say) {
+  const select = el('select', { 'aria-label': tr('Sprache') },
+    ...[['auto', tr('Automatisch')], ['de', 'Deutsch'], ['en', 'English']].map(([value, text]) => el('option', { value, selected: value === languageChoice() }, text)));
+  const seg = segmented(select);
+  select.addEventListener('input', () => {
+    const choice = select.value;
+    if (choice === languageChoice()) return;
+    const go = !unsaved() || confirm(tr('Die App lädt dafür neu. Nicht gespeicherte Eingaben auf dieser Seite gehen verloren. Trotzdem umstellen?'));
+    if (go && saveLanguageChoice(choice)) { location.reload(); return; }
+    if (go) say(tr('Konnte nicht gespeichert werden.'), 'bad');
+    select.value = languageChoice();
+    select.dispatchEvent(new Event('input'));
+  });
+  return el('div', { class: 'card' }, el('div', { class: 'muted', style: 'margin-bottom:8px' }, tr('Automatisch nimmt die Sprache deines Handys. Deine Einträge bleiben, wie sie sind.')), seg);
+}
+
 export async function renderSettings() {
   const root = document.getElementById('view-settings');
   const s = await getSettings();
   const persisted = await persistenceStatus();
   const msg = el('div');
+  let unsaved = false; // etwas getippt, aber noch nicht gespeichert
+  const touched = () => { unsaved = true; };
   const say = (text, kind = 'warn') => msg.replaceChildren(el('div', { class: `note ${kind}` }, text));
 
   const goal = el('input', { inputMode: 'numeric', placeholder: tr('z. B. 2200'), value: s.calorieGoal ?? '' });
@@ -109,6 +128,7 @@ export async function renderSettings() {
       const manualChange = fresh.calcProfile && g.value !== fresh.calorieGoal; // eigenes Ziel eingetippt: keine Rechner-Vorschläge mehr
       const petPatch = fresh.pet || !petOn.checked ? { pet: { name: 'Foxi', seenLevel: 0, ...(fresh.pet ?? {}), enabled: petOn.checked } } : {};
       await saveSettings({ ...fresh, ...petPatch, autoGoal: manualChange ? false : fresh.autoGoal, calorieGoal: g.value, proteinGoal: pg.value, targetWeight: tw, targets: Object.keys(targets).length ? targets : undefined, geminiKey: key.value.trim() || null, geminiModel: chosen || null });
+      unsaved = false;
       say(tr('Gespeichert.'), 'warn');
     },
   }, tr('Speichern'));
@@ -139,8 +159,9 @@ export async function renderSettings() {
     el('div', { class: 'eyebrow' }, tr('Persönlich')),
     el('h1', {}, tr('Einstellungen')),
     isNativeApp() || location.hostname === 'localhost' ? [el('h2', { style: 'margin-top:8px' }, tr('Design')), themePicker(s.theme), el('h2', {}, tr('Start')), startPicker(s.startView)] : null,
+    el('h2', {}, tr('Sprache')), languagePicker(() => unsaved, say),
     el('h2', {}, tr('Ziele')),
-    el('div', { class: 'card' },
+    el('div', { class: 'card', onInput: touched },
       el('label', {}, tr('Tägliches Kalorienziel (kcal)')), goal,
       el('button', { class: 'btn', style: 'width:100%;margin-top:8px', onClick: openCalculator }, tr('Kalorienrechner öffnen')),
       calcInfo(s),
@@ -151,7 +172,7 @@ export async function renderSettings() {
         el('div', { class: 'grid2' }, ...NUTRIENTS.map((n) => el('div', {}, el('label', {}, n.label), targetInputs[n.id]))),
         el('div', { class: 'muted', style: 'margin:6px 4px 0' }, tr('Nur Orientierungswerte, keine Vorgabe. Leer lassen = Standard (grob aus deinem Kalorienziel berechnet).')))),
     el('h2', {}, tr('Foto- und Etikett-KI (Gemini)')),
-    el('div', { class: 'card' },
+    el('div', { class: 'card', onInput: touched },
       el('label', { style: 'margin-top:0' }, tr('Gemini-API-Key (nur auf diesem Handy gespeichert)')),
       el('div', { class: 'row' }, key, toggle),
       el('label', {}, tr('Gemini-Modell')), model, custom,
@@ -159,7 +180,7 @@ export async function renderSettings() {
     msg,
     el('div', { class: 'actions' }, el('div', { class: 'wide', style: 'display:grid' }, save)),
     el('h2', {}, tr('Fuchs')),
-    el('div', { class: 'card' },
+    el('div', { class: 'card', onInput: touched },
       el('label', { class: 'checkrow', style: 'margin:0' }, petOn, el('span', {}, tr('Fuchs-Begleiter anzeigen (erinnert freundlich ans Tracken, bewertet nie dein Essen)'))),
       el('div', { class: 'muted', style: 'margin:6px 4px 0' }, tr('Wird mit „Speichern“ übernommen.'))),
     el('h2', {}, tr('Daten')),

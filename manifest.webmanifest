@@ -1,5 +1,6 @@
 {
   "id": "./",
+  "lang": "de",
   "name": "Kalorientracker",
   "short_name": "Kalorien",
   "start_url": "./",
