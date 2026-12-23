@@ -3,7 +3,7 @@ import { weekOf } from '../week.js';
 import { tr } from '../i18n.js';
 
 const DAY_LETTERS = [tr('Mo'), tr('Di'), tr('Mi'), tr('Do'), tr('Fr'), tr('Sa'), tr('So')];
-const STATUS_TEXT = { rest: tr('Ruhetag'), sick: 'krank' };
+const STATUS_TEXT = { rest: tr('Ruhetag'), sick: tr('krank') };
 
 // counts: { [dateKey]: Anzahl Einträge }, statuses: { [dateKey]: 'rest' | 'sick' }
 export function weekStrip({ selected, todayKey, counts = {}, statuses = {}, onSelect, onShift }) {

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { calendarClient } from '../src/native-calendar.js';
 
 const fakeCap = (answers = {}) => {
@@ -56,4 +57,11 @@ test('calendarClient: Fehler des Plugins werfen nie', async () => {
   assert.deepEqual(await c.calendars(), []);
   assert.equal(await c.permission(), 'prompt');
   assert.equal(await c.requestPermission(), 'denied');
+});
+
+test('Termin ohne Titel: den Ersatztext schreibt die App, nicht das Plugin', async () => {
+  const cap = { isNativePlatform: () => true, nativePromise: async () => ({ events: [{ id: 1, title: '', begin: 1, end: 2, allDay: false, calendarId: 1 }] }) };
+  assert.equal((await calendarClient({ cap }).events(0, 9))[0].title, '(ohne Titel)');
+  const java = fs.readFileSync('android/app/src/main/java/app/kalorientracker/KalenderPlugin.java', 'utf8');
+  assert.doesNotMatch(java, /"\(ohne Titel\)"/);
 });

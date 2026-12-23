@@ -1,5 +1,5 @@
 import { axisTicks } from '../vitals-chart.js';
-import { tr, decimal, dayMonth, LOCALE } from '../i18n.js';
+import { tr, decimal, dayMonth, LOCALE, numberText } from '../i18n.js';
 
 // Diagramme der Körperwerte: Säulen (Mengen), Punkte mit 7-Tage-Mittel (Herzwerte), gestapelte Säulen (Schlaf).
 // Lücken bleiben leer, Linien brechen dort ab. Nur der Verlauf, keine Farbe sagt "gut" oder "schlecht".
@@ -54,7 +54,7 @@ export function metricChart({ series, kind, accent, format, unit = '', max = nul
   const cx = (i) => pad.l + slot * (i + 0.5);
   const y = (v) => pad.t + (1 - (v - t0) / (t1 - t0)) * ph;
   // Links nur Zahlen, die Einheit steht einmal oben links.
-  const tickText = axisFormat ?? ((v) => (v >= 1000 ? v.toLocaleString(LOCALE) : decimal(r1(v))));
+  const tickText = axisFormat ?? ((v) => (v >= 1000 ? numberText(v) : decimal(r1(v))));
   const unitText = kind === 'sleep' ? tr('Stunden') : unit;
 
   const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: `mchart k-${kind}`, role: 'img', 'aria-label': label, style: `--accent:${accent}` });

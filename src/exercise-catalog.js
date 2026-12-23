@@ -52,10 +52,22 @@ export function matchesExercise(exercise, query) {
   return [exercise.name, trExercise(exercise.name), muscle, trTitle(muscle)].some((text) => norm(text).includes(q));
 }
 
+// Auf Englisch getippt, aber im Katalog bekannt: "Squat" wird als "Kniebeugen" gespeichert wie beim Antippen im Katalog.
+// So bleibt es in beiden Sprachen dieselbe Übung. Alles andere bleibt, wie es getippt wurde.
+export function storedExerciseName(typed) {
+  const wanted = norm(typed);
+  return EXERCISE_CATALOG.find((e) => trExercise(e.name) !== e.name && norm(trExercise(e.name)) === wanted)?.name ?? typed;
+}
+
+// Was davon noch nicht in der eigenen Liste steht, egal in welcher Sprache es dort heißt.
+export function notOwned(own, list) {
+  const owned = new Set(own.flatMap((e) => [norm(e.name), norm(trExercise(e.name))]));
+  return list.filter((e) => !owned.has(norm(e.name)) && !owned.has(norm(trExercise(e.name))));
+}
+
 // Katalog-Übungen, die man noch nicht in der eigenen Liste hat, passend zur Suche.
 export function catalogSuggestions(own, query) {
-  const owned = new Set(own.flatMap((e) => [norm(e.name), norm(trExercise(e.name))]));
-  return EXERCISE_CATALOG
-    .filter((e) => !owned.has(norm(e.name)) && !owned.has(norm(trExercise(e.name))) && matchesExercise(e, query))
+  return notOwned(own, EXERCISE_CATALOG)
+    .filter((e) => matchesExercise(e, query))
     .sort((a, b) => MUSCLES.indexOf(a.muscle) - MUSCLES.indexOf(b.muscle) || byExerciseName(a, b));
 }

@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import com.getcapacitor.PluginCall;
+import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -43,6 +44,11 @@ final class WidgetData {
         String device = Locale.getDefault().getLanguage();
         if (device.equals("de")) return Locale.GERMANY;
         return device.equals("en") ? Locale.getDefault() : Locale.UK;
+    }
+
+    // Ganze Zahlen: "2.412" bzw. "2,412". Nicht nach der Region, sonst stünde auf "English (Germany)" der deutsche Punkt.
+    static NumberFormat numbers(Context context) {
+        return NumberFormat.getIntegerInstance(locale(context).getLanguage().equals("de") ? Locale.GERMANY : Locale.US);
     }
 
     // Liefert die Android-Texte in der Sprache der App, auch wenn das Handy anders eingestellt ist.

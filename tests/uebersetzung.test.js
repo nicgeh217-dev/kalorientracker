@@ -80,3 +80,20 @@ test('Datum und Prozent kommen überall aus i18n.js, nie fest auf Deutsch gebaut
   }
   assert.deepEqual(fixed, []);
 });
+
+// Gründlicher als die Wortliste oben: jedes Wort, das im Wörterbuch nur auf der deutschen Seite vorkommt.
+test('kein Wort aus dem deutschen Wörterbuch ohne tr(), auch kleingeschrieben', () => {
+  const words = (text) => text.toLowerCase().match(/\p{L}{4,}/gu) ?? [];
+  const english = new Set(Object.values({ ...TEXTE, ...TITEL }).flatMap(words));
+  const german = new Set([...Object.keys({ ...TEXTE, ...TITEL }).flatMap(words), 'pausen'].filter((w) => !english.has(w)));
+  // Interne Namen, Dateien und CSS-Klassen, die niemand als Text sieht. "Konbini" heißt das Aussehen in beiden Sprachen.
+  const internal = new Set(['Kalender', 'foto.jpg', 'foto-{0}.jpg', 'pause', 'ic_stat_pause', 'data/produkte-de.txt', 'geteilt-{0}.jpg', 'sp-ring', 'klar', 'nacht', 'wald', 'konbini', 'Konbini',
+    'woche', 'basis', 'ring{0}', '.ring .center .num', '.ring']);
+  const rest = strings.filter((s) => !s.tr && words(s.key).some((w) => german.has(w)) && !internal.has(s.key) && !ALLOWED.some(([file, ok]) => s.file === file && ok(s.key)));
+  assert.deepEqual(rest.map((s) => `${s.where} ${s.key.slice(0, 80)}`), []);
+});
+
+test('Zahlen schreibt nur i18n.js, Daten dürfen die Region des Handys nutzen', () => {
+  const direct = sourceFiles().filter((f) => /toLocaleString\(LOCALE(\)|, \{ (min|max)imum)/.test(fs.readFileSync(f, 'utf8')));
+  assert.deepEqual(direct, []);
+});

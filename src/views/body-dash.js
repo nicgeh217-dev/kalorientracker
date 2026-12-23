@@ -3,12 +3,12 @@ import { formatSleep } from '../vitals.js';
 import { typicalRange, phaseBar } from '../vitals-view.js';
 import { daySeries, rollingMean, sleepStack, pickText, meanStat } from '../vitals-chart.js';
 import { metricChart } from './metric-chart.js';
-import { tr, percent, LOCALE } from '../i18n.js';
+import { tr, percent, numberText } from '../i18n.js';
 
 // Detailfenster der Körperwerte (Schlaf, Bewegung, Herz): Diagramm über 7, 30 oder 90 Tage, Wert beim Antippen,
 // 7-Tage-Mittel und dein üblicher Bereich. Nur Zahlen, die graue Spanne sagt nie gut oder schlecht.
 
-const fmt = (n, digits = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const fmt = (n, digits = 0) => numberText(n, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const has = (v) => Number.isFinite(v);
 const burned = (d) => d.totalKcal ?? d.activeKcal;
 const pos = (v) => (v > 0 ? v : undefined);

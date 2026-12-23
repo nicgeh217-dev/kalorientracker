@@ -80,7 +80,7 @@ public class OverviewWidgetProvider extends AppWidgetProvider {
         }
         v.setViewVisibility(R.id.ow_empty, events.isEmpty() && d.count <= 0 ? View.VISIBLE : View.GONE);
 
-        NumberFormat nf = NumberFormat.getIntegerInstance(locale);
+        NumberFormat nf = WidgetData.numbers(c);
         int kcal = WidgetData.today(c, "kcal");
         int goal = WidgetData.prefs(c).getInt("goal", 0);
         v.setTextViewText(R.id.ow_kcal, goal > 0 ? t.getString(R.string.widget_overview_kcal, nf.format(kcal), nf.format(goal)) : nf.format(kcal) + " kcal");

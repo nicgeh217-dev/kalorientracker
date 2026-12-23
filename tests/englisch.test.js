@@ -101,3 +101,24 @@ test('Werte und Nährstoffe', () => {
   assert.equal(nutrients.NUTRIENTS.find((n) => n.id === 'carbs').short, 'Carbs');
   assert.equal(logic.nutrientsShort({ protein: 5.5, carbs: 20, fat: 1 }), 'P 5.5 · C 20 · F 1');
 });
+
+test('Übungen: getippter englischer Katalogname wird deutsch gespeichert, Vorschläge ohne Doppelte', () => {
+  assert.equal(catalog.storedExerciseName('Squat'), 'Kniebeugen');
+  assert.equal(catalog.storedExerciseName('bench-press'), 'Bankdrücken');
+  assert.equal(catalog.storedExerciseName('Dead Bug'), 'Dead Bug');
+  assert.equal(catalog.storedExerciseName('dead bug'), 'dead bug', 'heißt in beiden Sprachen gleich: eigene Schreibweise bleibt');
+  assert.equal(catalog.storedExerciseName('My machine'), 'My machine');
+  const squat = { name: 'Kniebeugen', muscle: 'Beine' };
+  assert.deepEqual(catalog.notOwned([{ name: 'Squat', muscle: 'Beine' }], [squat, { name: 'Plank', muscle: 'Core' }]).map((e) => e.name), ['Plank']);
+});
+
+test('Hinweise: Verbote und Diätsprache fallen auch auf Englisch durch', () => {
+  const none = new Set();
+  for (const text of ['Don\'t eat so late.', 'Nice week. Don\u2019t snack at night.', 'You could skip dinner.', 'Try to burn more fat.', 'Try not to eat at night.']) assert.equal(insights.checkHint(text, none), false, text);
+  for (const text of ['You sleep longer on days you don\'t train.', 'Maybe go to bed a little earlier.']) assert.equal(insights.checkHint(text, none), true, text);
+});
+
+test('verbrannte Kalorien klingen als Kachel und im Satz natürlich', () => {
+  const m = metrics.METRICS.find((x) => x.text({ activeKcal: 450 })?.includes('450 kcal'));
+  assert.equal(m.text({ activeKcal: 450 }), '450 kcal burned by activity');
+});

@@ -85,3 +85,12 @@ test('Widgets: Sprache wird mitgeschickt, gespeichert und alle Widgets danach ne
   for (const cls of Object.values(WIDGETS)) assert.match(data.slice(data.indexOf('refreshAll')), new RegExp(`${cls}\\.class`), cls);
   assert.match(data, /createConfigurationContext/);
 });
+
+test('Widgets: Zahlen auf Englisch immer 2,412, auch bei englischem Handy mit Region Deutschland', () => {
+  assert.match(read('java/app/kalorientracker/WidgetData.java'), /static NumberFormat numbers\(Context context\)[\s\S]*?"de"[\s\S]*?Locale\.GERMANY : Locale\.US/);
+  for (const f of ['BodyWidgetProvider', 'OverviewWidgetProvider']) {
+    const java = read(`java/app/kalorientracker/${f}.java`);
+    assert.match(java, /WidgetData\.numbers\(c\)/, f);
+    assert.doesNotMatch(java, /NumberFormat\.get/, f);
+  }
+});

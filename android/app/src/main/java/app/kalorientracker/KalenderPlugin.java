@@ -108,7 +108,7 @@ public class KalenderPlugin extends Plugin {
                 String title = text(c, 1).trim();
                 JSObject o = new JSObject();
                 o.put("id", c.getLong(0) + ":" + begin); // Wiederholungen: dieselbe Termin-ID, anderer Beginn
-                o.put("title", title.isEmpty() ? "(ohne Titel)" : title);
+                o.put("title", title);
                 o.put("begin", begin);
                 o.put("end", c.getLong(3));
                 o.put("allDay", c.getInt(4) == 1);

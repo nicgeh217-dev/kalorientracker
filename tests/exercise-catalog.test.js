@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EXERCISE_CATALOG, catalogSuggestions, matchesExercise } from '../src/exercise-catalog.js';
+import { EXERCISE_CATALOG, catalogSuggestions, matchesExercise, storedExerciseName } from '../src/exercise-catalog.js';
 import { MUSCLES, DEFAULT_EXERCISES } from '../src/training.js';
 
 test('Katalog: wesentlich mehr als die Startvorschläge, jede Muskelgruppe ist vertreten', () => {
@@ -50,4 +50,9 @@ test('matchesExercise: auch die Muskelgruppe ist suchbar', () => {
   assert.equal(matchesExercise({ name: 'Beinpresse', muscle: 'Beine' }, 'beine'), true);
   assert.equal(matchesExercise({ name: 'Beinpresse', muscle: 'Beine' }, 'brust'), false);
   assert.equal(matchesExercise({ name: 'Beinpresse', muscle: 'Beine' }, ''), true);
+});
+
+test('auf Deutsch bleibt der getippte Name, wie er ist', () => {
+  assert.equal(storedExerciseName('Squat'), 'Squat');
+  assert.equal(storedExerciseName('Bench Press'), 'Bench Press');
 });

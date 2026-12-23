@@ -9,7 +9,7 @@ import {
 import { visibleFitbitWorkouts, fitbitTrainingDays } from '../vitals.js';
 import { MUSCLES, DEFAULT_EXERCISES, trainingDaysThisWeek, progressCurve } from '../training.js';
 import { curveBlock } from './curve-chart.js';
-import { catalogSuggestions, byExerciseName } from '../exercise-catalog.js';
+import { catalogSuggestions, byExerciseName, notOwned, storedExerciseName } from '../exercise-catalog.js';
 import { getSettings, saveSettings } from '../db.js';
 import { openWorkout } from './workout.js';
 import { foxSvg } from './fox.js';
@@ -129,7 +129,7 @@ function openBackfill() {
 
 function exerciseLibrary(exercises) {
   const add = () => openExerciseForm(null);
-  const missing = DEFAULT_EXERCISES.filter((d) => !exercises.some((e) => e.name === d.name));
+  const missing = notOwned(exercises, DEFAULT_EXERCISES);
   if (exercises.length < 3 && missing.length) {
     return el('div', {},
       exercises.length ? exerciseGroups(exercises) : null,
@@ -224,7 +224,7 @@ export function openExerciseForm(e, { onSaved = null } = {}) {
           let saved;
           const text = note.value.trim();
           // Unverändert gelassen: Der gespeicherte Name bleibt, damit er in beiden Sprachen passt.
-          const fields = { name: e && n === trExercise(e.name) ? e.name : n, muscle: muscle.value };
+          const fields = { name: e && n === trExercise(e.name) ? e.name : storedExerciseName(n), muscle: muscle.value };
           if (e) { saved = { ...e, ...fields }; delete saved.note; if (text) saved.note = text; await updateExercise(saved); } else { saved = { ...fields, ...(text ? { note: text } : {}) }; saved.id = await addExercise(saved); }
           closeSheet();
           await (onSaved ? onSaved(saved) : renderTraining());

@@ -18,7 +18,7 @@ import { openWorkout } from './workout.js';
 import { showView } from '../nav.js';
 import { setViewedDateKey, dayLabel, dayHeading } from '../state.js';
 import { weekStrip } from './week-strip.js';
-import { tr, trExercise, trTitle, decimal, dayMonth, percent, LOCALE } from '../i18n.js';
+import { tr, trExercise, trTitle, decimal, dayMonth, percent, LOCALE, numberText } from '../i18n.js';
 
 const BAR_AREA = 80; // px Höhe für Balken in der Wochenansicht
 
@@ -168,7 +168,7 @@ function reviewCard(r, day, vitals = []) {
           el('span', {}, r.weights.length > 1 ? tr`Gewicht ${de1(first.kg)} → ${de1(last.kg)} kg` : tr`Gewicht ${de1(first.kg)} kg`),
           r.weights.length > 1 ? miniLine(r.weights.map((w) => w.kg)) : null)
       : el('div', { class: 'muted' }, tr('Kein Gewicht in dieser Woche')),
-    steps != null ? el('div', {}, tr`Ø ${steps.toLocaleString(LOCALE)} Schritte am Tag`) : null);
+    steps != null ? el('div', {}, tr`Ø ${numberText(steps)} Schritte am Tag`) : null);
 }
 
 // Diagramm der letzten 8 Wochen: Mengen und Schlaf (hier schon in Stunden) als Säulen, Herzwerte als Punkte mit 7-Tage-Mittel.

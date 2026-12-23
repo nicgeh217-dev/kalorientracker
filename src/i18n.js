@@ -13,7 +13,7 @@ export function pickLanguage({ choice, device }) {
   return !device || /^de\b/i.test(device) ? 'de' : 'en';
 }
 
-// Schreibweise von Zahlen und Daten. Ein englisches Handy behält seine eigene Variante (z. B. 12/3 in den USA).
+// Schreibweise von Datum und Uhrzeit. Ein englisches Handy behält seine eigene Variante (z. B. 12/3 in den USA).
 export function pickLocale(lang, device) {
   if (lang === 'de') return 'de-DE';
   return /^en\b/i.test(device ?? '') ? device : 'en-GB';
@@ -73,6 +73,10 @@ export const trExercise = (name) => (ENGLISH ? lookup(UEBUNGEN, name) : name);
 
 // Muskelgruppen, Trainingstitel ("Brust + Rücken") und Trainingsarten aus Health Connect.
 export const trTitle = (title) => (ENGLISH ? String(title).split(' + ').map((part) => lookup(TITEL, part)).join(' + ') : title);
+
+// 2412 -> "2.412" bzw. "2,412". Bewusst nicht nach der Region des Handys: "English (Germany)" schriebe sonst "2.412",
+// was auf Englisch wie 2,4 aussieht und nicht zu decimal() und plainNumber() passt.
+export const numberText = (n, options) => n.toLocaleString(ENGLISH ? 'en-US' : 'de-DE', options);
 
 // 5.5 -> "5,5" bzw. "5.5"
 export const decimal = (n) => (ENGLISH ? String(n) : String(n).replace('.', ','));

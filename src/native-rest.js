@@ -22,7 +22,7 @@ export function restNotifier({ cap = globalThis.Capacitor, now = () => Date.now(
     let { display } = await call('checkPermissions');
     if (display !== 'granted' && display !== 'denied') ({ display } = await call('requestPermissions'));
     allowed = display === 'granted';
-    if (allowed) await call('createChannel', { id: CHANNEL, name: 'Pausen-Timer', description: tr('Meldet das Ende einer Trainingspause'), importance: 4, vibration: true });
+    if (allowed) await call('createChannel', { id: CHANNEL, name: tr('Pausen-Timer'), description: tr('Meldet das Ende einer Trainingspause'), importance: 4, vibration: true });
     return allowed;
   }
 

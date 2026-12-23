@@ -1,7 +1,7 @@
 import { localDateKey } from './logic.js';
 import { addDays } from './overview.js';
 import { fitbitTrainingDays } from './vitals.js';
-import { tr, LANG, LOCALE } from './i18n.js';
+import { tr, LANG, numberText } from './i18n.js';
 
 // Zusammenhänge: Die App vergleicht auf dem Handy zwei Gruppen von Tagen und meldet nur deutliche Unterschiede.
 // Gemini bekommt nur diese Ergebnisse und formuliert sie freundlich. Gewicht ist bewusst nicht dabei.
@@ -14,7 +14,7 @@ const SHORT_NIGHT = 360; // unter 6 h
 const LONG_NIGHT = 420; // ab 7 h
 const LATE_HOUR = 21;
 
-const fmt = (n, digits = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: 0, maximumFractionDigits: digits });
+const fmt = (n, digits = 0) => numberText(n, { minimumFractionDigits: 0, maximumFractionDigits: digits });
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const DIGITS = { kcal: 0, g: 0, h: 1, bpm: 0 };
 const roundTo = (x, unit) => { const f = 10 ** DIGITS[unit]; return Math.round(x * f) / f; };
@@ -112,7 +112,7 @@ export function allowedNumbers(findings) {
   return out;
 }
 
-const FORBIDDEN_EN = /\b(should|shouldn|must|mustn|ought|(have|has|need|needs) to|too (much|many|little|few)|bad|badly|poor|poorly|diet|dieting|weight|lose|losing|fat loss|mistakes?|wrong|forbidden|not allowed|never|avoid\w*|reduc\w*|cut|cutting|deficit)\b/i;
+const FORBIDDEN_EN = /\b(should|shouldn|must|mustn|ought|(have|has|need|needs) to|too (much|many|little|few)|bad|badly|poor|poorly|diet|dieting|weight|lose|losing|fat loss|mistakes?|wrong|forbidden|not allowed|never|avoid\w*|reduc\w*|cut|cutting|deficit|skip\w*|try not|burn\w* (more |extra |off )?fat)\b|(^|[.!?]\s+)(don['\u2019]t|do not)\b/i;
 const FORBIDDEN_DE = /sollte|sollst|musst|müssen|zu viel|zuviel|zu wenig|schlecht|diät|abnehm|zunehm|gewicht|fehler|verboten|vermeide|reduzier|defizit|darfst nicht/i;
 
 // "2.412" (Tausenderpunkt) und "7,5" (Komma) wie im Deutschen lesen, auf Englisch "2,412" und "7.5".

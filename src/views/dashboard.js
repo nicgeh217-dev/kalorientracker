@@ -13,10 +13,10 @@ import { deadlineRows, tasksBlock } from './tasks-ui.js';
 import { calendarClient } from '../native-calendar.js';
 import { loadMail, mailBlock } from './mail-ui.js';
 import { dayWindow, eventsForDay, eventTime, nextUp } from '../agenda.js';
-import { tr, trTitle, LOCALE } from '../i18n.js';
+import { tr, trTitle, numberText } from '../i18n.js';
 
 // Übersicht (nur Android-App): ein Blick am Tag auf Termine, Fristen, Aufgaben und Körper.
-const num = (n) => n.toLocaleString(LOCALE);
+const num = (n) => numberText(n);
 const CALENDAR_WAIT_MS = 1500;
 const LATE_FRESH_MS = 10000;
 

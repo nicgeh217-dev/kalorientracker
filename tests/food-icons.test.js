@@ -29,3 +29,10 @@ test('null/undefined-Name ergibt plate, zwölf Symbole in fester Reihenfolge', (
   assert.equal(foodIconFor(undefined), 'plate');
   assert.deepEqual(ICON_IDS, ['onigiri', 'ramyun', 'milk', 'drumstick', 'rice', 'bread', 'egg', 'broccoli', 'apple', 'candy', 'avocado', 'plate']);
 });
+
+test('die englischen Suchwörter ändern auf Deutsch nichts', () => {
+  assert.equal(foodIconFor('Spaghetti Bolognese'), 'plate');
+  assert.equal(foodIconFor('Steak'), 'plate');
+  assert.equal(foodIconFor('Pasta-Salat'), 'broccoli');
+  assert.equal(foodIconFor('Pasta mit Hähnchen'), 'drumstick');
+});
