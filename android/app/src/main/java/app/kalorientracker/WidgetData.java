@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import com.getcapacitor.PluginCall;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -18,7 +19,8 @@ final class WidgetData {
     private static final String[] KEYS = {"kcal", "goal", "protein", "carbs", "fat", "proteinGoal", "carbsGoal", "fatGoal", "steps", "sleepMin", "restingHr",
         "dueTodayCount", "dueTomorrowCount", "calendarOn"};
     // Texte für das Übersicht-Widget: Fristen von heute und morgen (für den Wechsel um Mitternacht), ausgeblendete Kalender.
-    private static final String[] TEXT_KEYS = {"tomorrowKey", "dueTodayFirst", "dueTomorrowFirst", "calendarHidden"};
+    // lang: Sprache der App, z. B. "de-DE" oder "en-US".
+    private static final String[] TEXT_KEYS = {"tomorrowKey", "dueTodayFirst", "dueTomorrowFirst", "calendarHidden", "lang"};
 
     private WidgetData() {}
 
@@ -32,6 +34,22 @@ final class WidgetData {
         for (String k : KEYS) e.putInt(k, call.getInt(k, 0));
         for (String k : TEXT_KEYS) e.putString(k, call.getString(k, ""));
         e.apply();
+    }
+
+    // Sprache der App. Hat sie noch keine geschickt, gilt die des Handys: Deutsch bleibt Deutsch, alles andere wird Englisch.
+    static Locale locale(Context context) {
+        String lang = prefs(context).getString("lang", "");
+        if (!lang.isEmpty()) return Locale.forLanguageTag(lang);
+        String device = Locale.getDefault().getLanguage();
+        if (device.equals("de")) return Locale.GERMANY;
+        return device.equals("en") ? Locale.getDefault() : Locale.UK;
+    }
+
+    // Liefert die Android-Texte in der Sprache der App, auch wenn das Handy anders eingestellt ist.
+    static Context texts(Context context) {
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.setLocale(locale(context));
+        return context.createConfigurationContext(config);
     }
 
     static String todayKey() {
@@ -76,7 +94,7 @@ final class WidgetData {
 
     static void refreshAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        for (Class<? extends AppWidgetProvider> cls : new Class[] {KalorienWidgetProvider.class, NutritionWidgetProvider.class, BodyWidgetProvider.class, OverviewWidgetProvider.class}) {
+        for (Class<? extends AppWidgetProvider> cls : new Class[] {KalorienWidgetProvider.class, NutritionWidgetProvider.class, BodyWidgetProvider.class, OverviewWidgetProvider.class, QuickWidgetProvider.class}) {
             int[] ids = manager.getAppWidgetIds(new ComponentName(context, cls));
             if (ids.length == 0) continue;
             try {

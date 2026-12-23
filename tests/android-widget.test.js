@@ -47,3 +47,41 @@ test('Übersicht-Widget: Kalorienzeile bleibt sichtbar, jeder Titel einzeilig, "
   assert.ok(layout.indexOf('ow_kcal') > layout.indexOf('ow_events'));
   assert.doesNotMatch(layout, /<View /);
 });
+
+const WIDGETS = { body: 'BodyWidgetProvider', kalorien: 'KalorienWidgetProvider', nutrition: 'NutritionWidgetProvider', overview: 'OverviewWidgetProvider', quick: 'QuickWidgetProvider' };
+const strings = (dir) => [...read(`res/${dir}/strings.xml`).matchAll(/<string name="(\w+)"([^>]*)>([^<]*)<\/string>/g)].map(([, name, attrs, text]) => ({ name, fixed: /translatable="false"/.test(attrs), text }));
+
+test('Android-Texte: Englisch ist der Standard, Deutsch vollständig daneben, gleiche Platzhalter', () => {
+  const en = strings('values').filter((s) => !s.fixed);
+  const de = strings('values-de');
+  assert.deepEqual(de.map((s) => s.name).sort(), en.map((s) => s.name).sort());
+  const slots = (t) => (t.match(/%\d\$[ds]/g) ?? []).sort().join();
+  for (const s of en) assert.equal(slots(de.find((d) => d.name === s.name).text), slots(s.text), s.name);
+  for (const s of en) assert.doesNotMatch(s.text, /[äöüß]|\b(Heute|heute|von|weitere|Tipp|Knöpfe)\b/, s.name);
+  assert.equal(strings('values').find((s) => s.name === 'app_name').text, 'Kalorientracker');
+});
+
+test('Widgets: Texte kommen aus den Android-Texten und folgen der Sprache der App', () => {
+  const names = new Set(strings('values').map((s) => s.name));
+  for (const [file, cls] of Object.entries(WIDGETS)) {
+    const layout = read(`res/layout/widget_${file}.xml`);
+    const java = read(`java/app/kalorientracker/${cls}.java`).replace(/\/\/ .*$/gm, ''); // ohne Kommentare
+    assert.doesNotMatch(layout, /(?:text|contentDescription)="(?!@string\/|@null)/, `${file}: fester Text im Layout`);
+    assert.doesNotMatch(java, /Locale\.GERMANY|"[^"]*(heute|weitere| von |ohne)[^"]*"/i, `${cls}: deutscher Text im Code`);
+    for (const [, name] of [...java.matchAll(/R\.string\.(\w+)/g), ...layout.matchAll(/@string\/(\w+)/g)]) assert.ok(names.has(name), `${cls}: ${name}`);
+    for (const [, id] of java.matchAll(/R\.id\.(\w+)/g)) assert.match(layout, new RegExp(`@\\+id/${id}"`), `${cls}: ${id}`);
+    // Feste Texte im Layout löst der Startbildschirm in der Handysprache auf. Darum setzt das Widget jeden selbst.
+    for (const [tag] of layout.matchAll(/<\w+[^>]*(?:text|contentDescription)="@string\/[^>]*>/g)) {
+      const id = /@\+id\/(\w+)"/.exec(tag)?.[1];
+      assert.ok(id, `${file}: Text ohne id: ${tag.slice(0, 80)}`);
+      assert.match(java, new RegExp(`(setTextViewText|setContentDescription|visible|label)\\([^;]*R\\.id\\.${id}\\b`), `${cls} setzt ${id} nicht`);
+    }
+  }
+});
+
+test('Widgets: Sprache wird mitgeschickt, gespeichert und alle Widgets danach neu gezeichnet', () => {
+  const data = read('java/app/kalorientracker/WidgetData.java');
+  assert.match(data, /TEXT_KEYS = \{[^}]*"lang"/);
+  for (const cls of Object.values(WIDGETS)) assert.match(data.slice(data.indexOf('refreshAll')), new RegExp(`${cls}\\.class`), cls);
+  assert.match(data, /createConfigurationContext/);
+});

@@ -21,11 +21,16 @@ public class NutritionWidgetProvider extends AppWidgetProvider {
 
     private static RemoteViews views(Context c) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_nutrition);
+        Context t = WidgetData.texts(c);
+        v.setTextViewText(R.id.nw_label_p, t.getString(R.string.widget_protein));
+        v.setTextViewText(R.id.nw_label_c, t.getString(R.string.widget_carbs));
+        v.setTextViewText(R.id.nw_label_f, t.getString(R.string.widget_fat));
+        v.setContentDescription(R.id.nw_add, t.getString(R.string.widget_add));
         int kcal = WidgetData.today(c, "kcal");
         int goal = WidgetData.prefs(c).getInt("goal", 0);
         if (goal > 0) {
             v.setTextViewText(R.id.nw_big, String.valueOf(Math.abs(goal - kcal)));
-            v.setTextViewText(R.id.nw_unit, c.getString(kcal > goal ? R.string.widget_over : R.string.widget_left));
+            v.setTextViewText(R.id.nw_unit, t.getString(kcal > goal ? R.string.widget_over : R.string.widget_left));
         } else {
             v.setTextViewText(R.id.nw_big, String.valueOf(kcal));
             v.setTextViewText(R.id.nw_unit, "kcal");

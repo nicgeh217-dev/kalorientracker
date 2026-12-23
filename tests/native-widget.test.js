@@ -57,7 +57,7 @@ test('widgetPayload: ohne Ziel und ohne Körperwerte sind die Felder 0, nie NaN'
   const { widgetPayload } = await import('../src/native-widget.js');
   const p = widgetPayload({ dateKey: 'd', meals: [], settings: {}, vitals: [] });
   const texts = ['dateKey', 'tomorrowKey', 'dueTodayFirst', 'dueTomorrowFirst', 'calendarHidden'];
-  for (const [k, v] of Object.entries(p)) if (!texts.includes(k)) assert.equal(v, 0, k);
+  for (const [k, v] of Object.entries(p)) if (![...texts, 'lang'].includes(k)) assert.equal(v, 0, k);
   for (const k of texts.slice(1)) assert.equal(p[k], '', k);
 });
 
@@ -103,4 +103,9 @@ test('requestWidgetSync: löst das Ereignis widgetsync aus, ohne window tut es n
   globalThis.window = { dispatchEvent: (e) => seen.push(e.type) };
   try { requestWidgetSync(); } finally { delete globalThis.window; }
   assert.deepEqual(seen, ['widgetsync']);
+});
+
+test('widgetPayload: schickt die Sprache der App mit', async () => {
+  const { widgetPayload } = await import('../src/native-widget.js');
+  assert.equal(widgetPayload({ dateKey: 'd', meals: [], settings: {}, vitals: [] }).lang, 'de-DE');
 });

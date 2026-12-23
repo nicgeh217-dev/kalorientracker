@@ -14,7 +14,9 @@ public class KalorienWidgetProvider extends AppWidgetProvider {
 
     private static RemoteViews views(Context context) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_kalorien);
-        views.setTextViewText(R.id.widget_kcal, context.getString(R.string.widget_kcal_value, WidgetData.today(context, "kcal")));
+        Context texts = WidgetData.texts(context);
+        views.setTextViewText(R.id.widget_label, texts.getString(R.string.widget_today));
+        views.setTextViewText(R.id.widget_kcal, texts.getString(R.string.widget_kcal_value, WidgetData.today(context, "kcal")));
         views.setOnClickPendingIntent(R.id.widget_root, WidgetData.action(context, "camera"));
         return views;
     }

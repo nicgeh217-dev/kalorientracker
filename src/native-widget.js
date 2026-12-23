@@ -28,6 +28,7 @@ export async function takeWidgetCamera({ cap = globalThis.Capacitor } = {}) {
 import { nutrientTargets } from './nutrients.js';
 import { deadlineSummary } from './tasks.js';
 import { addDays } from './overview.js';
+import { LOCALE } from './i18n.js';
 const whole = (n) => (Number.isFinite(n) ? Math.round(n) : 0);
 function goals(settings) {
   const t = nutrientTargets({ kcal: settings?.calorieGoal, proteinGoal: settings?.proteinGoal, overrides: settings?.targets }) ?? {};
@@ -47,6 +48,7 @@ export function widgetPayload({ dateKey, meals, settings, vitals, tasks = [] }) 
   const day = vitals.find((v) => v.dateKey === dateKey) ?? {};
   return {
     dateKey,
+    lang: LOCALE,
     kcal: whole(sum('kcal')), goal: whole(settings?.calorieGoal),
     protein: whole(sum('protein')), carbs: whole(sum('carbs')), fat: whole(sum('fat')),
     ...goals(settings),

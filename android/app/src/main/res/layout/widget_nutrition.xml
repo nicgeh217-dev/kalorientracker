@@ -14,17 +14,17 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Eiweiß" android:textColor="@color/widget_muted" android:textSize="11sp" />
+            <TextView android:id="@+id/nw_label_p" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_protein" android:textColor="@color/widget_muted" android:textSize="11sp" />
             <TextView android:id="@+id/nw_val_p" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/widget_text" android:textSize="12sp" android:textStyle="bold" />
             <ProgressBar android:id="@+id/nw_bar_p" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:max="100" android:progressDrawable="@drawable/widget_bar_p" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="KH" android:textColor="@color/widget_muted" android:textSize="11sp" />
+            <TextView android:id="@+id/nw_label_c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_carbs" android:textColor="@color/widget_muted" android:textSize="11sp" />
             <TextView android:id="@+id/nw_val_c" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/widget_text" android:textSize="12sp" android:textStyle="bold" />
             <ProgressBar android:id="@+id/nw_bar_c" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:max="100" android:progressDrawable="@drawable/widget_bar_c" />
         </LinearLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="8dp" android:orientation="vertical">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Fett" android:textColor="@color/widget_muted" android:textSize="11sp" />
+            <TextView android:id="@+id/nw_label_f" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/widget_fat" android:textColor="@color/widget_muted" android:textSize="11sp" />
             <TextView android:id="@+id/nw_val_f" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:textColor="@color/widget_text" android:textSize="12sp" android:textStyle="bold" />
             <ProgressBar android:id="@+id/nw_bar_f" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:max="100" android:progressDrawable="@drawable/widget_bar_f" />
         </LinearLayout>

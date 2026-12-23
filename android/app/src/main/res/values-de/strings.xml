@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_today">Heute</string>
+    <string name="widget_description">Heutige Kalorien, ein Tipp öffnet die Kamera</string>
+    <string name="widget_left">kcal übrig</string>
+    <string name="widget_over">kcal drüber</string>
+    <string name="widget_add">Mahlzeit fotografieren</string>
+    <string name="widget_protein">Eiweiß</string>
+    <string name="widget_carbs">KH</string>
+    <string name="widget_fat">Fett</string>
+    <string name="widget_nutrition_description">Kalorien übrig und Eiweiß, Kohlenhydrate, Fett von heute</string>
+    <string name="widget_sleep">Schlaf</string>
+    <string name="widget_steps">Schritte</string>
+    <string name="widget_resting_hr">Ruhepuls</string>
+    <string name="widget_body_description">Schlaf, Schritte und Ruhepuls von heute</string>
+    <string name="widget_overview_description">Termine, Fristen und Kalorien von heute</string>
+    <string name="widget_overview_empty">Heute nichts Festes.</string>
+    <string name="widget_overview_more">+%1$d weitere</string>
+    <string name="widget_overview_deadline">Frist heute: %1$s</string>
+    <string name="widget_overview_deadlines">%1$d Fristen heute: %2$s, …</string>
+    <string name="widget_overview_kcal">%1$s von %2$s kcal</string>
+    <string name="widget_overview_untitled">(ohne Titel)</string>
+    <string name="widget_photo">Foto</string>
+    <string name="widget_scan">Scan</string>
+    <string name="widget_workout">Training</string>
+    <string name="widget_weight">Gewicht</string>
+    <string name="widget_quick_description">Vier Knöpfe: Foto, Scan, Training, Gewicht</string>
+</resources>

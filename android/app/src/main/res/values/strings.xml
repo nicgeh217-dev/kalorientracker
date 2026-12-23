@@ -1,18 +1,34 @@
 <?xml version='1.0' encoding='utf-8'?>
+<!-- Englisch gilt für alle Sprachen außer Deutsch (values-de). -->
 <resources>
-    <string name="app_name">Kalorientracker</string>
-    <string name="title_activity_main">Kalorientracker</string>
-    <string name="package_name">app.kalorientracker</string>
-    <string name="custom_url_scheme">app.kalorientracker</string>
-    <string name="widget_today">Heute</string>
-    <string name="widget_kcal_value">%1$d kcal</string>
-    <string name="widget_description">Heutige Kalorien, ein Tipp öffnet die Kamera</string>
-    <string name="widget_left">kcal übrig</string>
-    <string name="widget_over">kcal drüber</string>
-    <string name="widget_add">Mahlzeit fotografieren</string>
-    <string name="widget_nutrition_description">Kalorien übrig und Eiweiß, Kohlenhydrate, Fett von heute</string>
-    <string name="widget_body_description">Schlaf, Schritte und Ruhepuls von heute</string>
-    <string name="widget_overview_description">Termine, Fristen und Kalorien von heute</string>
-    <string name="widget_overview_empty">Heute nichts Festes.</string>
-    <string name="widget_quick_description">Vier Knöpfe: Foto, Scan, Training, Gewicht</string>
+    <string name="app_name" translatable="false">Kalorientracker</string>
+    <string name="title_activity_main" translatable="false">Kalorientracker</string>
+    <string name="package_name" translatable="false">app.kalorientracker</string>
+    <string name="custom_url_scheme" translatable="false">app.kalorientracker</string>
+    <string name="widget_kcal_value" translatable="false">%1$d kcal</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_description">Today\'s calories, tap to open the camera</string>
+    <string name="widget_left">kcal left</string>
+    <string name="widget_over">kcal over</string>
+    <string name="widget_add">Take a photo of a meal</string>
+    <string name="widget_protein">Protein</string>
+    <string name="widget_carbs">Carbs</string>
+    <string name="widget_fat">Fat</string>
+    <string name="widget_nutrition_description">Calories left and protein, carbs and fat for today</string>
+    <string name="widget_sleep">Sleep</string>
+    <string name="widget_steps">Steps</string>
+    <string name="widget_resting_hr">Resting HR</string>
+    <string name="widget_body_description">Today\'s sleep, steps and resting heart rate</string>
+    <string name="widget_overview_description">Today\'s events, deadlines and calories</string>
+    <string name="widget_overview_empty">Nothing planned today.</string>
+    <string name="widget_overview_more">+%1$d more</string>
+    <string name="widget_overview_deadline">Due today: %1$s</string>
+    <string name="widget_overview_deadlines">%1$d due today: %2$s, …</string>
+    <string name="widget_overview_kcal">%1$s of %2$s kcal</string>
+    <string name="widget_overview_untitled">(no title)</string>
+    <string name="widget_photo">Photo</string>
+    <string name="widget_scan">Scan</string>
+    <string name="widget_workout">Workout</string>
+    <string name="widget_weight">Weight</string>
+    <string name="widget_quick_description">Four buttons: photo, scan, workout, weight</string>
 </resources>
