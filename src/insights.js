@@ -1,6 +1,7 @@
 import { localDateKey } from './logic.js';
 import { addDays } from './overview.js';
 import { fitbitTrainingDays } from './vitals.js';
+import { LOCALE } from './i18n.js';
 
 // Zusammenhänge: Die App vergleicht auf dem Handy zwei Gruppen von Tagen und meldet nur deutliche Unterschiede.
 // Gemini bekommt nur diese Ergebnisse und formuliert sie freundlich. Gewicht ist bewusst nicht dabei.
@@ -12,7 +13,7 @@ const SHORT_NIGHT = 360; // unter 6 h
 const LONG_NIGHT = 420; // ab 7 h
 const LATE_HOUR = 21;
 
-const fmt = (n, digits = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: digits });
+const fmt = (n, digits = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: 0, maximumFractionDigits: digits });
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const DIGITS = { kcal: 0, g: 0, h: 1, bpm: 0 };
 const roundTo = (x, unit) => { const f = 10 ** DIGITS[unit]; return Math.round(x * f) / f; };

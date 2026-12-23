@@ -70,6 +70,7 @@ export function toast(text, actionLabel, onAction, ms = 5000) {
     actionLabel ? el('button', { onClick: () => { node.remove(); onAction?.(); } }, actionLabel) : null);
   document.body.append(node);
   setTimeout(() => node.remove(), ms);
+  return node;
 }
 
 // Kopfzeile für lange Listen: Titel und ✕ bleiben beim Scrollen oben stehen. Ohne sie läge der Schließen-Knopf ganz am Ende.

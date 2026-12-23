@@ -2,13 +2,14 @@ import { el, openSheet, closeSheet, toast } from '../dom.js';
 import { exportAll, getSettings, saveSettings, replaceAll } from '../db.js';
 import { setupOnlineBackup, runOnlineBackup, restoreOnline, MIN_PASSPHRASE } from '../online-backup.js';
 import { refreshCurrent } from '../nav.js';
+import { LOCALE } from '../i18n.js';
 
 export const liveDeps = {
   exportAll, getSettings, saveSettings, now: () => Date.now(), fetchFn: (...args) => fetch(...args),
 };
 
 const TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=Kalorientracker';
-const when = (ms) => new Date(ms).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (ms) => new Date(ms).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 // Karte "Online-Sicherung" für die Einstellungen. rerender zeichnet die Einstellungen neu.
 export function onlineBackupCard(settings, rerender) {

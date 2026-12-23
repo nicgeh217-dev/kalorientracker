@@ -1,4 +1,5 @@
 import { axisTicks } from '../vitals-chart.js';
+import { decimal, dayMonth, LOCALE } from '../i18n.js';
 
 // Diagramme der Körperwerte: Säulen (Mengen), Punkte mit 7-Tage-Mittel (Herzwerte), gestapelte Säulen (Schlaf).
 // Lücken bleiben leer, Linien brechen dort ab. Nur der Verlauf, keine Farbe sagt "gut" oder "schlecht".
@@ -14,8 +15,9 @@ const has = (v) => Number.isFinite(v);
 const r1 = (n) => Math.round(n * 10) / 10;
 
 function dayLabel(dateKey, short) {
+  if (!short) return dayMonth(dateKey);
   const [y, m, d] = dateKey.split('-').map(Number);
-  return short ? new Date(y, m - 1, d, 12).toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '').slice(0, 2) : `${d}.${m}.`;
+  return new Date(y, m - 1, d, 12).toLocaleDateString(LOCALE, { weekday: 'short' }).replace('.', '').slice(0, 2);
 }
 
 // Schlaf rechnet das Diagramm in Stunden (Achse "6 h"), alles andere in der Einheit des Werts.
@@ -52,7 +54,7 @@ export function metricChart({ series, kind, accent, format, unit = '', max = nul
   const cx = (i) => pad.l + slot * (i + 0.5);
   const y = (v) => pad.t + (1 - (v - t0) / (t1 - t0)) * ph;
   // Links nur Zahlen, die Einheit steht einmal oben links.
-  const tickText = axisFormat ?? ((v) => (v >= 1000 ? v.toLocaleString('de-DE') : String(r1(v)).replace('.', ',')));
+  const tickText = axisFormat ?? ((v) => (v >= 1000 ? v.toLocaleString(LOCALE) : decimal(r1(v))));
   const unitText = kind === 'sleep' ? 'Stunden' : unit;
 
   const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: `mchart k-${kind}`, role: 'img', 'aria-label': label, style: `--accent:${accent}` });

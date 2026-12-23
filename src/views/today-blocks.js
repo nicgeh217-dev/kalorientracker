@@ -7,10 +7,11 @@ import { miniChart } from './metric-chart.js';
 import { daySeries, weekMean, CHART_KIND } from '../vitals-chart.js';
 import { phaseBar } from '../vitals-view.js';
 import { lastDays, nightSeries } from '../week-kcal.js';
+import { decimal, LOCALE } from '../i18n.js';
 
 // Bausteine für "Heute" in der Android-App (ruhiges Layout): drei Makro-Balken statt fünf Ringe, Körperwerte als Kacheln.
 
-const de = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+const de = (n) => decimal(Math.round(n * 10) / 10);
 const MACROS = ['protein', 'carbs', 'fat'];
 
 // Drei dünne Balken: Protein, Kohlenhydrate, Fett. Antippen öffnet alle Nährstoffe.
@@ -70,7 +71,7 @@ function miniBars(values, labels = []) {
 // Letzte 7 Tage als Säulen mit Durchschnitt. Ein Tipp öffnet den Verlauf.
 export function weekBars({ meals, dateKey, onOpen }) {
   const days = lastDays(meals, dateKey);
-  const wd = (k) => new Date(`${k}T12:00:00`).toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '').slice(0, 2);
+  const wd = (k) => new Date(`${k}T12:00:00`).toLocaleDateString(LOCALE, { weekday: 'short' }).replace('.', '').slice(0, 2);
   return el('button', { type: 'button', class: 'card weekbars', 'aria-label': 'Verlauf öffnen', onClick: onOpen },
     el('div', { class: 'wtop' },
       el('div', {}, el('div', { class: 'bvalue' }, days.avg == null ? '–' : String(days.avg), el('small', {}, 'kcal')), el('div', { class: 'wlabel' }, 'Ø pro Tag mit Einträgen')),

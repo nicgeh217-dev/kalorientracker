@@ -1,6 +1,7 @@
 import { el } from '../dom.js';
+import { decimal } from '../i18n.js';
 
-const de1 = (n) => String(n).replace('.', ',');
+const de1 = (n) => decimal(n);
 
 // Hinweiskarte, wenn der Gewichtstrend schneller als ca. 1 % pro Woche fällt. warning kommt aus fastLossWarning().
 export function fastLossCard(warning) {

@@ -1,3 +1,5 @@
+import { decimal } from '../i18n.js';
+
 // Kleine Bewegungs-Helfer. Alles hier respektiert "Bewegung reduzieren": dann springen Zahlen sofort, nichts fliegt.
 
 export const easeOutCubic = (t) => {
@@ -10,7 +12,7 @@ export const prefersReducedMotion = () => globalThis.matchMedia?.('(prefers-redu
 // Zählt den Text eines Elements von `from` nach `to`. Dezimalstellen mit Komma.
 export function countUp(node, to, { from = 0, ms = 650, decimals = 0 } = {}) {
   if (!node) return;
-  const fmt = (v) => (decimals ? v.toFixed(decimals) : String(Math.round(v))).replace('.', ',');
+  const fmt = (v) => decimal(decimals ? v.toFixed(decimals) : Math.round(v));
   if (prefersReducedMotion() || from === to) {
     node.textContent = fmt(to);
     return;

@@ -211,7 +211,7 @@ function httpError(status, model) {
   if (status === 400) return 'Gemini hat die Anfrage abgelehnt: Der Key ist ungültig, oder die Fotos sind zu groß. Bitte Key prüfen oder weniger Fotos verwenden.';
   if (status === 404) return `Das Modell "${model}" gibt es nicht (mehr). Bitte in den Einstellungen ein anderes Modell wählen.`;
   if (status === 429) return 'Das Gemini-Limit ist erreicht. Bitte später erneut versuchen oder manuell eintragen.';
-  if (status >= 500) return 'Gemini ist gerade überlastet (HTTP ' + status + '). Ich habe es mehrfach und mit einem zweiten Modell versucht. Bitte in ein paar Minuten nochmal scannen oder manuell eintragen.';
+  if (status >= 500) return `Gemini ist gerade überlastet (HTTP ${status}). Ich habe es mehrfach und mit einem zweiten Modell versucht. Bitte in ein paar Minuten nochmal scannen oder manuell eintragen.`;
   return `Gemini-Fehler (HTTP ${status}).`;
 }
 

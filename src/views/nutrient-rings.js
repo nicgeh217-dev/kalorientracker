@@ -1,12 +1,13 @@
 import { el } from '../dom.js';
 import { ringProgress } from '../nutrients.js';
 import { foodIconSvg } from './food-icons.js';
+import { decimal } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const R = 26;
 const CIRC = 2 * Math.PI * R;
 const ICON = { protein: 'drumstick', carbs: 'rice', fat: 'avocado', fiber: 'broccoli', sugar: 'candy' };
-const de = (n) => String(n).replace('.', ',');
+const de = (n) => decimal(n);
 
 // animateTo: Zielwert, dann füllt sich der Ring von `progress` dorthin (Übergang per CSS, bei reduzierter Bewegung sofort).
 function ring(color, progress, animateTo = null) {

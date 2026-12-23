@@ -1,4 +1,5 @@
 import { addDays } from './overview.js';
+import { dayMonth, LOCALE } from './i18n.js';
 
 // Aufgaben und Fristen der Übersicht. Eine Frist ist eine Aufgabe mit Datum, kein eigener Typ.
 // Reine Logik: Tage kommen als 'YYYY-MM-DD' (Ortszeit) herein, nichts liest die Uhr.
@@ -41,9 +42,9 @@ export function dueLabel(due, todayKey) {
   if (due < todayKey) return 'überfällig';
   if (due === todayKey) return 'heute';
   if (due === addDays(todayKey, 1)) return 'morgen';
+  if (due > addDays(todayKey, 6)) return dayMonth(due);
   const [y, m, d] = due.split('-').map(Number);
-  if (due <= addDays(todayKey, 6)) return new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long' });
-  return `${d}.${m}.`;
+  return new Date(y, m - 1, d).toLocaleDateString(LOCALE, { weekday: 'long' });
 }
 
 export const doneRecent = (tasks) => tasks.filter((t) => t.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0));

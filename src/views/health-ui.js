@@ -6,6 +6,7 @@ import {
 import { healthClient } from '../native-health.js';
 import { syncHealth } from '../health-sync.js';
 import { METRICS, enabledMetrics, hcTypesFor } from '../health-metrics.js';
+import { LOCALE } from '../i18n.js';
 
 // Health Connect in der Android-App: Abgleich beim Start und bei der Rückkehr, dazu der Abschnitt in den Einstellungen.
 
@@ -23,7 +24,7 @@ export function runHealthSync({ force = false, sendNow = false } = {}) {
 }
 
 
-const when = (ms) => new Date(ms).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (ms) => new Date(ms).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 async function saveHealth(patch) {
   const s = await getSettings();
@@ -101,10 +102,14 @@ function sendStatus(h) {
   const last = h.lastSend;
   const lines = [];
   lines.push(canWrite ? 'Senden ist erlaubt.' : 'Senden ist nicht erlaubt. Tippe unten auf „Rechte anfragen“ und erlaube das Schreiben von Ernährung.');
-  if (last?.ok) lines.push('Zuletzt gesendet: ' + when(last.at) + ', ' + last.count + ' ' + plural(last.count) + '.');
-  else if (last && !last.ok) lines.push('Letzter Versuch ' + when(last.at) + ' hat nicht geklappt: ' + last.error + '.');
+  if (last?.ok) lines.push(`Zuletzt gesendet: ${when(last.at)}, ${last.count} ${plural(last.count)}.`);
+  else if (last && !last.ok) lines.push(`Letzter Versuch ${when(last.at)} hat nicht geklappt: ${last.error}.`);
   else lines.push('Noch nichts gesendet. Mahlzeiten gehen 3 Stunden nach dem Eintragen raus.');
-  if (last?.changed > 0) lines.push(last.changed + ' ' + (last.changed === 1 ? 'Mahlzeit wurde' : 'Mahlzeiten wurden') + ' nach dem Senden geändert. Bei Google steht noch der alte Wert.');
+  if (last?.changed > 0) {
+    lines.push(last.changed === 1
+      ? '1 Mahlzeit wurde nach dem Senden geändert. Bei Google steht noch der alte Wert.'
+      : `${last.changed} Mahlzeiten wurden nach dem Senden geändert. Bei Google steht noch der alte Wert.`);
+  }
   return { lines, bad: !canWrite || last?.ok === false };
 }
 
@@ -118,7 +123,7 @@ function sendBlock(h, rerender) {
         ev.currentTarget.disabled = true;
         await runHealthSync({ force: true, sendNow: true });
         const last = (await getSettings()).health?.lastSend;
-        toast(last?.ok ? last.count + ' ' + plural(last.count) + ' gesendet.' : last ? 'Senden hat nicht geklappt. Prüfe das Recht für Ernährung.' : 'Es gibt nichts zu senden.');
+        toast(last?.ok ? `${last.count} ${plural(last.count)} gesendet.` : last ? 'Senden hat nicht geklappt. Prüfe das Recht für Ernährung.' : 'Es gibt nichts zu senden.');
         rerender();
       },
     }, 'Jetzt senden'),

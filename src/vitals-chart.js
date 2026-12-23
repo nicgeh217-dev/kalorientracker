@@ -1,4 +1,5 @@
 import { addDays } from './overview.js';
+import { dayMonth, LOCALE } from './i18n.js';
 
 // Rechnen für die Diagramme der Körperwerte: Tagesreihe mit Lücken, ruhiges 7-Tage-Mittel, runde Achsenwerte.
 // Nur Zahlen zum Ansehen, keine Bewertung.
@@ -63,8 +64,8 @@ export function sleepStack(day) {
 // Zeile über dem Diagramm für den angetippten Tag, z. B. "Di, 8.12.: 61 bpm".
 export function pickText(dateKey, value, format) {
   const [y, m, d] = dateKey.split('-').map(Number);
-  const wd = new Date(y, m - 1, d, 12).toLocaleDateString('de-DE', { weekday: 'short' }).replace('.', '');
-  return `${wd}, ${d}.${m}.: ${has(value) ? format(value) : 'kein Wert'}`;
+  const wd = new Date(y, m - 1, d, 12).toLocaleDateString(LOCALE, { weekday: 'short' }).replace('.', '');
+  return `${wd}, ${dayMonth(dateKey)}: ${has(value) ? format(value) : 'kein Wert'}`;
 }
 
 // Mittel der 7 Tage vor dateKey (ohne den Tag selbst). null bei weniger als 3 Werten.

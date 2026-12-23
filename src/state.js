@@ -1,5 +1,6 @@
 import { localDateKey } from './logic.js';
 import { addDays } from './overview.js';
+import { LOCALE } from './i18n.js';
 
 // Welcher Tag gerade angezeigt wird. null = "heute" (folgt dem Datum, auch über Mitternacht).
 const state = { dateKey: null };
@@ -17,12 +18,12 @@ export function dayLabel(dateKey) {
   if (dateKey === addDays(today, -1)) return 'Gestern';
   if (dateKey === addDays(today, -2)) return 'Vorgestern';
   const [y, m, d] = dateKey.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long' });
+  return new Date(y, m - 1, d).toLocaleDateString(LOCALE, { weekday: 'long' });
 }
 
 export function longDate(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  return new Date(y, m - 1, d).toLocaleDateString(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 // Zeitstempel für eine neue Mahlzeit an einem Tag: heute = jetzt, sonst der Tag mit der aktuellen Uhrzeit.
@@ -54,6 +55,7 @@ export function takeJustWeighed() {
 
 // "Gestern, Samstag, 24. Oktober" bzw. nur "Dienstag, 20. Oktober" (der Wochentag steht schon im langen Datum).
 export function dayHeading(dateKey) {
-  const label = dayLabel(dateKey);
-  return ['Heute', 'Gestern', 'Vorgestern'].includes(label) ? `${label}, ${longDate(dateKey)}` : longDate(dateKey);
+  const today = localDateKey(new Date());
+  const named = dateKey <= today && dateKey >= addDays(today, -2);
+  return named ? `${dayLabel(dateKey)}, ${longDate(dateKey)}` : longDate(dateKey);
 }

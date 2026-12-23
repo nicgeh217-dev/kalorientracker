@@ -19,6 +19,7 @@ import { updateCard } from './update-ui.js';
 import { isNativeApp } from '../native-camera.js';
 import { aboutCard } from './about-ui.js';
 import { THEMES, themeId, applyTheme } from '../theme.js';
+import { decimal, LOCALE } from '../i18n.js';
 
 // Design-Auswahl: wirkt sofort und wird gleich gespeichert (ohne "Speichern").
 function themePicker(current) {
@@ -59,7 +60,7 @@ export async function renderSettings() {
   const petOn = el('input', { type: 'checkbox', checked: s.pet?.enabled !== false });
   petOn.style.cssText = 'width:22px;min-height:22px;height:22px;flex:none';
   const proteinGoal = el('input', { inputMode: 'numeric', placeholder: 'optional, z. B. 120', value: s.proteinGoal ?? '' });
-  const targetWeight = el('input', { inputMode: 'decimal', placeholder: 'optional, z. B. 68,5', value: s.targetWeight == null ? '' : String(s.targetWeight).replace('.', ',') });
+  const targetWeight = el('input', { inputMode: 'decimal', placeholder: 'optional, z. B. 68,5', value: s.targetWeight == null ? '' : decimal(s.targetWeight) });
   const defaults = nutrientTargets({ kcal: s.calorieGoal, proteinGoal: s.proteinGoal });
   const targetInputs = Object.fromEntries(NUTRIENTS.map((n) => [n.id, el('input', {
     inputMode: 'numeric', 'aria-label': `${n.label} (g)`, value: s.targets?.[n.id] ?? '',
@@ -93,7 +94,7 @@ export async function renderSettings() {
       const tw = targetWeight.value.trim() === '' ? null : parseWeight(targetWeight.value);
       if (targetWeight.value.trim() !== '' && tw == null) return say('Das Zielgewicht muss zwischen 20 und 400 kg liegen, z. B. 68,5 (oder leer).', 'bad');
       const minW = s.calcProfile?.heightCm ? minHealthyWeight(s.calcProfile.heightCm) : null;
-      if (tw != null && minW != null && tw < minW) return say(`Ein Zielgewicht unter ${String(minW).replace('.', ',')} kg entspräche einem BMI unter 18,5 (Untergewicht). Bitte wähle ein höheres Ziel.`, 'bad');
+      if (tw != null && minW != null && tw < minW) return say(`Ein Zielgewicht unter ${decimal(minW)} kg entspräche einem BMI unter 18,5 (Untergewicht). Bitte wähle ein höheres Ziel.`, 'bad');
       const targets = {};
       for (const n of NUTRIENTS) {
         const r = parseIntGoal(targetInputs[n.id].value, { max: 999 });
@@ -185,9 +186,9 @@ export async function renderSettings() {
 function calcInfo(s) {
   const p = s.calcProfile;
   if (!p) return el('div', { class: 'muted', style: 'margin:6px 4px 0' }, 'Eigenes Ziel eintippen oder den Rechner aus Geschlecht, Alter, Größe, Gewicht und Aktivität nutzen.');
-  const when = new Date(p.calcDate + 'T00:00:00').toLocaleDateString('de-DE');
+  const when = new Date(p.calcDate + 'T00:00:00').toLocaleDateString(LOCALE);
   return el('div', { class: 'muted', style: 'margin:6px 4px 0' }, s.autoGoal
-    ? `Berechnet am ${when} bei ${String(p.calcWeightKg).replace('.', ',')} kg. Wenn sich dein Gewicht ändert, schlägt die App ein neues Ziel vor.`
+    ? `Berechnet am ${when} bei ${decimal(p.calcWeightKg)} kg. Wenn sich dein Gewicht ändert, schlägt die App ein neues Ziel vor.`
     : `Eigenes Ziel (Rechner vom ${when}). Es gibt keine automatischen Vorschläge. Im Rechner kannst du sie wieder einschalten.`);
 }
 
@@ -195,7 +196,7 @@ function lastBackupText(iso) {
   if (!iso) return 'Letzte Sicherung: noch nie.';
   const days = Math.round((Date.now() - new Date(iso).getTime()) / 86400000);
   const when = days <= 0 ? 'heute' : days === 1 ? 'gestern' : `vor ${days} Tagen`;
-  return `Letzte Sicherung: ${when} (${new Date(iso).toLocaleDateString('de-DE')}).`;
+  return `Letzte Sicherung: ${when} (${new Date(iso).toLocaleDateString(LOCALE)}).`;
 }
 
 function persistText(status) {

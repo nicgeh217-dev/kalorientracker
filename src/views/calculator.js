@@ -5,8 +5,9 @@ import { rollingAverage } from '../overview.js';
 import { parseIntGoal } from '../goals.js';
 import { localDateKey } from '../logic.js';
 import { refreshCurrent } from '../nav.js';
+import { decimal } from '../i18n.js';
 
-const de1 = (n) => String(n).replace('.', ',');
+const de1 = (n) => decimal(n);
 
 const NOTES = {
   capped20: 'Das Defizit ist auf 20 % deines Gesamtverbrauchs begrenzt (Schutzgrenze).',

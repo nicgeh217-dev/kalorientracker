@@ -1,4 +1,5 @@
 import { MUSCLES } from './training.js';
+import { trExercise, trTitle, LANG } from './i18n.js';
 
 // Übungen zum Auswählen. In die eigene Liste kommt nur, was man wirklich nutzt, damit sie übersichtlich bleibt.
 const BY_MUSCLE = {
@@ -42,15 +43,19 @@ export const EXERCISE_CATALOG = Object.entries(BY_MUSCLE).flatMap(([muscle, name
 // Für den Vergleich zählen nur Buchstaben und Ziffern: "Hammer-Curls" und "hammer curls" sind dieselbe Übung.
 const norm = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
+// Reihenfolge nach dem Namen, der angezeigt wird.
+export const byExerciseName = (a, b) => trExercise(a.name).localeCompare(trExercise(b.name), LANG);
+
 export function matchesExercise(exercise, query) {
   const q = norm(query);
-  return norm(exercise.name).includes(q) || norm(exercise.muscle ?? '').includes(q);
+  const muscle = exercise.muscle ?? '';
+  return [exercise.name, trExercise(exercise.name), muscle, trTitle(muscle)].some((text) => norm(text).includes(q));
 }
 
 // Katalog-Übungen, die man noch nicht in der eigenen Liste hat, passend zur Suche.
 export function catalogSuggestions(own, query) {
-  const owned = new Set(own.map((e) => norm(e.name)));
+  const owned = new Set(own.flatMap((e) => [norm(e.name), norm(trExercise(e.name))]));
   return EXERCISE_CATALOG
-    .filter((e) => !owned.has(norm(e.name)) && matchesExercise(e, query))
-    .sort((a, b) => MUSCLES.indexOf(a.muscle) - MUSCLES.indexOf(b.muscle) || a.name.localeCompare(b.name, 'de'));
+    .filter((e) => !owned.has(norm(e.name)) && !owned.has(norm(trExercise(e.name))) && matchesExercise(e, query))
+    .sort((a, b) => MUSCLES.indexOf(a.muscle) - MUSCLES.indexOf(b.muscle) || byExerciseName(a, b));
 }

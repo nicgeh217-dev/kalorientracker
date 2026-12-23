@@ -11,11 +11,12 @@ import { prefersReducedMotion } from './motion.js';
 import { openExerciseForm, catalogRows } from './training.js';
 import { catalogSuggestions, matchesExercise } from '../exercise-catalog.js';
 import { restNotifier } from '../native-rest.js';
+import { trExercise, trTitle, decimal } from '../i18n.js';
 
 const REST_MIN = 30;
 const REST_MAX = 300;
 const restAlert = restNotifier(); // in der Android-App: Benachrichtigung zum Pausenende
-const de = (n) => (n == null ? '' : String(n).replace('.', ','));
+const de = (n) => (n == null ? '' : decimal(n));
 const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
 // Nach einer beendeten Einheit hüpft der Fuchs kurz ins Bild. Reagiert aufs Eintragen, nicht auf die Leistung.
@@ -51,6 +52,7 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
   let celebrate = null;
 
   const names = () => new Map(exercises.map((e) => [e.id, e]));
+  const exerciseName = (id) => (names().has(id) ? trExercise(names().get(id).name) : null);
 
   // ---------- Entwurf speichern (entprellt, höchstens alle 500 ms) ----------
   const flush = async () => {
@@ -112,12 +114,12 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
     return [...workouts, { dateKey: draft.dateKey, startedAt: draft.startedAt, sets: earlier }];
   };
 
+  let nextHint = null; // Einblendung "Weiter mit ..."
   function toggleDone(entry, set) {
     if (!set.done && !(set.reps >= 1)) { toast('Trag erst die Wiederholungen ein.'); return; }
     set.done = !set.done;
     // Ein alter Hinweis "Weiter mit ..." darf nicht stehen bleiben, wenn die Runde schon fertig ist.
-    const shown = document.getElementById('toast-root');
-    if (shown?.textContent.startsWith('Weiter mit ')) shown.remove();
+    nextHint?.remove();
     if (set.done) {
       draft.lastActivityAt = Date.now();
       navigator.vibrate?.(30);
@@ -127,9 +129,9 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
       const kg = set.kg ?? 0;
       if (!set.celebrated && isNewRecord(priorWorkouts(entry.exerciseId, set), entry.exerciseId, { kg, reps: set.reps })) {
         set.celebrated = true;
-        showRecord(names().get(entry.exerciseId)?.name ?? 'Übung', epley1RM(kg, set.reps));
+        showRecord(exerciseName(entry.exerciseId) ?? 'Übung', epley1RM(kg, set.reps));
       } else if (next) {
-        toast(`Weiter mit ${names().get(next.exerciseId)?.name ?? 'der nächsten Übung'}`, null, null, 2500);
+        nextHint = toast(`Weiter mit ${exerciseName(next.exerciseId) ?? 'der nächsten Übung'}`, null, null, 2500);
       }
     } else {
       rest = null;
@@ -154,7 +156,7 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
     schedule();
     draw();
     drawTimer();
-    toast(`${names().get(entry.exerciseId)?.name ?? 'Übung'} entfernt`, 'Rückgängig', () => { restoreEntry(draft, removed); schedule(); draw(); });
+    toast(`${exerciseName(entry.exerciseId) ?? 'Übung'} entfernt`, 'Rückgängig', () => { restoreEntry(draft, removed); schedule(); draw(); });
   }
 
   function dropLastSet(entry) {
@@ -181,11 +183,11 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
     const list = el('div');
     const used = new Set(draft.entries.map((e) => e.exerciseId));
     const fill = () => {
-      const hits = exercises.filter((x) => !used.has(x.id) && matchesExercise(x, query.value)).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      const hits = exercises.filter((x) => !used.has(x.id) && matchesExercise(x, query.value)).sort(byExerciseName);
       const more = catalogSuggestions(exercises, query.value);
       list.replaceChildren(
         ...(hits.length ? [el('div', { class: 'card slotlist' }, ...hits.map((x) => el('button', { class: 'mrow', style: 'min-height:48px', onClick: () => { closeSheet(); addExerciseToDraft(x); } },
-          el('div', { class: 'mt' }, el('strong', {}, x.name), el('div', { class: 'muted' }, x.muscle)))))] : []),
+          el('div', { class: 'mt' }, el('strong', {}, trExercise(x.name)), el('div', { class: 'muted' }, trTitle(x.muscle))))))] : []),
         ...(more.length ? [el('h2', {}, 'Aus dem Katalog'), ...catalogRows(more, pickFromCatalog)] : []),
         ...(hits.length || more.length ? [] : [el('div', { class: 'slotempty muted' }, 'Keine passende Übung. Lege unten eine an.')]));
     };
@@ -216,7 +218,7 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
     await addWorkout(w);
     await close(true);
     hopFox();
-    toast(`Einheit gespeichert: ${w.title}, ${w.sets.length} ${w.sets.length === 1 ? 'Satz' : 'Sätze'}`);
+    toast(`Einheit gespeichert: ${trTitle(w.title)}, ${w.sets.length} ${w.sets.length === 1 ? 'Satz' : 'Sätze'}`);
     refreshCurrent();
   }
 
@@ -246,7 +248,7 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
   const body = el('div', { class: 'wbody' });
   // Notiz gehört zur Übung, nicht zur Einheit, und ist beim nächsten Mal wieder da.
   function noteField(ex) {
-    const note = el('input', { class: 'wnote', value: ex.note ?? '', placeholder: 'Notiz zur Übung', 'aria-label': `Notiz zu ${ex.name}` });
+    const note = el('input', { class: 'wnote', value: ex.note ?? '', placeholder: 'Notiz zur Übung', 'aria-label': `Notiz zu ${trExercise(ex.name)}` });
     note.addEventListener('input', () => { ex.note = note.value; });
     note.addEventListener('change', () => {
       const text = note.value.trim();
@@ -268,8 +270,8 @@ export async function openWorkout({ dateKey = null, template = null } = {}) {
     const last = lastSetsFor(workouts, entry.exerciseId);
     const inSuperset = entry.linked || draft.entries[i + 1]?.linked;
     return el('div', { class: `card wentry${inSuperset ? ' sup' : ''}` },
-      el('div', { class: 'row' }, el('b', {}, ex?.name ?? 'Gelöschte Übung'), el('span', { class: 'muted' }, ex?.muscle ?? ''),
-        el('button', { type: 'button', class: 'small ghost', 'aria-label': `${ex?.name ?? 'Übung'} entfernen`, onClick: () => dropEntry(entry) }, 'Entfernen')),
+      el('div', { class: 'row' }, el('b', {}, exerciseName(entry.exerciseId) ?? 'Gelöschte Übung'), el('span', { class: 'muted' }, ex ? trTitle(ex.muscle) : ''),
+        el('button', { type: 'button', class: 'small ghost', 'aria-label': `${exerciseName(entry.exerciseId) ?? 'Übung'} entfernen`, onClick: () => dropEntry(entry) }, 'Entfernen')),
       ex ? noteField(ex) : null,
       last.length ? el('div', { class: 'muted', style: 'margin:2px 0 8px' }, `Letztes Mal: ${last.map((s) => `${s.kg > 0 ? de(s.kg) : 'KG'} × ${s.reps}`).join(', ')}`) : el('div', { style: 'height:8px' }),
       ...entry.sets.map((set, i) => {

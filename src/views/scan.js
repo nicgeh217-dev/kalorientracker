@@ -6,6 +6,7 @@ import { viewedDateKey } from '../state.js';
 import { openMealForm } from './meal-form.js';
 import { openKeySetup } from './key-setup.js';
 import { isNativeApp, takePhoto, pickPhotos } from '../native-camera.js';
+import { decimal } from '../i18n.js';
 
 // state: { photos: [{file, url}], hint, queuedId?, dateKey? }
 // Fotos und Text bleiben bei Fehlern und beim "Neu schätzen" erhalten.
@@ -144,7 +145,7 @@ async function run(state) {
   const labelPhoto = photoFile ? await resizeImage(photoFile, 800, 0.7).catch(() => null) : null;
   openMealForm(l, {
     labelPhoto,
-    info: `Ausgewertet mit ${result.model} in ${result.seconds.toFixed(1).replace('.', ',')} s`,
+    info: `Ausgewertet mit ${result.model} in ${decimal(result.seconds.toFixed(1))} s`,
     estimate: isEstimate ? { confidence: l.confidence, note: l.note, kcalMin: l.kcalMin, kcalMax: l.kcalMax } : null,
     dateKey: state.dateKey,
     slot: state.slot,
@@ -176,7 +177,7 @@ async function runLookup(state) {
   }
   closeSheet();
   openMealForm(result.label, {
-    info: `Nachgeschlagen mit ${result.model} in ${result.seconds.toFixed(1).replace('.', ',')} s`,
+    info: `Nachgeschlagen mit ${result.model} in ${decimal(result.seconds.toFixed(1))} s`,
     web: { sources: result.sources },
     dateKey: state.dateKey,
     slot: state.slot,

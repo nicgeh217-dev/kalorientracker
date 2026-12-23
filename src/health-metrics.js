@@ -1,9 +1,10 @@
 import { formatSleep } from './vitals.js';
+import { LOCALE } from './i18n.js';
 
 // Welche Werte aus Health Connect die App kennt: Health-Connect-Typen, Anzeige auf "Heute" (tile),
 // Zeile im Verlauf (text) und Kurven (chart). Nur Zahlen, keine Bewertung.
 
-const fmt = (n, digits = 0) => n.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const fmt = (n, digits = 0) => n.toLocaleString(LOCALE, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const has = (v) => Number.isFinite(v);
 const hours = (min) => (min > 0 ? Math.round(min / 6) / 10 : undefined);
 const burned = (d) => d.totalKcal ?? d.activeKcal;

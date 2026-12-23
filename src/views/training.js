@@ -9,16 +9,18 @@ import {
 import { visibleFitbitWorkouts, fitbitTrainingDays } from '../vitals.js';
 import { MUSCLES, DEFAULT_EXERCISES, trainingDaysThisWeek, progressCurve } from '../training.js';
 import { curveBlock } from './curve-chart.js';
-import { catalogSuggestions } from '../exercise-catalog.js';
+import { catalogSuggestions, byExerciseName } from '../exercise-catalog.js';
 import { getSettings, saveSettings } from '../db.js';
-import { dayLabel } from '../state.js';
 import { openWorkout } from './workout.js';
 import { foxSvg } from './fox.js';
+import { trExercise, trTitle, decimal, LOCALE } from '../i18n.js';
 
 const shortDate = (dateKey) => {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+  return new Date(y, m - 1, d).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
 };
+
+const dayText = (dateKey) => (dateKey === localDateKey(new Date()) ? 'Heute' : shortDate(dateKey));
 
 export async function renderTraining() {
   const root = document.getElementById('view-training');
@@ -44,7 +46,7 @@ export async function renderTraining() {
   mount(root,
     el('h1', {}, 'Training'),
     el('button', { class: 'primary', style: 'width:100%', onClick: () => openWorkout({ resume: Boolean(draft) }) }, draft ? 'Offene Einheit fortsetzen' : 'Einheit starten'),
-    !draft && lastWorkout ? el('button', { class: 'btn', style: 'width:100%;margin-top:8px', onClick: () => openWorkout({ template: lastWorkout }) }, `Letzte Einheit wiederholen (${lastWorkout.title})`) : null,
+    !draft && lastWorkout ? el('button', { class: 'btn', style: 'width:100%;margin-top:8px', onClick: () => openWorkout({ template: lastWorkout }) }, `Letzte Einheit wiederholen (${trTitle(lastWorkout.title)})`) : null,
     el('div', { class: 'quick', style: 'margin-top:10px' }, restToggle,
       el('button', { type: 'button', class: 'chipbtn', onClick: openBackfill }, 'Nachtragen')),
     weekCard(workouts, settings, todayKey, fitbitTrainingDays(vitals, workouts)),
@@ -52,7 +54,7 @@ export async function renderTraining() {
       el('div', {},
         el('b', {}, 'Heute'),
         todays.length
-          ? el('div', { class: 'muted' }, todays.map((w) => `${w.title}${w.durationMin ? ` · ${w.durationMin} min` : ''} · ${w.sets.length} Sätze`).join(' | '))
+          ? el('div', { class: 'muted' }, todays.map((w) => `${trTitle(w.title)}${w.durationMin ? ` · ${w.durationMin} min` : ''} · ${w.sets.length} Sätze`).join(' | '))
           : el('div', { class: 'muted' }, status === 'rest' ? 'Ruhetag. Erholung gehört zum Training.' : status === 'sick' ? 'Du bist als krank markiert. Gute Besserung.' : 'Heute noch kein Training.')),
       // Am Ruhetag schläft der Fuchs, sofern er nicht ausgeblendet ist.
       status === 'rest' && settings.pet && settings.pet.enabled !== false ? el('div', { class: 'restfox' }, foxSvg({ mood: 'sleeping', size: 56 })) : null),
@@ -67,13 +69,13 @@ export async function renderTraining() {
 // Training aus der Fitbit: nur zum Ansehen, ohne Sätze.
 function fitbitRow(w) {
   return el('div', { class: 'mrow' },
-    el('div', { class: 'mt' }, el('strong', {}, w.title), el('div', { class: 'muted' }, `Fitbit · ${dayLabel(w.dateKey) === 'Heute' ? 'Heute' : shortDate(w.dateKey)}${w.durationMin ? ` · ${w.durationMin} min` : ''}`)),
+    el('div', { class: 'mt' }, el('strong', {}, trTitle(w.title)), el('div', { class: 'muted' }, `Fitbit · ${dayText(w.dateKey)}${w.durationMin ? ` · ${w.durationMin} min` : ''}`)),
     w.kcal != null ? el('div', { class: 'mk' }, String(w.kcal), el('small', {}, 'kcal')) : null);
 }
 
 function workoutRow(w, names) {
   return el('button', { class: 'mrow', onClick: () => openDetails(w, names) },
-    el('div', { class: 'mt' }, el('strong', {}, w.title), el('div', { class: 'muted' }, `${dayLabel(w.dateKey) === 'Heute' ? 'Heute' : shortDate(w.dateKey)}${w.durationMin ? ` · ${w.durationMin} min` : ''}`)),
+    el('div', { class: 'mt' }, el('strong', {}, trTitle(w.title)), el('div', { class: 'muted' }, `${dayText(w.dateKey)}${w.durationMin ? ` · ${w.durationMin} min` : ''}`)),
     el('div', { class: 'mk' }, String(w.sets.length), el('small', {}, w.sets.length === 1 ? 'Satz' : 'Sätze')));
 }
 
@@ -92,13 +94,13 @@ function openDetails(w, names) {
     groups.get(s.exerciseId).push(s);
   }
   openSheet(
-    el('h1', {}, w.title),
+    el('h1', {}, trTitle(w.title)),
     el('div', { class: 'muted', style: 'margin:-8px 4px 12px' }, `${shortDate(w.dateKey)}${w.durationMin ? ` · ${w.durationMin} min` : ''}`),
     w.sets.length
       ? el('div', { class: 'card' }, ...[...groups.entries()].map(([id, sets]) => el('div', { style: 'margin-bottom:8px' },
-          el('b', {}, names.get(id)?.name ?? 'Gelöschte Übung'),
+          el('b', {}, names.has(id) ? trExercise(names.get(id).name) : 'Gelöschte Übung'),
           inSuperset(w, id) ? el('span', { class: 'muted' }, ' · Superset') : null,
-          el('div', { class: 'muted' }, sets.map((s) => `${s.kg > 0 ? `${String(s.kg).replace('.', ',')} kg` : 'Körpergewicht'} × ${s.reps}`).join(' · ')))))
+          el('div', { class: 'muted' }, sets.map((s) => `${s.kg > 0 ? `${decimal(s.kg)} kg` : 'Körpergewicht'} × ${s.reps}`).join(' · ')))))
       : el('div', { class: 'card muted' }, 'Keine Sätze gespeichert.'),
     el('div', { class: 'actions' },
       el('button', { class: 'btn', onClick: closeSheet }, 'Schließen'),
@@ -134,7 +136,7 @@ function exerciseLibrary(exercises) {
       el('div', { class: 'card' },
       el('div', { class: 'muted', style: 'margin-bottom:10px' }, exercises.length ? 'Weitere Vorschläge:' : 'Deine Übungsliste ist leer. Nimm Vorschläge oder lege eigene an.'),
       ...missing.map((d) => el('div', { class: 'row', style: 'margin-bottom:8px' },
-        el('span', {}, el('b', {}, d.name), el('span', { class: 'muted' }, ` · ${d.muscle}`)),
+        el('span', {}, el('b', {}, trExercise(d.name)), el('span', { class: 'muted' }, ` · ${trTitle(d.muscle)}`)),
         el('button', { class: 'small ghost', onClick: async (ev) => { ev.currentTarget.disabled = true; await addExercise(d); renderTraining(); } }, 'Hinzufügen'))),
       el('button', { class: 'btn', style: 'width:100%;margin-top:8px', onClick: () => openCatalog(exercises) }, 'Alle Übungen im Katalog'),
       el('div', { class: 'actions' },
@@ -153,9 +155,9 @@ export function catalogRows(hits, onPick) {
   for (const hit of hits) {
     if (hit.muscle !== muscle) {
       muscle = hit.muscle;
-      rows.push(el('div', { class: 'muted', style: 'margin:10px 4px 6px;font-weight:700' }, muscle));
+      rows.push(el('div', { class: 'muted', style: 'margin:10px 4px 6px;font-weight:700' }, trTitle(muscle)));
     }
-    rows.push(el('button', { class: 'mrow', style: 'min-height:48px', onClick: () => onPick(hit) }, el('div', { class: 'mt' }, el('strong', {}, hit.name))));
+    rows.push(el('button', { class: 'mrow', style: 'min-height:48px', onClick: () => onPick(hit) }, el('div', { class: 'mt' }, el('strong', {}, trExercise(hit.name)))));
   }
   return rows;
 }
@@ -174,7 +176,7 @@ function openCatalog(exercises) {
     own.push({ ...hit, id });
     fill();
     renderTraining();
-    toast(`${hit.name} hinzugefügt`, null, null, 1800);
+    toast(`${trExercise(hit.name)} hinzugefügt`, null, null, 1800);
   }
   query.addEventListener('input', fill);
   fill();
@@ -189,14 +191,14 @@ function exerciseGroups(exercises) {
   const groups = MUSCLES.map((m) => [m, exercises.filter((e) => e.muscle === m)]).filter(([, list]) => list.length);
   return el('div', {},
     ...groups.map(([muscle, list]) => el('div', { class: 'slot' },
-      el('div', { class: 'muted', style: 'margin:0 4px 6px;font-weight:700' }, muscle),
-      el('div', { class: 'card slotlist' }, ...list.sort((a, b) => a.name.localeCompare(b.name, 'de')).map((e) => el('button', { class: 'mrow', style: 'min-height:48px', onClick: () => openExerciseForm(e) }, el('div', { class: 'mt' }, el('strong', {}, e.name))))))));
+      el('div', { class: 'muted', style: 'margin:0 4px 6px;font-weight:700' }, trTitle(muscle)),
+      el('div', { class: 'card slotlist' }, ...list.sort(byExerciseName).map((e) => el('button', { class: 'mrow', style: 'min-height:48px', onClick: () => openExerciseForm(e) }, el('div', { class: 'mt' }, el('strong', {}, trExercise(e.name)))))))));
 }
 
 // e = null: neue Übung. Sonst umbenennen, Muskelgruppe ändern oder löschen (Rückgängig stellt sie mit derselben ID wieder her).
 export function openExerciseForm(e, { onSaved = null } = {}) {
-  const name = el('input', { value: e?.name ?? '', placeholder: 'z. B. Beinpresse', 'aria-label': 'Name der Übung' });
-  const muscle = el('select', { 'aria-label': 'Muskelgruppe' }, ...MUSCLES.map((m) => el('option', { value: m, selected: (e?.muscle ?? 'Ganzkörper') === m }, m)));
+  const name = el('input', { value: e ? trExercise(e.name) : '', placeholder: 'z. B. Beinpresse', 'aria-label': 'Name der Übung' });
+  const muscle = el('select', { 'aria-label': 'Muskelgruppe' }, ...MUSCLES.map((m) => el('option', { value: m, selected: (e?.muscle ?? 'Ganzkörper') === m }, trTitle(m))));
   const note = el('input', { value: e?.note ?? '', placeholder: 'z. B. Sitz auf Stufe 4', 'aria-label': 'Notiz zur Übung' });
   const msg = el('div');
   const curveBox = el('div');
@@ -221,7 +223,8 @@ export function openExerciseForm(e, { onSaved = null } = {}) {
           if (!n) return msg.replaceChildren(el('div', { class: 'note bad' }, 'Bitte einen Namen eingeben.'));
           let saved;
           const text = note.value.trim();
-          const fields = { name: n, muscle: muscle.value };
+          // Unverändert gelassen: Der gespeicherte Name bleibt, damit er in beiden Sprachen passt.
+          const fields = { name: e && n === trExercise(e.name) ? e.name : n, muscle: muscle.value };
           if (e) { saved = { ...e, ...fields }; delete saved.note; if (text) saved.note = text; await updateExercise(saved); } else { saved = { ...fields, ...(text ? { note: text } : {}) }; saved.id = await addExercise(saved); }
           closeSheet();
           await (onSaved ? onSaved(saved) : renderTraining());
@@ -233,7 +236,7 @@ export function openExerciseForm(e, { onSaved = null } = {}) {
           await deleteExercise(e.id);
           closeSheet();
           renderTraining();
-          toast(`${e.name} gelöscht. Eingetragene Einheiten bleiben erhalten.`, 'Rückgängig', async () => { await updateExercise(e); renderTraining(); });
+          toast(`${trExercise(e.name)} gelöscht. Eingetragene Einheiten bleiben erhalten.`, 'Rückgängig', async () => { await updateExercise(e); renderTraining(); });
         },
       }, 'Löschen') : null));
 }

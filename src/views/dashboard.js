@@ -13,9 +13,10 @@ import { deadlineRows, tasksBlock } from './tasks-ui.js';
 import { calendarClient } from '../native-calendar.js';
 import { loadMail, mailBlock } from './mail-ui.js';
 import { dayWindow, eventsForDay, eventTime, nextUp } from '../agenda.js';
+import { trTitle, LOCALE } from '../i18n.js';
 
 // Übersicht (nur Android-App): ein Blick am Tag auf Termine, Fristen, Aufgaben und Körper.
-const num = (n) => n.toLocaleString('de-DE');
+const num = (n) => n.toLocaleString(LOCALE);
 const CALENDAR_WAIT_MS = 1500;
 const LATE_FRESH_MS = 10000;
 
@@ -135,6 +136,6 @@ export async function renderDashboard() {
     bodyTiles({ day, vitals, enabled, dateKey: todayKey }),
     el('button', { type: 'button', class: 'card dashbody', 'aria-label': 'Ernährung von heute öffnen', onClick: () => showView('today') },
       el('div', {}, el('b', {}, num(sum.kcal)), sum.goal ? ` von ${num(sum.goal)} kcal gegessen` : ' kcal gegessen'),
-      el('div', { class: 'muted' }, sum.training.length ? `Training: ${sum.training.join(', ')}` : 'Heute noch kein Training.')),
+      el('div', { class: 'muted' }, sum.training.length ? `Training: ${sum.training.map(trTitle).join(', ')}` : 'Heute noch kein Training.')),
     weekCard(week));
 }

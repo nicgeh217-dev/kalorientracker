@@ -6,6 +6,7 @@ import { isSearchable, loadProductDb, otherProducts, searchDb, MIN_QUERY } from 
 import { openDbProduct } from './barcode-flow.js';
 import { openMealForm } from './meal-form.js';
 import { openProductForm } from './product-form.js';
+import { LANG } from '../i18n.js';
 
 let filter = '';
 
@@ -30,7 +31,7 @@ export async function renderProducts() {
     const match = nameMatcher(filter);
     const shown = all
       .filter((p) => match(searchText(p.name)) >= 0)
-      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      .sort((a, b) => a.name.localeCompare(b.name, LANG));
     list.replaceChildren(shown.length
       ? el('div', { class: 'group' }, ...shown.map(productCard))
       : el('div', { class: 'card muted' }, all.length ? 'Nichts davon in deinen Produkten.' : 'Noch keine eigenen Produkte. Sie erscheinen hier, sobald du eine Mahlzeit speicherst.'));

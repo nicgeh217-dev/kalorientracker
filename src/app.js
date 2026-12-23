@@ -45,7 +45,7 @@ document.getElementById('nav').addEventListener('click', (e) => {
 // Wieder online: auf wartende Fotos hinweisen.
 window.addEventListener('online', async () => {
   const n = (await listQueued()).length;
-  if (n) toast(`Du bist wieder online. ${n} Eintrag${n > 1 ? 'e warten' : ' wartet'} auf Auswertung.`, 'Ansehen', () => showView('today'));
+  if (n) toast(n > 1 ? `Du bist wieder online. ${n} Einträge warten auf Auswertung.` : 'Du bist wieder online. 1 Eintrag wartet auf Auswertung.', 'Ansehen', () => showView('today'));
   refreshCurrent();
 });
 window.addEventListener('offline', () => refreshCurrent());

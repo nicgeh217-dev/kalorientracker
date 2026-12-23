@@ -2,7 +2,7 @@ import { dayTotals } from './logic.js';
 import { visibleFitbitWorkouts, fitbitTrainingDays } from './vitals.js';
 import { lastDays } from './week-kcal.js';
 import { addDays } from './overview.js';
-import { eventTime } from './agenda.js';
+import { isWholeDay } from './agenda.js';
 
 // Daten für die Übersicht (nur Android-App). Reine Logik, damit sie testbar bleibt.
 
@@ -50,7 +50,7 @@ export function nextRedrawAt(events, now, todayKey) {
   const evening = new Date(y, m - 1, d, 18).getTime();
   const times = [midnight, evening];
   for (const e of events) {
-    if (eventTime(e, todayKey) === 'ganztägig') continue;
+    if (isWholeDay(e, todayKey)) continue;
     times.push(e.begin, e.end);
   }
   return Math.min(...times.filter((t) => t > now));

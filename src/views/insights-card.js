@@ -3,11 +3,12 @@ import { getSettings, saveSettings } from '../db.js';
 import { askInsights } from '../gemini.js';
 import { computeFindings, allowedNumbers, checkHint, fallbackSentences } from '../insights.js';
 import { enabledMetrics } from '../health-metrics.js';
+import { LOCALE } from '../i18n.js';
 
 // Karte "Zusammenhänge" im Verlauf. Nur auf Knopfdruck. Die App rechnet, Gemini formuliert freundlich (siehe insights.js).
 // Ergebnis bleibt im Gerätezustand settings.insights, nicht in der Sicherung.
 
-const when = (ms) => new Date(ms).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+const when = (ms) => new Date(ms).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
 const EMPTY_TEXT = 'Noch keine klaren Zusammenhänge. Mit mehr eingetragenen Tagen und Werten wird das besser.';
 
 async function saveInsights(patch) {

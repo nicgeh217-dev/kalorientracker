@@ -7,10 +7,11 @@ import { setJustLogged } from '../state.js';
 import { SLOTS, slotForTime } from '../slots.js';
 import { defaultAmount, quickAmounts, amountForBasisChange } from '../amount.js';
 import { describeUncertain } from '../uncertain.js';
+import { decimal } from '../i18n.js';
 
 const FIELDS = [['kcal', 'Kalorien (kcal)'], ['protein', 'Protein (g)'], ['carbs', 'Kohlenhydrate (g)'], ['fat', 'Fett (g)']];
 const EXTRA_FIELDS = [['fiber', 'Ballaststoffe (g)'], ['sugar', 'Zucker (g)']];
-const de = (n) => String(n).replace('.', ',');
+const de = (n) => decimal(n);
 
 // prefill: {name, basis, servingGrams, kcal, protein, carbs, fat, fiber?, sugar?, productId?, amount?} oder null (manuell)
 // prefill.uncertain: Felder, die die KI nicht sicher lesen konnte (nur frisch nach einem Scan).

@@ -5,6 +5,7 @@ import { localDateKey } from '../logic.js';
 import { setJustWeighed } from '../state.js';
 import { rollingAverage, forecast, fastLossWarning } from '../overview.js';
 import { fastLossCard } from './notes.js';
+import { decimal, LOCALE } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}, text) => {
@@ -13,7 +14,7 @@ const svg = (tag, attrs = {}, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
-const de = (n) => n.toFixed(1).replace('.', ',');
+const de = (n) => decimal(n.toFixed(1));
 
 function chart(weights, avgs, target) {
   if (weights.length < 2) {
@@ -37,11 +38,11 @@ function chart(weights, avgs, target) {
   s.append(defs);
   for (const k of [lo, (lo + hi) / 2, hi]) {
     s.append(svg('line', { x1: padL, x2: W - padR, y1: y(k), y2: y(k), stroke: 'currentColor', 'stroke-opacity': '.1' }));
-    s.append(svg('text', { x: 0, y: y(k) + 4, 'font-size': 11, 'font-weight': 600, fill: 'currentColor', 'fill-opacity': '.5' }, k.toFixed(1)));
+    s.append(svg('text', { x: 0, y: y(k) + 4, 'font-size': 11, 'font-weight': 600, fill: 'currentColor', 'fill-opacity': '.5' }, decimal(k.toFixed(1))));
   }
   if (target != null) {
     s.append(svg('line', { x1: padL, x2: W - padR, y1: y(target), y2: y(target), stroke: '#1f9d55', 'stroke-width': 2, 'stroke-dasharray': '2 5', 'stroke-linecap': 'round' }));
-    s.append(svg('text', { x: W - padR, y: y(target) - 5, 'font-size': 11, 'font-weight': 700, fill: '#1f9d55', 'text-anchor': 'end' }, `Ziel ${target.toString().replace('.', ',')}`));
+    s.append(svg('text', { x: W - padR, y: y(target) - 5, 'font-size': 11, 'font-weight': 700, fill: '#1f9d55', 'text-anchor': 'end' }, `Ziel ${decimal(target)}`));
   }
   const pts = weights.map((w, i) => [x(times[i]), y(w.kg)]);
   const line = pts.map(([px, py]) => `${px},${py}`).join(' ');
@@ -121,7 +122,7 @@ export async function renderWeight() {
       : []));
 }
 
-const fmtDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
 
 function goalCard(weights, latest, target) {
   const f = forecast(weights, target);

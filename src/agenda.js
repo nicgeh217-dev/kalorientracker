@@ -1,3 +1,5 @@
+import { clock, LANG } from './i18n.js';
+
 // Termine von heute für die Übersicht (nur Android-App). Reine Logik, Zeiten in ms.
 // Event: { id, title, begin, end, allDay, calendarId }. Ganztägige Termine liefert Android als UTC-Mitternacht.
 
@@ -6,10 +8,7 @@ const localMidnight = (dateKey, plusDays = 0) => {
   return new Date(y, m - 1, d + plusDays).getTime();
 };
 const utcKey = (ms) => new Date(ms).toISOString().slice(0, 10);
-const hhmm = (ms) => {
-  const d = new Date(ms);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
+const hhmm = (ms) => clock(new Date(ms));
 
 // Großzügiges Lesefenster (Vortag bis übernächster Tag): Genau gefiltert wird in eventsForDay.
 export const dayWindow = (todayKey) => ({ from: localMidnight(todayKey, -1), to: localMidnight(todayKey, 2) });
@@ -29,16 +28,17 @@ export function eventsForDay(events, todayKey, hidden = []) {
   const off = new Set(hidden.map(String));
   return events
     .filter((e) => !off.has(String(e.calendarId)) && isOnDay(e, todayKey))
-    .sort((a, b) => (Number(b.allDay) - Number(a.allDay)) || (a.allDay ? 0 : a.begin - b.begin) || a.title.localeCompare(b.title, 'de'));
+    .sort((a, b) => (Number(b.allDay) - Number(a.allDay)) || (a.allDay ? 0 : a.begin - b.begin) || a.title.localeCompare(b.title, LANG));
 }
 
+// Ganztägig, auch wenn der Termin den Tag nur nach der Uhr abdeckt (z. B. Outlook: 0:00 bis 0:00).
+export const isWholeDay = (e, todayKey) => Boolean(e.allDay) || (e.begin <= localMidnight(todayKey) && e.end >= localMidnight(todayKey, 1));
+
 export function eventTime(e, todayKey) {
-  if (e.allDay) return 'ganztägig';
+  if (isWholeDay(e, todayKey)) return 'ganztägig';
   if (e.end === e.begin) return hhmm(e.begin);
   const startsBefore = e.begin < localMidnight(todayKey);
   const endsAfter = e.end > localMidnight(todayKey, 1);
-  // Deckt den ganzen Tag nach der Uhr ab (z. B. Outlook: 0:00 bis 0:00): ganztägig.
-  if (e.begin <= localMidnight(todayKey) && e.end >= localMidnight(todayKey, 1)) return 'ganztägig';
   if (startsBefore) return `bis ${hhmm(e.end)}`;
   if (endsAfter) return `ab ${hhmm(e.begin)}`;
   return `${hhmm(e.begin)}–${hhmm(e.end)}`;
@@ -56,7 +56,7 @@ export function untilText(ms) {
 
 // "Gleich": laufender Termin (der zuerst endende) vor dem nächsten. Ganztägige zählen nicht. null, wenn nichts mehr kommt.
 export function nextUp(events, now, todayKey) {
-  const timed = events.filter((e) => eventTime(e, todayKey) !== 'ganztägig');
+  const timed = events.filter((e) => !isWholeDay(e, todayKey));
   const running = timed.filter((e) => e.begin <= now && now < e.end).sort((a, b) => a.end - b.end)[0];
   if (running) {
     const until = running.end > localMidnight(todayKey, 1) ? '' : ` · bis ${hhmm(running.end)}`;

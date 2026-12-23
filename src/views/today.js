@@ -32,6 +32,7 @@ import { showView } from '../nav.js';
 import { viewedDateKey, isViewingToday, setViewedDateKey, dayLabel, longDate, timestampFor } from '../state.js';
 import { openMealForm } from './meal-form.js';
 import { runQueued, startDescribe } from './scan.js';
+import { decimal, clock } from '../i18n.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (tag, attrs = {}) => {
@@ -254,8 +255,8 @@ async function moveMealToSlot(m, slot) {
 }
 
 function mealRow(m, slot) {
-  const time = new Date(m.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  const amt = m.amount ? ` · ${String(m.amount.value).replace('.', ',')} ${m.amount.unit === 'g' ? 'g' : '×'}` : '';
+  const time = clock(new Date(m.timestamp));
+  const amt = m.amount ? ` · ${decimal(m.amount.value)} ${m.amount.unit === 'g' ? 'g' : '×'}` : '';
   const row = el('button', { class: 'mrow', 'data-slot': slot, 'aria-label': `${m.name} bearbeiten`, onClick: () => editMeal(m) },
     el('div', { class: 'mi' }, foodIconSvg(foodIconFor(m.name), 28)),
     el('div', { class: 'mt' }, el('strong', {}, m.name), el('div', { class: 'muted' }, `${time}${amt}`)),
@@ -287,7 +288,7 @@ function queueCard(item) {
       } }, '×')));
 }
 
-const de1 = (n) => String(n).replace('.', ',');
+const de1 = (n) => decimal(n);
 
 function suggestionCard(s, settings) {
   const diff = s.weightKg - settings.calcProfile.calcWeightKg;

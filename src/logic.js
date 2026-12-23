@@ -1,3 +1,5 @@
+import { decimal } from './i18n.js';
+
 const round1 = (n) => Math.round(n * 10) / 10;
 
 function scaled(value, factor, digits1) {
@@ -32,7 +34,7 @@ export function scaleNutrition(product, amount) {
 }
 
 // Gramm für die Anzeige: Komma statt Punkt, "–" für unbekannt.
-export const gramText = (n) => (n == null ? '–' : String(n).replace('.', ','));
+export const gramText = (n) => (n == null ? '–' : decimal(n));
 
 // Nährwertzeilen. Ballaststoffe und Zucker stehen nur da, wenn sie bekannt sind (ältere Einträge haben sie nicht).
 const line = (n, parts) => parts.filter(([k, , , always]) => always || n[k] != null).map(([k, name, unit]) => `${name} ${gramText(n[k])}${unit}`).join(' · ');

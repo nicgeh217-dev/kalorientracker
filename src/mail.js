@@ -1,9 +1,11 @@
+import { dayMonth, clock } from './i18n.js';
+import { localDateKey } from './logic.js';
+
 // Zeilen für den Block "Mails" aus den Gmail-Benachrichtigungen, die gerade auf dem Handy stehen.
 // Rohe Einträge kommen vom Plugin (GmailListener): {key, title, text, bigText, when, summary, ongoing, category}.
 // Gmail-Systemmeldungen ("Wird gesendet", Fehler) sind laufend oder keine E-Mail-Kategorie und fallen weg.
 
 const MAX_ROWS = 5;
-const p2 = (n) => String(n).padStart(2, '0');
 
 const firstLine = (s) => (typeof s === 'string' ? s.split('\n').map((l) => l.trim()).find(Boolean) ?? '' : '');
 
@@ -13,9 +15,9 @@ export function mailTime(when, now) {
   const today = new Date(now);
   const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const startYesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1).getTime();
-  if (when >= startToday) return `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  if (when >= startToday) return clock(d);
   if (when >= startYesterday) return 'gestern';
-  return `${d.getDate()}.${d.getMonth() + 1}.`;
+  return dayMonth(localDateKey(d));
 }
 
 // Höchstens 5 Zeilen, neueste zuerst, ohne Gruppen-Zusammenfassungen und ohne Doppelte. more: wie viele noch fehlen.
